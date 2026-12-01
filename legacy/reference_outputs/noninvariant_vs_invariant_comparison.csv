@@ -1,0 +1,5 @@
+descriptor,old_form,inv_form,old_age_r_CRall,inv_age_r_CRall,old_repro,inv_repro
+gamma,gamma_avg,gamma_inv,-0.032,-0.479,0.769,0.889
+H_SH,H_SH,H_SH_bp,0.234,0.247,0.949,
+H_aniso,H_aniso,H_aniso_bp,-0.2,-0.109,,
+CDCI,CDCI,CDCI_bp,0.173,0.111,,

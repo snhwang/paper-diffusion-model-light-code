@@ -1,0 +1,24 @@
+# Python dependencies for the SH/needlet computation, figures, and statistics.
+# Pinned to the versions that produced the manuscript's results (Python 3.14.2). Python 3.11 or
+# later works with these pins. Install with:  uv pip install -r requirements.txt
+numpy==2.4.2
+pandas==3.0.0
+scipy==1.17.0
+statsmodels==0.14.6
+scikit-learn==1.8.0   # cross-validated age prediction in analysis/v1_analysis.py
+matplotlib==3.10.8
+nibabel==5.3.3
+dipy==1.12.1          # real symmetric SH basis used by the order-6 SH decomposition
+
+# --- optional ---
+# python-dotenv   # sh_needlet_computation/batch_cr_metrics_hcp.py will read DTI_OUTPUT_DIR
+#                 # from a .env if present; it falls back to the plain environment variable,
+#                 # so this is not required.
+# SimpleITK       # only for the SITK atlas-registration fallback in sh_needlet_core.py;
+#                 # FSL (FLIRT/FNIRT) is the primary registration path.
+
+# --- external (not pip) ---
+# FSL (FMRIB Software Library) is required for atlas registration: flirt, fnirt,
+# applywarp, invwarp, and convert_xfm must be on PATH (analysis/v1_cohort.py,
+# analysis/reproducibility_check.py, figure_scripts/build_invariant_param_maps.py).
+# https://fsl.fmrib.ox.ac.uk/fsl/fslwiki/FslInstallation

@@ -1,0 +1,26 @@
+# Data and outputs are not tracked here (HCP-A is access-restricted).
+*.nii
+*.nii.gz
+*.csv
+*.tsv
+HCP/
+tbss_age_*/
+dti_output/
+figures/
+*.png
+*.pdf
+
+# Reference outputs are aggregate region/descriptor summary statistics with no
+# participant IDs, so reproduce_stats.py --reference can check the paper without
+# the access-restricted data. Participant-level tables (v1_cohort.csv,
+# v1_regions_b*.csv, noise_injection.csv) must never be committed (AABC DUT).
+!analysis/reference_outputs/
+!analysis/reference_outputs/*.csv
+!legacy/reference_outputs/
+!legacy/reference_outputs/*.csv
+
+# Python
+__pycache__/
+*.pyc
+.venv*/
+.env
