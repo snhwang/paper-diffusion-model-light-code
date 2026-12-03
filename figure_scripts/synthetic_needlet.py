@@ -171,7 +171,7 @@ def main():
     fig.tight_layout(rect=(0.03, 0, 1, 0.97))
     FIGDIR.mkdir(parents=True, exist_ok=True)
     for ext in ("png", "pdf"):
-        fig.savefig(FIGDIR / f"synthetic_needlet.{ext}", dpi=300, bbox_inches="tight")
+        fig.savefig(FIGDIR / f"synthetic_needlet.{ext}", dpi=600, bbox_inches="tight")
     print(f"\nwrote {CSVOUT}\nwrote {FIGDIR/'synthetic_needlet.png'} (+.pdf)")
 
 

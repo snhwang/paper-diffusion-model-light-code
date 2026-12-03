@@ -147,7 +147,7 @@ def main():
     cb.set_label(r"$S/S_0$", fontsize=6.5); cb.ax.tick_params(labelsize=6, length=2)
     FIGDIR.mkdir(parents=True, exist_ok=True)
     fig.savefig(FIGDIR / "synthetic_glyphs.pdf", dpi=300, bbox_inches="tight")   # surfaces rasterized, text vector
-    fig.savefig(FIGDIR / "synthetic_glyphs.png", dpi=200, bbox_inches="tight")
+    fig.savefig(FIGDIR / "synthetic_glyphs.png", dpi=600, bbox_inches="tight")
     print(f"wrote {FIGDIR / 'synthetic_glyphs.png'} (+.pdf)")
 
 

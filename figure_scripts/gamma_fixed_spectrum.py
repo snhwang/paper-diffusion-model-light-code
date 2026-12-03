@@ -164,7 +164,7 @@ def main():
     fig.subplots_adjust(left=0.085, right=0.97, top=0.9, bottom=0.13)
     FIGDIR.mkdir(parents=True, exist_ok=True)
     for ext in ("png", "pdf"):
-        fig.savefig(FIGDIR / f"gamma_fixed_spectrum.{ext}", dpi=300, bbox_inches="tight")
+        fig.savefig(FIGDIR / f"gamma_fixed_spectrum.{ext}", dpi=600, bbox_inches="tight")
     print(f"\nwrote {CSVOUT}\nwrote {FIGDIR/'gamma_fixed_spectrum.png'} (+.pdf)")
 
 

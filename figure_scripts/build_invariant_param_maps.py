@@ -89,7 +89,7 @@ def main():
         fig.suptitle(f"Rotation-invariant parameter maps, representative HCP-Aging subject ($b$=1500)", fontsize=11)
         fig.tight_layout(rect=[0, 0, 1, 0.95])
         FIG.mkdir(parents=True, exist_ok=True)
-        fig.savefig(FIG / "param_maps.png", dpi=150, bbox_inches="tight"); plt.close(fig)
+        fig.savefig(FIG / "param_maps.png", dpi=600, bbox_inches="tight"); plt.close(fig)
         print(f"wrote {FIG / 'param_maps.png'}")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

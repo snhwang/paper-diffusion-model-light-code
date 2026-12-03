@@ -38,7 +38,7 @@ DESC_LABEL = {"FA": "FA", "MD": "MD", "R_aniso": r"$R_{\mathrm{aniso}}$", "H_SH"
 def save(fig, name):
     FIGDIR.mkdir(parents=True, exist_ok=True)
     for ext in ("png", "pdf"):
-        fig.savefig(FIGDIR / f"{name}.{ext}", dpi=300, bbox_inches="tight")
+        fig.savefig(FIGDIR / f"{name}.{ext}", dpi=600, bbox_inches="tight")
     plt.close(fig)
     print("wrote", FIGDIR / f"{name}.png")
 

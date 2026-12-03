@@ -81,7 +81,7 @@ def heatmap(D, fname, title):
                 ax.add_patch(plt.Rectangle((j - .5, i - .5), 1, 1, fill=False, ec="lime", lw=2))
     ax.set_title(title, fontsize=9)
     cb = fig.colorbar(im, ax=ax, fraction=0.035, pad=0.02); cb.set_label("partial $r$ with age")
-    fig.tight_layout(); fig.savefig(FIGDIR / fname, dpi=150); plt.close(fig)
+    fig.tight_layout(); fig.savefig(FIGDIR / fname, dpi=600); plt.close(fig)
 
 
 def fisher_ci(r, n, k):
@@ -109,7 +109,7 @@ def main():
     ax.set_xlabel("partial $r$ with age (sex+site+motion+outlier adjusted)")
     ax.set_title(f"Pre-specified primary tests  (N={max(ns):,}, Bonferroni $\\alpha$=0.0125)", fontsize=10)
     ax.invert_yaxis()
-    fig.tight_layout(); fig.savefig(FIGDIR / "hcpaging_fig1.png", dpi=150); plt.close(fig)
+    fig.tight_layout(); fig.savefig(FIGDIR / "hcpaging_fig1.png", dpi=650); plt.close(fig)
 
     heatmap(b15, "hcpaging_fig2.png",
             "Metric $\\times$ ROI age correlation (adjusted), $b$=1500\n"
@@ -132,7 +132,7 @@ def main():
         ax.set_title(f"{LBL[lab]}   r={r:+.2f}", fontsize=10)
         ax.set_xlabel("age"); ax.tick_params(labelsize=7)
     fig.suptitle(f"Per-subject SCR scatter, $b$=1500 (N={len(scr):,}, partial $r$ adjusted)", fontsize=11)
-    fig.tight_layout(rect=[0, 0, 1, 0.96]); fig.savefig(FIGDIR / "hcpaging_fig3.png", dpi=150); plt.close(fig)
+    fig.tight_layout(rect=[0, 0, 1, 0.96]); fig.savefig(FIGDIR / "hcpaging_fig3.png", dpi=600); plt.close(fig)
     print(f"wrote hcpaging_fig1-4 to {FIGDIR}")
 
 

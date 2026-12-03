@@ -124,5 +124,5 @@ fig.text(0.5, 0.485, "Needlets: localized in angular scale and direction",
          ha="center", fontsize=12.5, weight="bold")
 fig.subplots_adjust(left=0.01, right=0.99, top=0.92, bottom=0.01,
                     wspace=0.02, hspace=0.26)
-fig.savefig(OUT, dpi=160)
+fig.savefig(OUT, dpi=600)
 print("wrote", OUT)
