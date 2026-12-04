@@ -199,7 +199,8 @@ def compute_for_session(session_id):
         if not (atlas_fa.exists() and atlas_lbl.exists() and fa_path.exists()):
             return None, "atlas templates or subject FA missing"
         try:
-            print(f"   registering JHU atlas (FNIRT)...", flush=True)
+            how = "FNIRT" if fdp.FSL_FNIRT_CONFIG_OK else "FLIRT affine only, FNIRT config not found"
+            print(f"   registering JHU atlas ({how})...", flush=True)
             fdp.register_atlas_to_subject(
                 subject_fa_path=fa_path,
                 atlas_fa_path=atlas_fa,

@@ -817,7 +817,22 @@ def check_fsl() -> bool:
 
 FSL_AVAILABLE = check_fsl()
 
-FSL_FNIRT_CONFIG_OK = False
+def check_fnirt_config() -> bool:
+    """Check that FSL's FA_2_FMRIB58_1mm.cnf exists, which the 'standard' FNIRT preset uses.
+
+    Fixed 2026-12-04. The flag below used to be hard-coded False with no check, so a caller using the defaults got
+    FLIRT affine only, with one warning, unless it set the flag to True itself (all the paper's analysis scripts do).
+    On Windows the check runs through 'wsl -e', so that wsl.exe's own shell does not expand ${FSLDIR} to empty
+    before the login shell sets it.
+    """
+    cmd = 'test -f "${FSLDIR}/etc/flirtsch/FA_2_FMRIB58_1mm.cnf"'
+    full_cmd = ['bash', '-lc', cmd] if _RUNNING_IN_LINUX else ['wsl', '-e', 'bash', '-lc', cmd]
+    try:
+        return subprocess.run(full_cmd, capture_output=True, text=True, timeout=10).returncode == 0
+    except Exception:
+        return False
+
+FSL_FNIRT_CONFIG_OK = FSL_AVAILABLE and check_fnirt_config()
 
 def _find_fmrib58():
     """FNIRT target template. FSL's template is not redistributed in this repository, so look for
