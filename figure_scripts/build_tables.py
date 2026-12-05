@@ -3,10 +3,9 @@
   Table 1  synthetic voxels           analysis/reference_outputs/synthetic_needlet.csv (synthetic_needlet.py)
   Table 2  registration reliability   v1_screen.csv                     (analysis/v1_analysis.py)
   Table 3  gamma after the tensor and band powers  v1_grid.csv, v1_condition.csv, v1_incremental.csv (v1_analysis.py), review_spectral_baseline_v1.csv (review_checks_v1.py)
-  Table S4 sex dimorphism             v1_sex.csv                        (v1_analysis.py)
   Table S1 every descriptor adjusted for the second-order tensor, v1_condition.csv (supporting_information.tex)
   Table S2 symmetric comparison for age, v1_partition.csv (supporting_information.tex)
-  Table S3 exploratory cognition screen, v1_phenotype_screen.csv (analysis/v1_phenotype_screen.py)
+The cognition screen and sex-stratified tables left the paper and this repository on 2026-12-05.
 
 Each table body (the rows between \\midrule and \\bottomrule) is written to $MODELLIGHT_TABLES/<label>.tex
 (default: tables/ in this repository). If the manuscript is found ($MODELLIGHT_TEX, default the sibling
@@ -129,44 +128,6 @@ def table_partition(H, shell):
     return [row(ROI_TEX[r], *[f"${f3(p.loc[r, c])}$" for c in cols]) for r in ROIS]
 
 
-PHENO_ORDER = ["Tlbx total", "Tlbx fluid", "Tlbx crystallized", "Tlbx processing speed", "Tlbx working memory",
-               "MoCA", "RAVLT immediate", "log Trail B"]
-PHENO_TEX = {"Tlbx total": "NIH Toolbox total", "Tlbx fluid": "NIH Toolbox fluid",
-             "Tlbx crystallized": "NIH Toolbox crystallized", "Tlbx processing speed": "Processing speed",
-             "Tlbx working memory": "Working memory", "MoCA": "MoCA", "RAVLT immediate": "RAVLT immediate",
-             "log Trail B": "Trail Making B (log)"}
-
-
-def table_pheno(H):
-    """Table S3: exploratory cognition screen at b = 1500. Largest gain over the seven regions, and the number
-    of regions with BH-FDR q < 0.05."""
-    s = pd.read_csv(H / "v1_phenotype_screen.csv")
-    s = s[(s.shell == 1500) & ~s.plasma]
-    out = []
-    for o in PHENO_ORDER:
-        x = s[s.outcome == o]
-        cells = [f"{int(x.n.max()):,}".replace(",", "{,}")]
-        for col, q in (("alone_FA", "q_alone_FA"), ("alone_MD", None), ("alone_gamma_avg", "q_alone_gamma_avg"),
-                       ("unique_gamma", "q_unique_gamma")):
-            cells.append(f"${f3(x[col].max())}$")
-            if q:
-                cells.append(f"{int((x[q] < 0.05).sum())}")
-        out.append(row(PHENO_TEX[o], *cells))
-    return out
-
-
-def qtex(q):
-    m, e = f"{q:.0e}".split("e")
-    return f"${m}{{\\times}}10^{{{int(e)}}}$"
-
-
-def table_sex(H):
-    s = pd.read_csv(H / "v1_sex.csv")
-    s = s[(s.shell == 1500) & (s.q < 0.05)]
-    s = s[np.sign(s.rM) == np.sign(s.rF)].sort_values(["q", "metric", "ROI"])
-    return [row(METRIC_TEX[x.metric], ROI_TEX[x.ROI], r2(x.rM), r2(x.rF), qtex(x.q)) for x in s.itertuples()]
-
-
 def manuscript_rows(tex, label):
     i = tex.index(f"\\label{{{label}}}")
     a = tex.index("\\midrule", i) + len("\\midrule"); b = tex.index("\\bottomrule", a)
@@ -184,10 +145,9 @@ def main():
     a = ap.parse_args()
     H = REF if a.reference else Path(a.dir)
     tables = {"tab:synthvox": table_synthvox(), "tab:reliability": table_reliability(H),
-              "tab:beyondspread": table_beyondspread(H), "tab:sex_dimorphism": table_sex(H),
+              "tab:beyondspread": table_beyondspread(H),
               "tab:S1_b1500": table_condgrid(H, 1500), "tab:S1_b3000": table_condgrid(H, 3000),
-              "tab:S2_b1500": table_partition(H, 1500), "tab:S2_b3000": table_partition(H, 3000),
-              "tab:S3": table_pheno(H)}
+              "tab:S2_b1500": table_partition(H, 1500), "tab:S2_b3000": table_partition(H, 3000)}
     OUTDIR.mkdir(parents=True, exist_ok=True)
     for label, rows in tables.items():
         (OUTDIR / f"{label.split(':')[1]}.tex").write_text("\n".join(rows) + "\n", encoding="utf-8")

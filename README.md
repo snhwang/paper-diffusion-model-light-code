@@ -98,10 +98,7 @@ Terms, and download from BALSA (<https://balsa.wustl.edu>):
 - the minimally preprocessed diffusion data of each participant's baseline visit,
   `<Subject_ID>_V1_MR_DiffusionRecommended.zip`;
 - the per-visit demographics and assessments `AABC2_subjects_<date>.csv`. The
-  cohort uses `id_event`, `age_open`, and `site`. The phenotype screen also uses
-  the NIH Toolbox scores (`tlbx_*_uncorrected_standard_score`), `moca_sum`,
-  `ravlt_immediate_recall`, `trail2`, the plasma markers (`NfL_Conc_pg_ml`,
-  `GFAP_Conc_pg_ml`), and years of education (`moca_edu`).
+  cohort uses `id_event`, `age_open`, and `site`.
 
 ## Data Use Terms and what is shared here
 Under the AABC Data Use Terms, participant-ID-linked derived values are not
@@ -175,11 +172,11 @@ manuscript checkout next to this repository
 | 2 | `python analysis/v1_cohort.py all 4` | raw zips, FSL | about 17 h for 1,370 scans |
 | 3 | `python analysis/v1_analysis.py`, then `v1_entropy_share.py` and `v1_review_checks.py` | step 2 (and the raw zips for the acquisition check) | minutes |
 | 4 | `python analysis/noise_injection.py 4`, then `python analysis/noise_injection_summary.py` | raw zips, step 2 | |
-| 5 | `python analysis/v1_phenotype_screen.py` | step 3 | minutes |
+| 5 | (removed 2026-12-05, see the note under Step 9) | | |
 | 6 | simulations, then figure scripts (below) | step 3, one raw zip for Figure 4 | simulations about 30 min, figures seconds |
-| 7 | `python figure_scripts/build_tables.py` | steps 3 and 5 | seconds |
+| 7 | `python figure_scripts/build_tables.py` | step 3 | seconds |
 | 8 | `python analysis/reproduce_stats.py` | steps 3 to 6 | seconds |
-| 9 | `python analysis/followup_cohort.py all 4`, then `longitudinal.py`, `longitudinal_checks.py`, and `phenotype_biomarkers.py` | raw zips of visits V2 to V4, FSL, step 3 | about 12 h for 1,362 scans |
+| 9 | `python analysis/followup_cohort.py all 4`, then `longitudinal.py` and `longitudinal_checks.py` | raw zips of visits V2 to V4, FSL, step 3 | about 12 h for 1,362 scans |
 
 Steps 2, 4, and 9 are resumable. Rerun the same command after an interruption and
 finished participants are skipped. Each FNIRT call needs several GB of RAM, so keep
@@ -246,7 +243,7 @@ and the participant-level region tables `HCP/v1_regions_b{1500,3000}.csv`. Secti
   `gamma_avg` each alone with its square, and the tensor and coherence families
   (each three metrics to second order) alone, together, and entered last.
 - **bands**: the ell=2 and ell>=4 shares of anisotropic power.
-- **sex**: age x sex interaction per cell and sex-stratified correlations (Supporting Table S4).
+- **sex**: age x sex interaction per cell and sex-stratified correlations (Results, Sex).
 - **slopes**: the per-decade age slope of each region mean, and the coupling of each
   descriptor to MD at fixed FA (with and without age), which the simulations use.
 
@@ -293,14 +290,6 @@ reports the injected sensitivity over the true sensitivity per descriptor. The
 Rician and chi4 runs as bounds. The calibration is synthetic, with no
 participant data.
 
-### Step 5: Phenotype screen
-```bash
-python analysis/v1_phenotype_screen.py      # -> HCP/v1_phenotype_screen.csv (aggregate)
-```
-Exploratory. Cognition at the scan's visit against FA, MD, and `gamma_avg` alone and
-the symmetric family comparison, beyond age, its square, sex, site, motion,
-outliers, and education (Table S3).
-
 ### Step 9: Within-person change (longitudinal)
 ```bash
 python analysis/followup_cohort.py all 4    # -> HCP/followup_cohort.csv (participant-level)
@@ -318,18 +307,18 @@ cross-sectional age slope of the same participants' first visits, with the same 
 
 ```bash
 python analysis/longitudinal_checks.py      # -> HCP/longitudinal_checks.csv (aggregate)
-python analysis/phenotype_biomarkers.py     # -> HCP/phenotype_biomarkers.csv (aggregate)
 ```
 `longitudinal_checks.py` asks whether the within-person change is aging or drift. It
 reports the within-person change of the b0 SNR, the tensor-adjusted rate with the
 time-varying noise power added and with the tensor split into person mean and deviation,
 the rate per site, the rate at ages 45 and 75 beside the cross-sectional derivative, and
 the rate within the HCP-A era alone and with a step for the AABC era (`study` in the AABC
-records). `phenotype_biomarkers.py` is an exploratory screen of plasma, vascular-metabolic,
-genetic, sleep, and physical biomarkers against the descriptors at the same visit, beyond
-age, its square, sex, site, motion, and outliers, with the tensor and the noise power as
-further adjustments. Step 9 is not yet reported in the manuscript. Aggregate copies of the
-three outputs are in `analysis/reference_outputs/`.
+records). Step 9 is not yet reported in the manuscript. Aggregate copies of the two outputs
+are in `analysis/reference_outputs/`.
+
+The exploratory phenotype screens (cognition at the scan's visit, formerly step 5, and the
+same-visit biomarker screen, formerly part of step 9) are not part of this paper. They were
+removed from this repository on 2026-12-05.
 
 ### Step 6: Simulations and figures
 ```bash
@@ -375,7 +364,7 @@ python analysis/reproduce_stats.py --reference   # reads analysis/reference_outp
 ```
 `reproduce_stats.py` checks every number the manuscript quotes: the cohort
 results (primaries, the FA dissociation, reliability, conditioning, noise bias,
-grid, high-b replication, sex differences, symmetric comparison, phenotype screen)
+grid, high-b replication, sex differences, symmetric comparison)
 and the simulation results (synthetic voxels, dispersion sweep, crossing count,
 fixed spectrum, aging mechanisms, rotation sweep). It formats each value
 at the precision the paper quotes and compares the two, printing `[ OK ]` or
@@ -393,14 +382,13 @@ region tables present it also checks the cohort description. Expected last line:
 | Figure 3 | `figure_scripts/gamma_fixed_spectrum.py` | `gamma_fixed_spectrum.png`, `reference_outputs/gamma_fixed_spectrum.csv` |
 | Schwab et al. eigenvalue features at a fixed spectrum (Discussion, Table 4) | `figure_scripts/schwab_eigen_fixed_spectrum.py` (after `gamma_fixed_spectrum.py`) | `reference_outputs/schwab_eigen_fixed_spectrum.csv` |
 | Figure 4 | `figure_scripts/build_invariant_param_maps.py` | `param_maps.png` |
-| Cohort description, primaries, grid, conditioning, high-b, sex, Tables 2 and 3, Table S4 | `analysis/v1_cohort.py`, then `analysis/v1_analysis.py` | `HCP/v1_*.csv` |
+| Cohort description, primaries, grid, conditioning, high-b, sex, Tables 2 and 3 | `analysis/v1_cohort.py`, then `analysis/v1_analysis.py` | `HCP/v1_*.csv` |
 | Table S1, every descriptor after adjusting for the tensor | `analysis/v1_analysis.py` | `HCP/v1_condition.csv` |
 | H_SH as the binary entropy of R_aniso (Results, Discussion) | `analysis/v1_entropy_share.py` | `HCP/v1_entropy_share.csv` |
 | Release and cohort counts, shortened acquisitions, direction-set uniformity, relation to FA and MD, noise and the tensor-adjusted residual, sensitivity to the shortened scans | `analysis/v1_review_checks.py` | `HCP/v1_cohort_counts.csv`, `HCP/v1_review_checks.csv` |
 | Figures 5 to 7 and S3 | `figure_scripts/build_invariant_figs.py` | `hcpaging_fig1.png` to `hcpaging_fig4.png` |
 | Noise bias | `analysis/noise_injection.py`, then `analysis/noise_injection_summary.py` | `HCP/noise_injection_summary.csv` |
 | Table S2, symmetric comparison | `analysis/v1_analysis.py` | `HCP/v1_partition.csv` |
-| Table S3, phenotype screen | `analysis/v1_phenotype_screen.py` | `HCP/v1_phenotype_screen.csv` |
 | Figure S2, crossing count | `figure_scripts/crossing_count_sim.py`, then `build_mechanism_figs.py` | `crossing_count.png`, `reference_outputs/crossing_count_sim.csv` |
 | Figure 8, aging mechanisms, diffusivity sweep | `figure_scripts/aging_mechanism_sim.py`, then `build_mechanism_figs.py` | `aging_mechanisms.png`, `reference_outputs/aging_sim_*.csv` |
 | Rotation sweep, the 0.05% invariance check in the Methods (no figure) | `figure_scripts/rotation_invariance_sim.py` | `rotation_invariance.png`, `reference_outputs/rotation_invariance_sim.csv` |

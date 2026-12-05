@@ -248,7 +248,7 @@ def simulations():
 
 
 def cohort_extras(H):
-    """Symmetric comparison, gamma-MD coupling, SNR trend, and the phenotype screen (Results, Tables S2 and S3)."""
+    """Symmetric comparison, gamma-MD coupling, and the SNR trend (Results, Table S2)."""
     section("Symmetric comparison (Results, Table S2)")
     P = pd.read_csv(H / "v1_partition.csv").set_index(["shell", "ROI"])
     for sh, roi, col, q in [(1500, "SCR", "alone_gamma_avg", "0.24"), (1500, "PCR", "alone_gamma_avg", "0.27"),
@@ -268,8 +268,12 @@ def cohort_extras(H):
     pct("coherence family as share of the tensor family, highest (%)", share.max(), "88")
     num("unique coherence in the corona radiata, lowest", cr.unique_gamma.min(), "0.03")
     num("unique coherence in the corona radiata, highest", cr.unique_gamma.max(), "0.06")
-    low = P[P.index.get_level_values("ROI").isin(["ACR", "Genu", "Body"])].alone_gamma_avg.max()
+    agb = P[P.index.get_level_values("ROI").isin(["ACR", "Genu", "Body"])]
+    low = agb.alone_gamma_avg.max()
     claim("gamma alone in ACR, genu, and body adds less than 0.03", low < 0.03, f"max {low:.4f}")
+    claim("FA alone adds far more than gamma alone in ACR, genu, and body (both shells)",
+          bool((agb.alone_FA - agb.alone_gamma_avg >= 0.2).all()),
+          f"min difference {(agb.alone_FA - agb.alone_gamma_avg).min():.3f}")
 
     section("gamma-MD coupling and the SNR trend (Results, Methods)")
     cond = pd.read_csv(H / "v1_condition.csv")
@@ -283,24 +287,6 @@ def cohort_extras(H):
     sl = pd.read_csv(H / "v1_age_slopes.csv")
     t = sl[(sl.shell == 1500) & (sl.ROI == "CR_all") & (sl.metric == "tsnr_b0")].iloc[0]
     num("b0 SNR rise per decade in CR_all (%)", 100 * t.slope_per_decade / t["mean"], "4.2", 1)
-
-    section("Exploratory phenotype screen (Results, Table S3)")
-    ph = pd.read_csv(H / "v1_phenotype_screen.csv")
-    ph = ph[~ph.plasma]
-    allg = ph[["alone_FA", "alone_MD", "alone_gamma_avg", "marginal_tensor", "marginal_gamma", "both"]].max().max()
-    num("largest gain of any metric or family", allg, "0.024", 3)
-    for sh in (1500, 3000):
-        s = ph[ph.shell == sh]
-        claim(f"b{sh}: FA alone significant in 43 of 56 cells", (int((s.q_alone_FA < 0.05).sum()), len(s)) == (43, 56))
-    s15, s30 = ph[ph.shell == 1500], ph[ph.shell == 3000]
-    num("FA alone, largest gain b1500", s15.alone_FA.max(), "0.020", 3)
-    num("MD alone, largest gain", ph.alone_MD.max(), "0.024", 3)
-    num("gamma alone, largest gain", ph.alone_gamma_avg.max(), "0.007", 3)
-    claim("gamma alone significant in 3 of 56 cells at b1500 and none at b3000",
-          (int((s15.q_alone_gamma_avg < 0.05).sum()), int((s30.q_alone_gamma_avg < 0.05).sum())) == (3, 0))
-    claim("coherence family entered last significant in 0 cells at b1500 and 4 at b3000",
-          (int((s15.q_unique_gamma < 0.05).sum()), int((s30.q_unique_gamma < 0.05).sum())) == (0, 4))
-    claim("plasma markers available for 126 participants", int(pd.read_csv(H / "v1_phenotype_screen.csv").query("plasma").n.max()) == 126)
 
 
 def main():
@@ -649,37 +635,15 @@ def main():
         pct(f"l>=4 share of anisotropic power CR_all, b{shell} (%)",
             bands[(bands.shell == shell) & (bands.ROI == "CR_all")].Ege4_frac_mean.iloc[0], q)
 
-    section("Sex differences (Results, Table S4)")
+    section("Sex differences (Results, Sex)")
     for shell, q in [(1500, 17), (3000, 9)]:
         k = int((sex[sex.shell == shell].q < 0.05).sum())
         claim(f"b{shell}: {q} of 70 cells dimorphic", k == q, f"computed {k}")
-    s15 = sex[(sex.shell == 1500) & (sex.q < 0.05)]
-    same = s15[np.sign(s15.rM) == np.sign(s15.rF)]
-    other = s15[np.sign(s15.rM) != np.sign(s15.rF)]
-    claim("13 same-sign dimorphic cells in the table", len(same) == 13, f"computed {len(same)}")
-    claim("the other 4 dimorphic cells have |r| <= 0.06 in one sex",
-          len(other) == 4 and bool((np.minimum(other.rM.abs(), other.rF.abs()).round(2) <= 0.06).all()),
-          f"{len(other)} cells, min|r| {np.minimum(other.rM.abs(), other.rF.abs()).round(3).tolist()}")
-    t4 = [("PR_aniso", "PCR", "+0.46", "+0.35", "2e-5"), ("gamma_1", "Body", "-0.09", "-0.27", "2e-3"),
-          ("H_aniso", "PCR", "+0.33", "+0.20", "7e-3"), ("FA", "SCR", "-0.18", "-0.35", "7e-3"),
-          ("CDCI", "PCR", "+0.45", "+0.34", "1e-2"), ("gamma_1", "Splenium", "-0.50", "-0.56", "1e-2"),
-          ("gamma_avg", "Splenium", "-0.34", "-0.46", "1e-2"), ("PR_aniso", "CR_all", "+0.16", "+0.01", "2e-2"),
-          ("H_SH", "SCR", "+0.31", "+0.18", "2e-2"), ("R_aniso", "SCR", "+0.33", "+0.22", "2e-2"),
-          ("FA", "CR_all", "-0.42", "-0.52", "2e-2"), ("gamma_0", "Splenium", "-0.26", "-0.38", "3e-2"),
-          ("gamma_avg", "Genu", "+0.19", "+0.04", "4e-2")]
-    listed = set()
-    for met, roi, rm, rf, qq in t4:
-        x = sex[(sex.shell == 1500) & (sex.ROI == roi) & (sex.metric == met)].iloc[0]
-        listed.add((roi, met))
-        num(f"{met} {roi} r_M", x.rM, rm, sign=rm.startswith("+")); num(f"{met} {roi} r_F", x.rF, rf, sign=rf.startswith("+"))
-        report(f"{met} {roi} q", f"{x.q:.0e}".replace("e-0", "e-"), qq)
-    claim("Table S4 lists exactly the same-sign dimorphic cells", listed == set(zip(same.ROI, same.metric)))
-    claim("largest dimorphic cell is PR_aniso in PCR", tuple(s15.sort_values("q").iloc[0][["metric", "ROI"]]) == ("PR_aniso", "PCR"))
-    for met, roi, rm, rf in [("PR_aniso", "PCR", "+0.52", "+0.42"), ("CDCI", "SCR", "+0.27", "+0.12")]:
-        x = sex[(sex.shell == 3000) & (sex.ROI == roi) & (sex.metric == met)].iloc[0]
-        num(f"b3000 {met} {roi} r_M", x.rM, rm, sign=True); num(f"b3000 {met} {roi} r_F", x.rF, rf, sign=True)
-    x = sex[(sex.shell == 1500)].iloc[0]
-    claim("n = 586 men, 784 women", (int(x.nM), int(x.nF)) == (586, 784), f"computed {int(x.nM)}, {int(x.nF)}")
+        d = sex[(sex.shell == shell) & (sex.q < 0.05)]
+        o = d[np.sign(d.rM) != np.sign(d.rF)]
+        weak = np.minimum(o.rM.abs(), o.rF.abs())
+        claim(f"b{shell}: every opposite-sign dimorphic cell has |r| <= 0.06 in one sex",
+              bool((weak.round(2) <= 0.06).all()), f"{len(o)} cells, weaker |r| {weak.round(3).tolist()}")
 
     simulations()
     cohort_extras(H)
