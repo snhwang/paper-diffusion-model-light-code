@@ -14,6 +14,9 @@ Reproduction checks: the linear R_aniso + H_SH partial r must match v1_condition
 augmented R² must match v1_incremental.csv, within 1e-9. Otherwise exit 3 (planned stop).
 Inputs: HCP/v1_regions_b{1500,3000}.csv, HCP/v1_condition.csv, HCP/v1_incremental.csv (participant level, local).
 Outputs: reference_outputs/review_spectral_baseline_v1.csv and review_cv_gain_v1.csv (aggregate, no IDs).
+Stage C (7 Dec 2026, PLAN_stage_c_needlets_v1 05ebd32b, step C4): file names and the gamma construction come
+from paper_setting.py. MODELLIGHT_COHORT=v2 (default) reads and writes the v2_ files (standard needlets,
+B = 2.5). MODELLIGHT_COHORT=v1 is the earlier record, unchanged.
 Usage: MODELLIGHT_DATA=<dir holding HCP/> python analysis/review_checks_v1.py
 """
 import os
@@ -29,6 +32,8 @@ from sklearn.model_selection import RepeatedKFold, cross_validate
 BASE = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE))
 import v1_analysis as A  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "sh_needlet_computation"))
+import paper_setting as PS  # noqa: E402
 
 HCP = Path(os.environ.get("MODELLIGHT_DATA", ".")) / "HCP"
 OUT = BASE / "reference_outputs"
@@ -53,11 +58,11 @@ def nb_interval(d, n_train, n_test):
 
 
 def main():
-    cond = pd.read_csv(HCP / "v1_condition.csv")
-    incr = pd.read_csv(HCP / "v1_incremental.csv")
+    cond = pd.read_csv(HCP / PS.name("v1_condition.csv"))
+    incr = pd.read_csv(HCP / PS.name("v1_incremental.csv"))
     spec_rows, cv_rows, worst_rish, worst_cv = [], [], 0.0, 0.0
     for shell in (1500, 3000):
-        D = pd.read_csv(HCP / f"v1_regions_b{shell}.csv")
+        D = pd.read_csv(HCP / PS.name(f"v1_regions_b{shell}.csv"))
         for roi in ROIS:
             s = D[D.ROI == roi].reset_index(drop=True)
             if s.empty:
@@ -107,8 +112,8 @@ def main():
                                 mae_base_years=mae_b.mean(), mae_aug_years=mae_o.mean(), d_mae_years=dmae.mean(),
                                 d_mae_lo=mlo, d_mae_hi=mhi))
     S, C = pd.DataFrame(spec_rows), pd.DataFrame(cv_rows)
-    S.to_csv(OUT / "review_spectral_baseline_v1.csv", index=False)
-    C.to_csv(OUT / "review_cv_gain_v1.csv", index=False)
+    S.to_csv(OUT / PS.name("review_spectral_baseline_v1.csv"), index=False)
+    C.to_csv(OUT / PS.name("review_cv_gain_v1.csv"), index=False)
     pd.set_option("display.width", 200)
     print("Check 1, age partial r of gamma given band-power summaries (full covariates)")
     print(S.round(4).to_string(index=False))

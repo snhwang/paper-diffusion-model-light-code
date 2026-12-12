@@ -1,0 +1,20 @@
+file,key,column,v2,v2k,rel,reason
+noise_injection_summary,model=rician; shell=1500; region=CR_all; descriptor=E2_frac,share_lo,-30.245361455550974,-30.245361455581683,1.0153509682693954e-12,tolerance 1e-10: run-to-run floating point (diag 12/11 01:07)
+noise_injection_summary,model=avg4; shell=1500; region=CR_all; descriptor=E2_frac,share_lo,-33.43948353228604,-33.43948353224852,1.1219269105011957e-12,tolerance 1e-10: run-to-run floating point (diag 12/11 01:07)
+noise_injection_summary,model=avg5; shell=1500; region=CR_all; descriptor=E2_frac,share_lo,-30.9275724721458,-30.927572472092496,1.723540251493406e-12,tolerance 1e-10: run-to-run floating point (diag 12/11 01:07)
+aging_sim_combined_check,b=1500; desc=FA,direct_rel_change_pct,-2.068115909689131,-2.064887767736816,0.0015609095878963762,v3 allowance: simulates the fitted weights
+aging_sim_combined_check,b=1500; desc=MD,direct_rel_change_pct,3.904692982189444,3.9294752634126056,0.00634679380330327,v3 allowance: simulates the fitted weights
+aging_sim_combined_check,b=1500; desc=R_aniso,direct_rel_change_pct,0.9231997674518247,0.9132610606697033,0.010765499659465771,v3 allowance: simulates the fitted weights
+aging_sim_combined_check,b=1500; desc=H_SH,direct_rel_change_pct,0.3939878805451154,0.3872910353549237,0.016997591857206503,v3 allowance: simulates the fitted weights
+aging_sim_combined_check,b=3000; desc=FA,direct_rel_change_pct,-1.6357543659511662,-1.6040390843592065,0.019388780034536382,v3 allowance: simulates the fitted weights
+aging_sim_combined_check,b=3000; desc=MD,direct_rel_change_pct,3.70376295387436,3.813328950853654,0.02958234593946706,v3 allowance: simulates the fitted weights
+aging_sim_combined_check,b=3000; desc=R_aniso,direct_rel_change_pct,0.941252293631416,0.9438624117849744,0.0027730271375896124,v3 allowance: simulates the fitted weights
+aging_sim_combined_check,b=3000; desc=H_SH,direct_rel_change_pct,0.4092364520001472,0.4184191312828251,0.02243856635399284,v3 allowance: simulates the fitted weights
+aging_sim_combined_check,b=1500; desc=FA,linear_fit_pct,-1.9701589817651368,-1.962142146216596,0.004069131284703862,v3 allowance: simulates the fitted weights
+aging_sim_combined_check,b=1500; desc=MD,linear_fit_pct,3.9746871558730072,4.00119772938138,0.006669851605603801,v3 allowance: simulates the fitted weights
+aging_sim_combined_check,b=1500; desc=R_aniso,linear_fit_pct,1.387886719561728,1.3869473153093348,0.0006768594577299418,v3 allowance: simulates the fitted weights
+aging_sim_combined_check,b=1500; desc=H_SH,linear_fit_pct,0.7062738114466047,0.7059572953337312,0.00044814929811037147,v3 allowance: simulates the fitted weights
+aging_sim_combined_check,b=3000; desc=FA,linear_fit_pct,-1.531819024508328,-1.5024507050011822,0.019172186163814185,v3 allowance: simulates the fitted weights
+aging_sim_combined_check,b=3000; desc=MD,linear_fit_pct,3.8224512498374135,3.9345534941695215,0.029327318258637373,v3 allowance: simulates the fitted weights
+aging_sim_combined_check,b=3000; desc=R_aniso,linear_fit_pct,1.238046320588395,1.232304186640238,0.0046380606708058495,v3 allowance: simulates the fitted weights
+aging_sim_combined_check,b=3000; desc=H_SH,linear_fit_pct,0.6255740110151403,0.6239222866318255,0.002640334083947215,v3 allowance: simulates the fitted weights

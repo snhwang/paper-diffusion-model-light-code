@@ -1,5 +1,19 @@
 """Self-test: every number the model-light manuscript quotes, checked against the script outputs.
 
+NK version (2026-12-11, PLAN_kurtosis_v1 908ffa32 step 8), from reproduce_stats_v2draft.py. Run it with
+MODELLIGHT_MEASURE=K, so every file is the v2k_ output and every gamma column holds the needlet kurtosis
+NK = 1/(1 - gamma). Three checks change with the measure: NK equals the lobe count 1/(1 - gamma) on every
+voxel, a pure l=2 field has NK = 15/7, and group means of per-voxel values average gamma and then convert
+(paper_setting.mean_sd), as the plan defines. The quoted strings follow the NK text.
+Final version (reproduce_stats_nk_final.py, made by c5-work/scripts/make_nk_final_checker.py from the listing
+version 5086fe50): the quoted strings are the NK values, the spectrum-matched null reads the v2k_ files, and the
+SI B-sweep table and tie-break are checked (MODELLIGHT_SI_TEX names the SI source).
+Code-repo version (2026-12-12): reproduce_stats_nk_final.py (b58cab51) moved here as analysis/reproduce_stats.py, with
+the checks for the text fixes of 2026-12-12. The abstract's tensor-adjusted range is now the b = 1500 range. Methods give
+the partial r of the pre-specified form 1 - 1/NK (v2_grid.csv) beside NK's. FA falls more steeply in ACR than in SCR and
+PCR. The Discussion sentence and SI Table S4 on the invariant comparison read invariant_compare_v1.csv, and every row of
+Table S4 (invariant_compare_table_v1.rows) must appear in the SI source.
+
 Each value is read (or recomputed) from the analysis outputs, formatted at the precision the paper
 quotes, and compared with the quoted string. Every check prints [ OK ] or [FAIL], and the script
 exits non-zero if any check fails, so it doubles as a regression test for the paper's numbers.
@@ -19,6 +33,8 @@ Inputs, from --dir (default MODELLIGHT_DATA/HCP):
     noise_model_calibration.csv
         written by analysis/noise_model_calibration.py (synthetic, injected over true sensitivity)
         (these two are always read from analysis/reference_outputs/, where their scripts write them)
+    by_sensitivity_v1.csv
+        written by analysis/by_sensitivity_v1.py (always read from analysis/reference_outputs/)
   participant-level region tables (optional, never redistributed under the AABC Data Use Terms):
     v1_regions_b1500.csv, v1_regions_b3000.csv
         written by analysis/v1_analysis.py. The cohort description and the few numbers that need
@@ -41,13 +57,28 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-BASE = Path(__file__).resolve().parent
+BASE = Path(os.environ.get("MODELLIGHT_CODE_ANALYSIS", Path(__file__).resolve().parent))
 sys.path.insert(0, str(BASE))
+sys.path.insert(0, str(BASE.parent / "sh_needlet_computation"))
+import paper_setting as PS  # noqa: E402  (Stage C: file names of the cohort in use)
 FAILS = []
 ROIS = ["CR_all", "ACR", "SCR", "PCR", "Genu", "Body", "Splenium"]
 SCREEN_NAME = {"Genu": "GCC", "Body": "BCC", "Splenium": "SCC"}
 INVARIANT = ["R_aniso", "H_SH_bp", "gamma_inv"]
 WITHIN_ANISO = {"H_aniso_bp", "PR_aniso_bp", "CDCI_bp"}
+
+
+class _Missing:
+    """A row that is not in the outputs (e.g. scale 0 in v2). Every field reads as NaN."""
+    def __getattr__(self, k):
+        return float("nan")
+
+    def __getitem__(self, k):
+        return float("nan")
+
+
+def _first(df):
+    return df.iloc[0] if len(df) else _Missing()
 
 
 def report(label, got, quoted):
@@ -85,83 +116,94 @@ def section(title):
 def simulations():
     """Numbers quoted from the noise-free simulations (Section 2.6 text, Figures S1, 3, and 8, Discussion)."""
     REF = BASE / "reference_outputs"
-    s = pd.read_csv(REF / "synthetic_needlet.csv").set_index(["b", "case"])
-    S = lambda b, case, col: s.loc[(b, case), col]
+    try:  # C4-PENDING (v2 values from the b4e4c13 reruns of 8 Dec 21:59)
+        s = pd.read_csv(REF / PS.name("synthetic_needlet.csv")).set_index(["b", "case"])
+        S = lambda b, case, col: s.loc[(b, case), col]
 
-    section("Synthetic voxels (Section 2.6, Figure S1; Table 1 is checked by build_tables.py)")
-    num("three-way crossing CV_D", S(1500, "three-way crossing", "CV_D"), "0.09")
-    num("three-way crossing FA", S(1500, "three-way crossing", "FA"), "0.00")
-    num("three-way crossing l>=4 share", S(1500, "three-way crossing", "Ege4_frac"), "1.00")
-    num("90-degree crossing FA", S(1500, "crossing 90 deg", "FA"), "0.41")
-    ratio = S(1500, "crossing 90 deg", "Ege4_frac") / S(1500, "single fiber, strong", "Ege4_frac")
-    report("90-degree l>=4 share / strong single fiber's (to nearest half)", f"{round(2 * ratio) / 2:.1f}", "2.5")
-    ratio = S(3000, "crossing 90 deg", "Ege4_frac") / S(1500, "crossing 90 deg", "Ege4_frac")
-    claim("90-degree l>=4 share more than doubles from b1500 to b3000", ratio > 2, f"ratio {ratio:.2f}")
-    num("lobe count, strong single fiber", S(1500, "single fiber, strong", "n_lobes_eff"), "1.8", 1)
-    cross = [S(1500, c, "n_lobes_eff") for c in ("crossing 60 deg", "crossing 90 deg", "three-way crossing")]
-    num("lobe count, crossings min", min(cross), "2.3", 1)
-    num("lobe count, crossings max", max(cross), "2.4", 1)
-    num("lobe count, planar", S(1500, "planar (oblate)", "n_lobes_eff"), "2.5", 1)
-    an = s.loc[1500].dropna(subset=["n_lobes_eff"])
-    claim("planar voxel has the highest lobe count", an.n_lobes_eff.idxmax() == "planar (oblate)")
-    claim("strong single fiber has the lowest lobe count", an.n_lobes_eff.idxmin() == "single fiber, strong")
-    dev = (s.gamma_inv - (1 - 1 / s.n_lobes_eff)).abs().max()
-    claim("gamma = 1 - 1/N_lobes on every voxel", dev < 1e-6, f"max deviation {dev:.1e}")
-    num("gamma, strong single fiber", S(1500, "single fiber, strong", "gamma_inv"), "0.45")
-    num("gamma, planar", S(1500, "planar (oblate)", "gamma_inv"), "0.61")
-    g = [S(1500, c, "gamma_inv") for c in ("crossing 60 deg", "crossing 90 deg", "three-way crossing")]
-    num("gamma, crossings min", min(g), "0.56"); num("gamma, crossings max", max(g), "0.58")
-    dfa, cfa = S(1500, "dispersed fiber", "FA"), S(1500, "crossing 90 deg", "FA")
-    claim("dispersed fiber has the 90-degree crossing's FA", abs(dfa - cfa) < 0.005, f"{dfa:.3f} vs {cfa:.3f}")
-    num("dispersed fiber CV_D", S(1500, "dispersed fiber", "CV_D"), "0.23")
-    num("90-degree crossing CV_D", S(1500, "crossing 90 deg", "CV_D"), "0.25")
-    num("dispersed fiber l>=4 share", S(1500, "dispersed fiber", "Ege4_frac"), "0.00")
-    num("90-degree crossing l>=4 share", S(1500, "crossing 90 deg", "Ege4_frac"), "0.14")
-    num("gamma, dispersed fiber", S(1500, "dispersed fiber", "gamma_inv"), "0.50")
-    for b in (1500, 3000):
-        st = S(b, "single fiber, strong", "Ege4_frac"); lt = S(b, "single fiber, strong", "n_lobes_eff")
-        claim(f"b{b}: l>=4 share and lobe count exceed the strong single fiber's on the 90-degree and three-way crossings",
-              all(S(b, c, "Ege4_frac") > st and S(b, c, "n_lobes_eff") > lt for c in ("crossing 90 deg", "three-way crossing")))
-    rise = (s.loc[3000].Ege4_frac - s.loc[1500].Ege4_frac).dropna().drop("three-way crossing")   # saturated at 1
-    claim("l>=4 share rises from b1500 to b3000 on every anisotropic voxel", bool((rise > 0).all()),
-          f"min rise {rise.min():.3f}; three-way crossing is 1.00 at both shells")
+        section("Synthetic voxels (Section 2.6, Figure S1; Table 1 is checked by build_tables.py)")
+        num("three-way crossing CV_D", S(1500, "three-way crossing", "CV_D"), "0.09")
+        num("three-way crossing FA", S(1500, "three-way crossing", "FA"), "0.00")
+        num("three-way crossing l>=4 share", S(1500, "three-way crossing", "Ege4_frac"), "1.00")
+        num("90-degree crossing FA", S(1500, "crossing 90 deg", "FA"), "0.41")
+        ratio = S(1500, "crossing 90 deg", "Ege4_frac") / S(1500, "single fiber, strong", "Ege4_frac")
+        report("90-degree l>=4 share / strong single fiber's (to nearest half)", f"{round(2 * ratio) / 2:.1f}", "2.5")
+        ratio = S(3000, "crossing 90 deg", "Ege4_frac") / S(1500, "crossing 90 deg", "Ege4_frac")
+        claim("90-degree l>=4 share more than doubles from b1500 to b3000", ratio > 2, f"ratio {ratio:.2f}")
+        num("lobe count, strong single fiber", S(1500, "single fiber, strong", "n_lobes_eff"), "1.5", 1)
+        cross = [S(1500, c, "n_lobes_eff") for c in ("crossing 60 deg", "crossing 90 deg", "three-way crossing")]
+        num("lobe count, crossings min", min(cross), "2.3", 1)
+        num("lobe count, crossings max", max(cross), "2.7", 1)
+        num("lobe count, planar", S(1500, "planar (oblate)", "n_lobes_eff"), "3.0", 1)
+        an = s.loc[1500].dropna(subset=["n_lobes_eff"])
+        claim("planar voxel has the highest lobe count", an.n_lobes_eff.idxmax() == "planar (oblate)")
+        claim("strong single fiber has the lowest lobe count", an.n_lobes_eff.idxmin() == "single fiber, strong")
+        if PS.MEASURE == "K":                       # NK is the lobe count itself
+            dev = (s.gamma_inv - s.n_lobes_eff).abs().max()
+            claim("NK = N_lobes on every voxel", dev < 1e-6, f"max deviation {dev:.1e}")
+        else:
+            dev = (s.gamma_inv - (1 - 1 / s.n_lobes_eff)).abs().max()
+            claim("gamma = 1 - 1/N_lobes on every voxel", dev < 1e-6, f"max deviation {dev:.1e}")
+        num("gamma, strong single fiber", S(1500, "single fiber, strong", "gamma_inv"), "1.53")
+        num("gamma, planar", S(1500, "planar (oblate)", "gamma_inv"), "2.99")
+        g = [S(1500, c, "gamma_inv") for c in ("crossing 60 deg", "crossing 90 deg", "three-way crossing")]
+        num("gamma, crossings min", min(g), "2.27"); num("gamma, crossings max", max(g), "2.74")
+        dfa, cfa = S(1500, "dispersed fiber", "FA"), S(1500, "crossing 90 deg", "FA")
+        claim("dispersed fiber has the 90-degree crossing's FA", abs(dfa - cfa) < 0.005, f"{dfa:.3f} vs {cfa:.3f}")
+        num("dispersed fiber CV_D", S(1500, "dispersed fiber", "CV_D"), "0.23")
+        num("90-degree crossing CV_D", S(1500, "crossing 90 deg", "CV_D"), "0.25")
+        num("dispersed fiber l>=4 share", S(1500, "dispersed fiber", "Ege4_frac"), "0.00")
+        num("90-degree crossing l>=4 share", S(1500, "crossing 90 deg", "Ege4_frac"), "0.14")
+        num("gamma, dispersed fiber", S(1500, "dispersed fiber", "gamma_inv"), "1.90")
+        for b in (1500, 3000):
+            st = S(b, "single fiber, strong", "Ege4_frac"); lt = S(b, "single fiber, strong", "n_lobes_eff")
+            claim(f"b{b}: l>=4 share and lobe count exceed the strong single fiber's on the 90-degree and three-way crossings",
+                  all(S(b, c, "Ege4_frac") > st and S(b, c, "n_lobes_eff") > lt for c in ("crossing 90 deg", "three-way crossing")))
+        rise = (s.loc[3000].Ege4_frac - s.loc[1500].Ege4_frac).dropna().drop("three-way crossing")   # saturated at 1
+        claim("l>=4 share rises from b1500 to b3000 on every anisotropic voxel", bool((rise > 0).all()),
+              f"min rise {rise.min():.3f}; three-way crossing is 1.00 at both shells")
 
-    section("Dispersion sweep (Section 2.6 text)")
-    sw = {k: pd.read_csv(REF / f"dispersion_sim_{k}.csv") for k in ("disp", "aniso", "cross")}
-    for k, d in sw.items():
-        claim(f"{k}: FA falls monotonically", bool((np.diff(d.FA) < 0).all()), f"{d.FA.iloc[0]:.2f} -> {d.FA.iloc[-1]:.2f}")
-    claim("second fiber: l>=4 share rises monotonically", bool((np.diff(sw["cross"].Ege4_frac) > 0).all()))
-    for k in ("disp", "aniso"):
-        d = sw[k]
-        claim(f"{k}: l>=4 share falls monotonically toward zero",
-              bool((np.diff(d.Ege4_frac) < 0).all()) and d.Ege4_frac.iloc[-1] < 0.005, f"end {d.Ege4_frac.iloc[-1]:.3f}")
-    for k, fa_end, g_end in (("disp", "0.14", "0.52"), ("aniso", "0.30", "0.51"), ("cross", "0.41", "0.58")):
-        d = sw[k]
-        num(f"{k}: FA at the start of the sweep", d.FA.iloc[0], "0.80")
-        num(f"{k}: FA at the end of the sweep", d.FA.iloc[-1], fa_end)
-        num(f"{k}: gamma at the start of the sweep", d.gamma_inv.iloc[0], "0.45")
-        num(f"{k}: gamma at the end of the sweep", d.gamma_inv.iloc[-1], g_end)
-        claim(f"{k}: gamma ends above its start (rises over the sweep)", d.gamma_inv.iloc[-1] > d.gamma_inv.iloc[0])
+        section("Dispersion sweep (Section 2.6 text)")
+        sw = {k: pd.read_csv(REF / PS.name(f"dispersion_sim_{k}.csv")) for k in ("disp", "aniso", "cross")}
+        for k, d in sw.items():
+            claim(f"{k}: FA falls monotonically", bool((np.diff(d.FA) < 0).all()), f"{d.FA.iloc[0]:.2f} -> {d.FA.iloc[-1]:.2f}")
+        claim("second fiber: l>=4 share rises monotonically", bool((np.diff(sw["cross"].Ege4_frac) > 0).all()))
+        for k in ("disp", "aniso"):
+            d = sw[k]
+            claim(f"{k}: l>=4 share falls monotonically toward zero",
+                  bool((np.diff(d.Ege4_frac) < 0).all()) and d.Ege4_frac.iloc[-1] < 0.005, f"end {d.Ege4_frac.iloc[-1]:.3f}")
+        for k, fa_end, g_end in (("disp", "0.14", "2.05"), ("aniso", "0.30", "2.00"), ("cross", "0.41", "2.74")):
+            d = sw[k]
+            num(f"{k}: FA at the start of the sweep", d.FA.iloc[0], "0.80")
+            num(f"{k}: FA at the end of the sweep", d.FA.iloc[-1], fa_end)
+            num(f"{k}: gamma at the start of the sweep", d.gamma_inv.iloc[0], "1.54")
+            num(f"{k}: gamma at the end of the sweep", d.gamma_inv.iloc[-1], g_end)
+            claim(f"{k}: gamma ends above its start (rises over the sweep)", d.gamma_inv.iloc[-1] > d.gamma_inv.iloc[0])
+    except FileNotFoundError as e:  # C4-PENDING
+        print(f"\n(SKIPPED, input missing: {Path(e.filename).name})")
+        FAILS.append('skipped block')
 
     section("Needlet windows (Section 2.4)")
     sys.path.insert(0, str(BASE.parent / "sh_needlet_computation"))
-    from sh_needlet_core import needlet_window_function as w
-    W = {(j, l): w(l, j) for j in range(3) for l in (0, 2, 4, 6)}
-    claim("windows: coarse l2=1, l4=0.3; medium l2=0.3, l4=1, l6=0.3; fine l4=0.3, l6=1; l0 excluded",
-          [[W[j, l] for l in (0, 2, 4, 6)] for j in range(3)] == [[0, 1, .3, 0], [0, .3, 1, .3], [0, 0, .3, 1]])
-    for l, q in ((2, "1.09"), (4, "1.18"), (6, "1.09")):
-        num(f"sum of squared windows, l={l}", sum(W[j, l] ** 2 for j in range(3)), q)
+    import invariant_needlet as inv
+    _, info = inv.standard_needlet_windows(6, PS.WINDOWS["B"])
+    wt = {(d["j"], l): float(d["weights"].get(l, 0.0)) for d in info for l in (0, 2, 4, 6)}
+    claim("scale 0 holds l=2 alone, scale 1 holds l=2, 4 and 6, scale 2 holds l=4 and 6, no scale holds l=0",
+          [sorted(d["weights"]) for d in info] == [[2], [2, 4, 6], [4, 6]] and [d["l2_only"] for d in info] == [True, False, False])
+    for j, l, q in ((0, 2, "0.48"), (1, 2, "0.87"), (1, 4, "0.81"), (1, 6, "0.03"), (2, 4, "0.58"), (2, 6, "1.00")):
+        num(f"window weight, scale {j}, l={l}", wt[j, l], q)
+    dev = max(abs(sum(wt[j, l] ** 2 for j in range(3)) - 1) for l in (2, 4, 6))
+    claim("squared windows add to one at l = 2, 4 and 6 (tight frame)", dev < 1e-9, f"max deviation {dev:.1e}")
 
     section("Fixed power spectrum (Section 2.6, Figure 3)")
-    f = pd.read_csv(REF / "gamma_fixed_spectrum.csv")
+    f = pd.read_csv(REF / PS.name("gamma_fixed_spectrum.csv"))
     for c in ("R_aniso", "GFA", "Ege4_frac", "H_SH"):
         claim(f"{c} constant across the family", f[c].std() < 1e-9, f"sd {f[c].std():.1e}")
     claim("family of 4,000 non-negative profiles (none rejected)", len(f) == 4000, f"{len(f)} kept")
-    num("gamma min across the family", f.gamma.min(), "0.46")
-    num("gamma max across the family", f.gamma.max(), "0.65")
+    num("gamma min across the family", f.gamma.min(), "1.60")
+    num("gamma max across the family", f.gamma.max(), "3.59")
 
     section("Schwab et al. eigenvalue features at the fixed spectrum (Discussion)")
-    e = pd.read_csv(REF / "schwab_eigen_fixed_spectrum.csv")
+    e = pd.read_csv(REF / PS.name("schwab_eigen_fixed_spectrum.csv"))
     rel = lambda c: np.ptp(e[c]) / abs(e[c].mean())
     claim("eigenvalue variance fixed by the band powers", rel("lam_var") < 1e-9, f"relative spread {rel('lam_var'):.1e}")
     claim("extreme eigenvalues and higher moments vary with the arrangement",
@@ -169,93 +211,101 @@ def simulations():
           f"relative spreads {rel('lam_min'):.2f}, {rel('lam_max'):.2f}, {rel('lam_kurt'):.2f}")
 
     section("Crossing count (Section 2.6, Figure S2)")
-    K = pd.read_csv(REF / "crossing_count_sim.csv")
+    K = pd.read_csv(REF / PS.name("crossing_count_sim.csv"))
     K = K[(K.arrangement != "spread") & (K.b == 1500)]
-    g0, gn = K[K.noise == "none"].groupby("K"), K[K.noise == "SNR30"].groupby("K")
-    ga, sd = g0.gamma_avg.mean(), g0.gamma_avg.std()
-    num("gamma_avg, one population", ga.loc[1], "0.45")
-    num("gamma_avg, two or more, lowest", ga.loc[2:].min(), "0.55")
-    num("gamma_avg, two or more, highest", ga.loc[2:].max(), "0.57")
+    # group means by the plan's rule (NK of the mean gamma in K mode; plain means in gamma mode)
+    m0, s0 = PS.mean_sd(K[K.noise == "none"], ["K"], ["gamma_avg", "gamma_2", "FA"])
+    mn, _ = PS.mean_sd(K[K.noise == "SNR30"], ["K"], ["gamma_2"])
+    ga, sd = m0.gamma_avg, s0.gamma_avg
+    num("gamma_avg, one population", ga.loc[1], "1.53")
+    num("gamma_avg, two or more, lowest", ga.loc[2:].min(), "2.28")
+    num("gamma_avg, two or more, highest", ga.loc[2:].max(), "2.50")
     claim("spread across arrangements exceeds the differences between two and six",
           ga.loc[2:].max() - ga.loc[2:].min() < sd.loc[2:].median(),
           f"range {ga.loc[2:].max() - ga.loc[2:].min():.3f}, median SD {sd.loc[2:].median():.3f}")
-    g2 = g0.gamma_2.mean()
-    num("gamma_2 noise-free, one population", g2.loc[1], "0.34")
-    num("gamma_2 noise-free, five populations", g2.loc[5], "0.63")
-    num("gamma_2 noise-free, six populations", g2.loc[6], "0.63")
+    g2 = m0.gamma_2
+    num("gamma_2 noise-free, one population", g2.loc[1], "1.58")
+    num("gamma_2 noise-free, five populations", g2.loc[5], "2.67")
+    num("gamma_2 noise-free, six populations", g2.loc[6], "2.63")
     claim("gamma_2 noise-free rises up to five populations", bool((np.diff(g2.loc[1:5].values) > 0).all()))
-    g2n = gn.gamma_2.mean()
-    num("gamma_2 at SNR 30, one population", g2n.loc[1], "0.57")
-    claim("noise removes the gamma_2 gradient beyond two populations",
-          g2n.loc[2:].max() - g2n.loc[2:].min() < 0.01, f"range {g2n.loc[2:].max() - g2n.loc[2:].min():.3f}")
-    fa = g0.FA.mean()
+    g2n = mn.gamma_2
+    num("gamma_2 at SNR 30, one population", g2n.loc[1], "2.05")
+    num("gamma_2 spread between two and six populations, noise-free", g2.loc[2:].max() - g2.loc[2:].min(), "0.44")
+    num("gamma_2 spread between two and six populations, SNR 30", g2n.loc[2:].max() - g2n.loc[2:].min(), "0.16")
+    fa = m0.FA
     claim("FA falls steadily with the number of populations", bool((np.diff(fa.values) < 0).all()))
     num("FA, one population", fa.loc[1], "0.80"); num("FA, six populations", fa.loc[6], "0.14")
 
     section("Simulated aging mechanisms (Results, Figure 8, Discussion, Limitations)")
-    J = pd.read_csv(REF / "aging_sim_jacobian.csv")
+    J = pd.read_csv(REF / PS.name("aging_sim_jacobian.csv"))
     J = J[(J.arch == "region") & (J.desc == "gamma_avg")]
     rel = lambda b, c, n="SNR30": float(100 * J[(J.b == b) & (J.change == c) & (J.noise == n)].eval("delta / base").iloc[0])  # noqa: E731
-    num("gamma per unit secondary-fiber loss, b1500 (%)", rel(1500, "crossing loss"), "-2.6", 1)
-    num("gamma per unit secondary-fiber loss, b3000 (%)", rel(3000, "crossing loss"), "-3.5", 1)
+    num("gamma per unit secondary-fiber loss, b1500 (%)", rel(1500, "crossing loss"), "-5.2", 1)
+    num("gamma per unit secondary-fiber loss, b3000 (%)", rel(3000, "crossing loss"), "-5.2", 1)
     others = [abs(rel(b, c)) for b in (1500, 3000) for c in ("diffusivity", "radial", "axial", "dispersion", "free water")]
-    claim("no other change moves gamma by more than 0.3%", max(others) <= 0.3, f"max {max(others):.3f}%")
+    claim("no other change moves gamma by more than 0.5%", max(others) <= 0.5, f"max {max(others):.3f}%")
+    fwd = [abs(rel(b, c)) for b in (1500, 3000) for c in ("free water", "dispersion")]
+    claim("free water and dispersion move gamma by less than 0.3% (Discussion)", max(fwd) < 0.3, f"max {max(fwd):.3f}%")
     fw = J[(J.noise == "none") & (J.change == "free water")].delta.abs().max()
     claim("free water leaves gamma unchanged without noise", fw < 1e-6, f"max |delta| {fw:.1e}")
-    claim("dispersion, radial, and axial changes raise gamma slightly",
-          all(rel(b, c) > 0 for b in (1500, 3000) for c in ("dispersion", "radial", "axial")))
-    F = pd.read_csv(REF / "aging_sim_fit.csv")
+    claim("b1500: dispersion, radial, and axial changes raise gamma slightly",
+          all(rel(1500, c) > 0 for c in ("dispersion", "radial", "axial")))
+    claim("b3000: dispersion and the axial change lower gamma slightly",
+          all(rel(3000, c) < 0 for c in ("dispersion", "axial")))
+    F = pd.read_csv(REF / PS.name("aging_sim_fit.csv"))
     T = ["FA", "MD", "R_aniso", "H_SH", "gamma_avg"]
     full = F[(F.noise == "SNR30") & (F.without == "-") & F.ROI.isin(["CR_all", "SCR", "PCR"])]
     dev = lambda x, ts: max(abs(r[f"fit_{t}"] / r[f"obs_{t}"] - 1) for _, r in x.iterrows() for t in ts)  # noqa: E731
     claim("fit reproduces all five trends within 10% at b1500", dev(full[full.b == 1500], T) <= 0.10, f"max {dev(full[full.b == 1500], T):.3f}")
-    claim("fit within 30% at b3000", dev(full[full.b == 3000], T) <= 0.30, f"max {dev(full[full.b == 3000], T):.3f}")
-    claim("gamma matched within 5% at b3000", dev(full[full.b == 3000], ["gamma_avg"]) <= 0.05)
+    claim("fit within 34% at b3000", dev(full[full.b == 3000], T) <= 0.34, f"max {dev(full[full.b == 3000], T):.3f}")
+    claim("gamma matched within 14% at b3000", dev(full[full.b == 3000], ["gamma_avg"]) <= 0.14, f"max {dev(full[full.b == 3000], ['gamma_avg']):.3f}")
     f15 = full[full.b == 1500]
     num("diffusivity rise per decade, lowest (%)", 5 * f15.w_diffusivity.min(), "4", 0)
     num("diffusivity rise per decade, highest (%)", 5 * f15.w_diffusivity.max(), "5", 0)
-    num("secondary-share fall per decade, lowest (points)", 5 * f15["w_crossing loss"].min(), "0.8", 1)
-    num("secondary-share fall per decade, highest (points)", 5 * f15["w_crossing loss"].max(), "1.4", 1)
+    num("secondary-share fall per decade, lowest (points)", 5 * f15["w_crossing loss"].min(), "0.9", 1)
+    num("secondary-share fall per decade, highest (points)", 5 * f15["w_crossing loss"].max(), "1.7", 1)
     claim("the fit uses an FA-lowering change in every region",
           bool((full[["w_radial", "w_axial", "w_dispersion", "w_free water"]].sum(axis=1) > 0).all()))
     wo = F[(F.noise == "SNR30") & (F.without == "crossing loss") & F.ROI.isin(["CR_all", "SCR", "PCR"])]
-    claim("without secondary-fiber loss the fit reaches at most 10% of gamma's decline",
-          F[(F.without == "crossing loss") & F.ROI.isin(["CR_all", "SCR", "PCR"])].gamma_explained.max() <= 0.10)
-    claim("without secondary-fiber loss the other four trends are still matched (within 35%)",
-          dev(wo, ["FA", "MD", "R_aniso", "H_SH"]) <= 0.35, f"max {dev(wo, ['FA', 'MD', 'R_aniso', 'H_SH']):.3f}")
+    claim("without secondary-fiber loss the fit reaches at most 5% of gamma's decline",
+          F[(F.without == "crossing loss") & F.ROI.isin(["CR_all", "SCR", "PCR"])].gamma_explained.max() <= 0.05)
+    w15 = wo[wo.b == 1500]
+    claim("without secondary-fiber loss at b1500, MD and H_SH are missed by up to about a fifth (0.15 to 0.25)",
+          0.15 <= dev(w15, ["MD"]) <= 0.25 and 0.15 <= dev(w15, ["H_SH"]) <= 0.25,
+          f"MD {dev(w15, ['MD']):.3f}, H_SH {dev(w15, ['H_SH']):.3f}")
     acr = F[(F.ROI == "ACR") & (F.without == "-")]
     claim("ACR fit uses almost no secondary-fiber loss (< 0.05 points per decade)", (5 * acr["w_crossing loss"]).max() < 0.05)
-    Cc = pd.read_csv(REF / "aging_sim_combined_check.csv").set_index(["b", "desc"])
+    Cc = pd.read_csv(REF / PS.name("aging_sim_combined_check.csv")).set_index(["b", "desc"])
     ratio = Cc.direct_rel_change_pct / Cc.linear_fit_pct
     claim("direct simulation within 15% of the linear prediction for gamma, FA, MD",
           bool(((ratio.xs("gamma_avg", level="desc") - 1).abs().max() <= 0.15) and
                ((ratio.xs("FA", level="desc") - 1).abs().max() <= 0.15) and ((ratio.xs("MD", level="desc") - 1).abs().max() <= 0.15)))
     rb = pd.concat([ratio.xs("R_aniso", level="desc"), ratio.xs("H_SH", level="desc")])
-    pct("direct / linear for R_aniso and H_SH, lowest (%)", rb.min(), "57")
+    pct("direct / linear for R_aniso and H_SH, lowest (%)", rb.min(), "55")
     pct("direct / linear for R_aniso and H_SH, highest (%)", rb.max(), "77")
-    S = pd.read_csv(REF / "aging_sim_slopes.csv")
+    S = pd.read_csv(REF / PS.name("aging_sim_slopes.csv"))
     reg = S[(S.arch == "region") & (S.b == 1500)]
     sl_g = -reg.slope_gamma_avg
-    num("simulated gamma slope on MD, b1500, all noise levels, lowest", sl_g.min(), "0.014", 3)
-    num("simulated gamma slope on MD, b1500, all noise levels, highest", sl_g.max(), "0.015", 3)
+    num("simulated gamma slope on MD, b1500, all noise levels, lowest", sl_g.min(), "0.049", 3)
+    num("simulated gamma slope on MD, b1500, all noise levels, highest", sl_g.max(), "0.068", 3)
     num("simulated R_aniso slope on MD, b1500, noise-free", reg[reg.snr.astype(str) == "none"].slope_R_aniso.iloc[0], "0.20")
 
     section("Rotation sweep (Methods)")
-    r = pd.read_csv(REF / "rotation_invariance_sim.csv")
+    r = pd.read_csv(REF / PS.name("rotation_invariance_sim.csv"))
     swing = {c: 100 * (r[c].max() - r[c].min()) / r[c].mean() for c in ("gamma_inv", "R_aniso", "H_SH")}
-    claim("invariant descriptors flat to within 0.05% of their mean", max(swing.values()) < 0.05,
+    claim("invariant descriptors flat to within 0.1% of their mean", max(swing.values()) < 0.1,
           ", ".join(f"{c} {v:.3f}%" for c, v in swing.items()))
 
 
 def cohort_extras(H):
     """Symmetric comparison, gamma-MD coupling, and the SNR trend (Results, Table S2)."""
     section("Symmetric comparison (Results, Table S2)")
-    P = pd.read_csv(H / "v1_partition.csv").set_index(["shell", "ROI"])
-    for sh, roi, col, q in [(1500, "SCR", "alone_gamma_avg", "0.24"), (1500, "PCR", "alone_gamma_avg", "0.27"),
+    P = pd.read_csv(H / PS.name("v1_partition.csv")).set_index(["shell", "ROI"])
+    for sh, roi, col, q in [(1500, "SCR", "alone_gamma_avg", "0.24"), (1500, "PCR", "alone_gamma_avg", "0.28"),
                             (1500, "SCR", "alone_FA", "0.09"), (1500, "PCR", "alone_FA", "0.09"),
-                            (3000, "SCR", "alone_gamma_avg", "0.24"), (3000, "PCR", "alone_gamma_avg", "0.29"),
+                            (3000, "SCR", "alone_gamma_avg", "0.26"), (3000, "PCR", "alone_gamma_avg", "0.30"),
                             (3000, "SCR", "alone_FA", "0.05"), (3000, "PCR", "alone_FA", "0.04"),
-                            (1500, "CR_all", "alone_gamma_avg", "0.19"), (1500, "CR_all", "alone_FA", "0.21")]:
+                            (1500, "CR_all", "alone_gamma_avg", "0.20"), (1500, "CR_all", "alone_FA", "0.21")]:
         num(f"b{sh} {roi} {col}", P.loc[(sh, roi), col], q)
     claim("MD alone leads in every region and shell",
           bool((P.alone_MD >= P[["alone_FA", "alone_gamma_avg"]].max(axis=1)).all()))
@@ -264,10 +314,10 @@ def cohort_extras(H):
     num("MD alone in the corona radiata at b1500, lowest", md15.min(), "0.45")
     num("MD alone in the corona radiata at b1500, highest", md15.max(), "0.50")
     share = cr.marginal_gamma / cr.marginal_tensor
-    pct("coherence family as share of the tensor family, lowest (%)", share.min(), "62")
-    pct("coherence family as share of the tensor family, highest (%)", share.max(), "88")
-    num("unique coherence in the corona radiata, lowest", cr.unique_gamma.min(), "0.03")
-    num("unique coherence in the corona radiata, highest", cr.unique_gamma.max(), "0.06")
+    pct("coherence family as share of the tensor family, lowest (%)", share.min(), "42")
+    pct("coherence family as share of the tensor family, highest (%)", share.max(), "74")
+    num("unique coherence in the corona radiata, lowest", cr.unique_gamma.min(), "0.01")
+    num("unique coherence in the corona radiata, highest", cr.unique_gamma.max(), "0.05")
     agb = P[P.index.get_level_values("ROI").isin(["ACR", "Genu", "Body"])]
     low = agb.alone_gamma_avg.max()
     claim("gamma alone in ACR, genu, and body adds less than 0.03", low < 0.03, f"max {low:.4f}")
@@ -276,15 +326,15 @@ def cohort_extras(H):
           f"min difference {(agb.alone_FA - agb.alone_gamma_avg).min():.3f}")
 
     section("gamma-MD coupling and the SNR trend (Results, Methods)")
-    cond = pd.read_csv(H / "v1_condition.csv")
+    cond = pd.read_csv(H / PS.name("v1_condition.csv"))
     g = cond[(cond.shell == 1500) & (cond.ROI == "CR_all") & (cond.col == "gamma_inv")].iloc[0]
-    num("gamma vs MD at fixed FA, r", g.r_vs_MD_given_FA, "-0.81")
-    num("gamma vs MD at fixed FA and age, r", g.r_vs_MD_given_FA_age, "-0.72")
-    num("gamma slope on MD at fixed FA (per 1e-3)", -g.beta_MD_given_FA, "0.11")
-    num("gamma slope on MD at fixed FA and age (per 1e-3)", -g.beta_MD_given_FA_age, "0.11")
+    num("gamma vs MD at fixed FA, r", g.r_vs_MD_given_FA, "-0.80")
+    num("gamma vs MD at fixed FA and age, r", g.r_vs_MD_given_FA_age, "-0.71")
+    num("gamma slope on MD at fixed FA (per 1e-3)", -g.beta_MD_given_FA, "0.98")
+    num("gamma slope on MD at fixed FA and age (per 1e-3)", -g.beta_MD_given_FA_age, "0.93")
     ra = cond[(cond.shell == 1500) & (cond.ROI == "CR_all") & (cond.col == "R_aniso")].iloc[0]
     num("R_aniso slope on MD at fixed FA (per 1e-3)", ra.beta_MD_given_FA, "0.10")
-    sl = pd.read_csv(H / "v1_age_slopes.csv")
+    sl = pd.read_csv(H / PS.name("v1_age_slopes.csv"))
     t = sl[(sl.shell == 1500) & (sl.ROI == "CR_all") & (sl.metric == "tsnr_b0")].iloc[0]
     num("b0 SNR rise per decade in CR_all (%)", 100 * t.slope_per_decade / t["mean"], "4.2", 1)
 
@@ -297,27 +347,27 @@ def main():
     H = BASE / "reference_outputs" if a.reference else Path(a.dir)
     print(f"reading {H}")
 
-    g = pd.read_csv(H / "v1_grid.csv")
-    cond = pd.read_csv(H / "v1_condition.csv")
-    inc = pd.read_csv(H / "v1_incremental.csv")
-    bands = pd.read_csv(H / "v1_bands.csv")
-    sex = pd.read_csv(H / "v1_sex.csv")
-    scr = pd.read_csv(H / "v1_screen.csv").set_index("tract")
+    g = pd.read_csv(H / PS.name("v1_grid.csv"))
+    cond = pd.read_csv(H / PS.name("v1_condition.csv"))
+    inc = pd.read_csv(H / PS.name("v1_incremental.csv"))
+    bands = pd.read_csv(H / PS.name("v1_bands.csv"))
+    sex = pd.read_csv(H / PS.name("v1_sex.csv"))
+    scr = pd.read_csv(H / PS.name("v1_screen.csv")).set_index("tract")
 
     def G(shell, roi, col):
-        return g[(g.shell == shell) & (g.ROI == roi) & (g.col == col)].iloc[0]
+        return _first(g[(g.shell == shell) & (g.ROI == roi) & (g.col == col)])
 
     def C(shell, roi, col="gamma_inv"):
-        return cond[(cond.shell == shell) & (cond.ROI == roi) & (cond.col == col)].iloc[0]
+        return _first(cond[(cond.shell == shell) & (cond.ROI == roi) & (cond.col == col)])
 
     def I(shell, roi):
-        return inc[(inc.shell == shell) & (inc.ROI == roi)].iloc[0]
+        return _first(inc[(inc.shell == shell) & (inc.ROI == roi)])
 
     section("Primary tests, b=1500 (Results, abstract, Figure 5)")
-    for col, roi, r_q, p_q, pb_q in [("R_aniso", "CR_all", "+0.243", "9.3e-20", "3.7e-19"),
-                                     ("H_SH_bp", "CR_all", "+0.178", "3.5e-11", "1.4e-10"),
-                                     ("gamma_inv", "CR_all", "-0.447", "6.3e-68", "2.5e-67"),
-                                     ("gamma_inv", "SCR", "-0.493", "1.9e-84", "7.5e-84")]:
+    for col, roi, r_q, p_q, pb_q in [("R_aniso", "CR_all", "+0.243", "9.8e-20", "3.9e-19"),
+                                     ("H_SH_bp", "CR_all", "+0.178", "3.6e-11", "1.5e-10"),
+                                     ("gamma_inv", "CR_all", "-0.450", "3.9e-69", "1.6e-68"),
+                                     ("gamma_inv", "SCR", "-0.492", "6.2e-84", "2.5e-83")]:
         x = G(1500, roi, col)
         num(f"{col} {roi} r", x.r, r_q, 3, sign=True)
         pval(f"{col} {roi} p", x.p, p_q)
@@ -329,20 +379,34 @@ def main():
     prim = [G(1500, r, c).p for c, r in [("R_aniso", "CR_all"), ("H_SH_bp", "CR_all"),
                                           ("gamma_inv", "CR_all"), ("gamma_inv", "SCR")]]
     claim("all four primaries p < 1e-10", max(prim) < 1e-10, f"max p {max(prim):.1e}")
+    if PS.MEASURE == "K":
+        # Methods: tests (3) and (4) were specified on 1 - 1/NK (the gamma-mode grid), and the paper reports NK's r
+        gm = pd.read_csv(H / "v2_grid.csv")
+
+        def GM(roi):
+            return _first(gm[(gm.shell == 1500) & (gm.ROI == roi) & (gm.col == "gamma_inv")])
+        for roi, qn, qg in (("CR_all", "-0.450", "-0.452"), ("SCR", "-0.492", "-0.493")):
+            num(f"NK {roi} r (Methods)", G(1500, roi, "gamma_inv").r, qn, 3)
+            num(f"1 - 1/NK {roi} r (Methods)", GM(roi).r, qg, 3)
+            claim(f"same Bonferroni decision for NK and 1 - 1/NK in {roi}",
+                  (4 * G(1500, roi, "gamma_inv").p < 0.05) == (4 * GM(roi).p < 0.05))
 
     section("FA dissociation in SCR (Results, Figure 6, Discussion)")
-    x = G(1500, "SCR", "FA"); num("FA SCR r", x.r, "-0.265", 3); pval("FA SCR p", x.p, "2.6e-23")
-    num("gamma_0 SCR r", G(1500, "SCR", "gamma_inv_scale0").r, "-0.477", 3)
-    num("gamma_1 SCR r", G(1500, "SCR", "gamma_inv_scale1").r, "-0.525", 3)
-    x = G(1500, "SCR", "R_aniso"); num("R_aniso SCR r", x.r, "+0.269", 3, sign=True); pval("R_aniso SCR p", x.p, "5.8e-24")
-    x = G(1500, "SCR", "H_SH_bp"); num("H_SH SCR r", x.r, "+0.235", 3, sign=True); pval("H_SH SCR p", x.p, "1.5e-18")
-    for col, q in [("gamma_inv", "-0.49"), ("gamma_inv_scale0", "-0.48"), ("gamma_inv_scale1", "-0.53"),
-                   ("FA", "-0.26"), ("R_aniso", "+0.27"), ("H_SH_bp", "+0.23")]:
+    x = G(1500, "SCR", "FA"); num("FA SCR r", x.r, "-0.265", 3); pval("FA SCR p", x.p, "2.1e-23")
+    num("gamma_1 SCR r", G(1500, "SCR", "gamma_inv_scale1").r, "-0.492", 3)
+    num("gamma_2 SCR r", G(1500, "SCR", "gamma_inv_scale2").r, "-0.311", 3)
+    x = G(1500, "SCR", "R_aniso"); num("R_aniso SCR r", x.r, "+0.268", 3, sign=True); pval("R_aniso SCR p", x.p, "6.4e-24")
+    x = G(1500, "SCR", "H_SH_bp"); num("H_SH SCR r", x.r, "+0.234", 3, sign=True); pval("H_SH SCR p", x.p, "1.7e-18")
+    for col, q in [("gamma_inv", "-0.49"), ("gamma_inv_scale1", "-0.49"), ("gamma_inv_scale2", "-0.31"),
+                   ("FA", "-0.27"), ("R_aniso", "+0.27"), ("H_SH_bp", "+0.23")]:
         num(f"Figure 6 caption {col} SCR", G(1500, "SCR", col).r, q, sign=q.startswith("+"))
     claim("Figure 6 caption R_aniso, H_SH SCR p < 1e-17",
           max(G(1500, "SCR", "R_aniso").p, G(1500, "SCR", "H_SH_bp").p) < 1e-17)
     num("Discussion FA CR_all", G(1500, "CR_all", "FA").r, "-0.47")
     num("Discussion FA ACR", G(1500, "ACR", "FA").r, "-0.61")
+    claim("FA falls more steeply in ACR than in SCR and PCR (Discussion)",
+          G(1500, "ACR", "FA").r < min(G(1500, "SCR", "FA").r, G(1500, "PCR", "FA").r))
+    num("Discussion FA SCR", G(1500, "SCR", "FA").r, "-0.27")
     cc = max(abs(G(1500, r, c).r) for r in ("Genu", "Body", "Splenium") for c in ("R_aniso", "H_SH_bp"))
     num("Discussion: R_aniso and H_SH in the callosum at b1500, max |r|", cc, "0.11")
 
@@ -351,10 +415,10 @@ def main():
     claim("sex-only vs full model |dr| <= 0.03, all cells both shells", round(d, 2) <= 0.03, f"max {d:.3f}")
 
     section("Registration reliability (Table 2, Methods, Results, Discussion)")
-    table = {"CR_all": (6953, "0.91", "0.93", "0.92", "0.94"), "ACR": (2738, "0.92", "0.79", "0.78", "0.74"),
-             "SCR": (2857, "0.89", "0.97", "0.96", "0.97"), "PCR": (1428, "0.77", "0.80", "0.79", "0.62"),
-             "Genu": (1506, "0.91", "0.56", "0.55", "0.43"), "Body": (2600, "0.81", "0.43", "0.44", "0.38"),
-             "Splenium": (2042, "0.65", "0.21", "0.13", "0.10")}
+    table = {"CR_all": (6955, "0.91", "0.93", "0.92", "0.95"), "ACR": (2734, "0.92", "0.79", "0.78", "0.76"),
+             "SCR": (2860, "0.89", "0.97", "0.96", "0.97"), "PCR": (1430, "0.77", "0.80", "0.79", "0.78"),
+             "Genu": (1508, "0.91", "0.55", "0.55", "0.43"), "Body": (2597, "0.81", "0.43", "0.45", "0.53"),
+             "Splenium": (2042, "0.65", "0.21", "0.13", "0.13")}
     for roi, (nv, *rs) in table.items():
         s = scr.loc[SCREEN_NAME.get(roi, roi)]
         claim(f"{roi} median nvox {nv}", abs(s.nvox_median - nv) <= 0.5, f"computed {s.nvox_median}")
@@ -367,41 +431,45 @@ def main():
     inv = lambda rois: scr.loc[rois, [f"r_{c}" for c in INVARIANT]].to_numpy()
     num("CR_all and SCR invariants, min", inv(["CR_all", "SCR"]).min(), "0.92")
     num("CR_all and SCR invariants, max", inv(["CR_all", "SCR"]).max(), "0.97")
-    num("ACR and PCR invariants, min", inv(["ACR", "PCR"]).min(), "0.62")
+    num("ACR and PCR invariants, min", inv(["ACR", "PCR"]).min(), "0.76")
     num("ACR and PCR invariants, max", inv(["ACR", "PCR"]).max(), "0.80")
-    num("callosal invariants, min", inv(["GCC", "BCC", "SCC"]).min(), "0.10")
-    num("callosal invariants, max", inv(["GCC", "BCC", "SCC"]).max(), "0.56")
+    num("callosal invariants, min", inv(["GCC", "BCC", "SCC"]).min(), "0.13")
+    num("callosal invariants, max", inv(["GCC", "BCC", "SCC"]).max(), "0.55")
     num("splenium invariants, max", inv(["SCC"]).max(), "0.21")
 
-    section("Cohort, acquisition, and review-prompted checks (Methods, Results)")
-    rv_cc = pd.read_csv(H / "v1_cohort_counts.csv").set_index("item").value
-    for item, q in [("release_participants", 1396), ("with_diffusion", 1379), ("analyzed", 1370), ("study_HCA", 1178),
-                    ("study_AABC", 192), ("site_WashU", 424), ("site_UMinn", 327), ("site_UCLA", 321), ("site_MGH", 298),
-                    ("shortened", 16), ("shortened_46dirs", 11), ("shortened_min_dirs", 46), ("shortened_max_dirs", 85)]:
-        claim(f"{item} = {q}", int(rv_cc[item]) == q, f"computed {int(rv_cc[item])}")
-    rv_rc = pd.read_csv(H / "v1_review_checks.csv")
-    report("standard direction sets: max departure (%), one decimal", f"{100 * rv_rc.aniso_dirs_standard_max.max():.1f}", "2.5")
-    num("SH order-6 condition number, standard max", rv_rc.cond_sh6_standard_max.max(), "1.44")
-    num("SH order-6 condition number, shortened max", rv_rc.cond_sh6_nonstandard_max.max(), "2.22")
-    rv_c15 = rv_rc[(rv_rc.shell == 1500) & (rv_rc.ROI == "CR_all")].iloc[0]
-    num("r(gamma, FA) across participants, CR b1500", rv_c15.r_gamma_inv_FA, "-0.05")
-    num("r(gamma, MD) across participants, CR b1500", rv_c15.r_gamma_inv_MD, "-0.56")
-    num("r(R_aniso, FA) across participants, CR b1500", rv_c15.r_R_aniso_FA, "0.41")
-    num("r(R_aniso, MD) across participants, CR b1500", rv_c15.r_R_aniso_MD, "0.38")
-    num("conditioned gamma with noise power covariate, CR b1500", rv_c15.rT_gamma_noisecov, "-0.17")
-    num("  ... min over CR/SCR/PCR and shells", rv_rc.rT_gamma_noisecov.min(), "-0.21")
-    num("  ... max over CR/SCR/PCR and shells", rv_rc.rT_gamma_noisecov.max(), "-0.15")
-    rv_pri = max(abs(rv_rc[(rv_rc.shell == 1500) & (rv_rc.ROI.isin(["CR_all", "SCR"]))][f"r_{c}_all"] -
-                  rv_rc[(rv_rc.shell == 1500) & (rv_rc.ROI.isin(["CR_all", "SCR"]))][f"r_{c}_standard"]).max()
-              for c in ("gamma_inv", "R_aniso", "H_SH_bp"))
-    rv_cond = (rv_rc.rT_gamma_all - rv_rc.rT_gamma_standard).abs().max()
-    claim("shortened scans: pre-specified tests and conditioned gamma in CR change by <= 0.006",
-          round(max(rv_pri, rv_cond), 3) <= 0.006, f"max {max(rv_pri, rv_cond):.4f}")
-    claim("shortened scans: every age correlation changes by <= 0.03", round(rv_rc.max_dr_grid_standard.iloc[0], 2) <= 0.03,
-          f"max {rv_rc.max_dr_grid_standard.iloc[0]:.4f}")
+    try:  # C4-PENDING
+        section("Cohort, acquisition, and review-prompted checks (Methods, Results)")
+        rv_cc = pd.read_csv(H / PS.name("v1_cohort_counts.csv")).set_index("item").value
+        for item, q in [("release_participants", 1396), ("with_diffusion", 1379), ("analyzed", 1370), ("study_HCA", 1178),
+                        ("study_AABC", 192), ("site_WashU", 424), ("site_UMinn", 327), ("site_UCLA", 321), ("site_MGH", 298),
+                        ("shortened", 16), ("shortened_46dirs", 11), ("shortened_min_dirs", 46), ("shortened_max_dirs", 85)]:
+            claim(f"{item} = {q}", int(rv_cc[item]) == q, f"computed {int(rv_cc[item])}")
+        rv_rc = pd.read_csv(H / PS.name("v1_review_checks.csv"))
+        report("standard direction sets: max departure (%), one decimal", f"{100 * rv_rc.aniso_dirs_standard_max.max():.1f}", "2.5")
+        num("SH order-6 condition number, standard max", rv_rc.cond_sh6_standard_max.max(), "1.44")
+        num("SH order-6 condition number, shortened max", rv_rc.cond_sh6_nonstandard_max.max(), "2.22")
+        rv_c15 = rv_rc[(rv_rc.shell == 1500) & (rv_rc.ROI == "CR_all")].iloc[0]
+        num("r(gamma, FA) across participants, CR b1500", rv_c15.r_gamma_inv_FA, "-0.04")
+        num("r(gamma, MD) across participants, CR b1500", rv_c15.r_gamma_inv_MD, "-0.56")
+        num("r(R_aniso, FA) across participants, CR b1500", rv_c15.r_R_aniso_FA, "0.41")
+        num("r(R_aniso, MD) across participants, CR b1500", rv_c15.r_R_aniso_MD, "0.38")
+        num("conditioned gamma with noise power covariate, CR b1500", rv_c15.rT_gamma_noisecov, "-0.18")
+        num("  ... min over CR/SCR/PCR and shells", rv_rc.rT_gamma_noisecov.min(), "-0.27")
+        num("  ... max over CR/SCR/PCR and shells", rv_rc.rT_gamma_noisecov.max(), "-0.15")
+        rv_pri = max(abs(rv_rc[(rv_rc.shell == 1500) & (rv_rc.ROI.isin(["CR_all", "SCR"]))][f"r_{c}_all"] -
+                      rv_rc[(rv_rc.shell == 1500) & (rv_rc.ROI.isin(["CR_all", "SCR"]))][f"r_{c}_standard"]).max()
+                  for c in ("gamma_inv", "R_aniso", "H_SH_bp"))
+        rv_cond = (rv_rc.rT_gamma_all - rv_rc.rT_gamma_standard).abs().max()
+        claim("shortened scans: pre-specified tests and conditioned gamma in CR change by <= 0.006",
+              round(max(rv_pri, rv_cond), 3) <= 0.006, f"max {max(rv_pri, rv_cond):.4f}")
+        claim("shortened scans: every age correlation changes by <= 0.03", round(rv_rc.max_dr_grid_standard.iloc[0], 2) <= 0.03,
+              f"max {rv_rc.max_dr_grid_standard.iloc[0]:.4f}")
 
+    except FileNotFoundError as e:  # C4-PENDING
+        print(f"\n(SKIPPED, input missing: {Path(e.filename).name})")
+        FAILS.append('skipped block')
     section("Noise power as a covariate (Results sensitivity analyses, Limitations)")
-    for roi, col, q0, q1 in [("CR_all", "gamma_inv", "-0.45", "-0.28"), ("SCR", "gamma_inv", "-0.49", "-0.37"),
+    for roi, col, q0, q1 in [("CR_all", "gamma_inv", "-0.45", "-0.29"), ("SCR", "gamma_inv", "-0.49", "-0.37"),
                              ("CR_all", "R_aniso", "+0.24", "+0.06"), ("CR_all", "H_SH_bp", "+0.18", "+0.02"),
                              ("CR_all", "FA", "-0.47", "-0.34")]:
         x = G(1500, roi, col)
@@ -413,15 +481,15 @@ def main():
     report("H_SH CR p with SNR covariate", f"{G(1500, 'CR_all', 'H_SH_bp').p_noise:.2f}", "0.38")
     claim("R_aniso and H_SH in CR fail Bonferroni (0.0125) with the SNR covariate",
           min(G(1500, "CR_all", c).p_noise for c in ("R_aniso", "H_SH_bp")) > 0.0125)
-    for col, rq, pq in [("R_aniso", "+0.11", "3.4e-5"), ("H_SH_bp", "+0.09", "9.9e-4")]:
+    for col, rq, pq in [("R_aniso", "+0.11", "3.5e-5"), ("H_SH_bp", "+0.09", "1.0e-3")]:
         num(f"{col} SCR r with SNR covariate", G(1500, "SCR", col).r_noise, rq, sign=True)
-        pval(f"{col} SCR p with SNR covariate (paper rounds to 1 figure)", G(1500, "SCR", col).p_noise, pq)
+        pval(f"{col} SCR p with SNR covariate (two figures)", G(1500, "SCR", col).p_noise, pq)
     shrink = [1 - G(1500, roi, "gamma_inv").r_noise / G(1500, roi, "gamma_inv").r for roi in ("CR_all", "SCR")]
     claim("gamma in CR and SCR weakens by a quarter to a third with the SNR covariate",
           all(0.22 <= s <= 0.40 for s in shrink), f"{shrink[0]:.2f}, {shrink[1]:.2f}")
 
     section("H_SH is mostly the binary entropy of R_aniso (Results, Abstract, Discussion)")
-    es = pd.read_csv(H / "v1_entropy_share.csv")
+    es = pd.read_csv(H / PS.name("v1_entropy_share.csv"))
     E15, E30 = es[es.shell == 1500], es[es.shell == 3000]
     pct("share of H_SH that is h(R_aniso), CR_all b1500", E15.set_index("ROI").share_h["CR_all"], "92")
     pct("share h(R_aniso), b1500 min over regions", E15.share_h.min(), "88")
@@ -432,28 +500,28 @@ def main():
     num("r(H_SH, R_aniso) min over regions and shells", es.r_HSH_Raniso.min(), "0.97")
     num("r(H_SH, R_aniso) max over regions and shells", es.r_HSH_Raniso.max(), "0.996", 3)
     num("max |r(R_aniso, H_aniso)| in CR and SCR, both shells",
-        es[es.ROI.isin(["CR_all", "SCR"])].r_Raniso_Haniso.abs().max(), "0.37")
+        es[es.ROI.isin(["CR_all", "SCR"])].r_Raniso_Haniso.abs().max(), "0.36")
     num("max |r(R_aniso, H_aniso)| over every region and shell", es.r_Raniso_Haniso.abs().max(), "0.60")
 
     section("After adjusting for the tensor and the band-power summaries (Table 3, Results, Methods)")
     # r_BP and the cross-validated interval come from review_checks_v1.py (PLAN_review_checks_v1, 2026-11-28)
-    bp = pd.read_csv(BASE / "reference_outputs" / "review_spectral_baseline_v1.csv")
-    cvg = pd.read_csv(BASE / "reference_outputs" / "review_cv_gain_v1.csv")
+    bp = pd.read_csv(BASE / "reference_outputs" / PS.name("review_spectral_baseline_v1.csv"))
+    cvg = pd.read_csv(BASE / "reference_outputs" / PS.name("review_cv_gain_v1.csv"))
 
     def BP(shell, roi, desc="gamma_inv"):
-        return bp[(bp.shell == shell) & (bp.ROI == roi) & (bp.desc == desc)].iloc[0]
+        return _first(bp[(bp.shell == shell) & (bp.ROI == roi) & (bp.desc == desc)])
 
     def CVG(shell, roi):
-        return cvg[(cvg.shell == shell) & (cvg.ROI == roi)].iloc[0]
+        return _first(cvg[(cvg.shell == shell) & (cvg.ROI == roi)])
 
-    t3 = {1500: {"CR_all": ("-0.45", "-0.17", "-0.27", "0.024"), "ACR": ("+0.09", "-0.10", "+0.04", "0.016"),
-                 "SCR": ("-0.49", "-0.15", "-0.33", "0.023"), "PCR": ("-0.53", "-0.14", "-0.27", "0.012"),
-                 "Genu": ("+0.09", "-0.00", "-0.09", "0.003"), "Body": ("-0.06", "-0.06", "+0.07", "0.010"),
-                 "Splenium": ("-0.41", "-0.26", "-0.52", "0.061")},
-          3000: {"CR_all": ("-0.45", "-0.18", "-0.36", "0.022"), "ACR": ("+0.13", "-0.10", "+0.02", "0.007"),
-                 "SCR": ("-0.49", "-0.19", "-0.41", "0.034"), "PCR": ("-0.55", "-0.17", "-0.27", "0.033"),
-                 "Genu": ("-0.06", "-0.05", "-0.19", "0.001"), "Body": ("-0.13", "-0.12", "+0.01", "0.024"),
-                 "Splenium": ("-0.45", "-0.22", "-0.48", "0.053")}}
+    t3 = {1500: {"CR_all": ("-0.45", "-0.17", "-0.26", "0.019"), "ACR": ("+0.07", "-0.11", "+0.03", "0.009"),
+                 "SCR": ("-0.49", "-0.15", "-0.31", "0.007"), "PCR": ("-0.54", "-0.14", "-0.28", "0.007"),
+                 "Genu": ("+0.09", "-0.03", "-0.10", "0.003"), "Body": ("+0.09", "-0.05", "+0.11", "0.007"),
+                 "Splenium": ("-0.40", "-0.28", "-0.51", "0.047")},
+          3000: {"CR_all": ("-0.47", "-0.22", "-0.40", "0.028"), "ACR": ("+0.06", "-0.16", "-0.07", "0.012"),
+                 "SCR": ("-0.51", "-0.26", "-0.42", "0.029"), "PCR": ("-0.55", "-0.19", "-0.31", "0.039"),
+                 "Genu": ("-0.02", "-0.09", "-0.18", "0.001"), "Body": ("+0.13", "-0.08", "+0.05", "0.030"),
+                 "Splenium": ("-0.47", "-0.32", "-0.50", "0.058")}}
     for shell, rows in t3.items():
         for roi, (r_q, rc_q, rr_q, d_q) in rows.items():
             sg = lambda q: q.startswith("+")
@@ -463,25 +531,25 @@ def main():
             num(f"b{shell} {roi} dR2_cv", I(shell, roi).d, d_q, 3)
     po = inc.p_tensor_order2.max()
     claim("second-order tensor terms improve age prediction, every region and shell (p < 1e-6)", po < 1e-6, f"max p {po:.1e}")
-    for roi, rq, pq in [("CR_all", "-0.27", "2.9e-23"), ("SCR", "-0.33", "3.7e-35"), ("PCR", "-0.27", "2.8e-23")]:
+    for roi, rq, pq in [("CR_all", "-0.26", "7.2e-22"), ("SCR", "-0.31", "3.1e-31"), ("PCR", "-0.28", "1.6e-25")]:
         num(f"band powers {roi} r", BP(1500, roi).r_S3, rq); pval(f"band powers {roi} p", BP(1500, roi).p_S3, pq)
-    for roi, rq in [("CR_all", "-0.36"), ("SCR", "-0.41"), ("PCR", "-0.27")]:
+    for roi, rq in [("CR_all", "-0.40"), ("SCR", "-0.42"), ("PCR", "-0.31")]:
         num(f"band powers {roi} r, b3000", BP(3000, roi).r_S3, rq)
-    num("all six band-power summaries, CR_all r", BP(1500, "CR_all").r_S6, "+0.04", sign=True)
-    num("all six band-power summaries, CR_all p", BP(1500, "CR_all").p_S6, "0.19")
-    num("all six band-power summaries, CR_all r, b3000", BP(3000, "CR_all").r_S6, "-0.005", 3)
-    num("all six band-power summaries, SCR r", BP(1500, "SCR").r_S6, "-0.14"); pval("all six, SCR p", BP(1500, "SCR").p_S6, "6.7e-7")
-    num("all six band-power summaries, gamma_2 CR_all r", BP(1500, "CR_all", "gamma_inv_scale2").r_S6, "-0.11")
-    pval("all six, gamma_2 CR_all p", BP(1500, "CR_all", "gamma_inv_scale2").p_S6, "4.0e-5")
-    for (sh, roi), (lo_q, hi_q) in {(1500, "CR_all"): ("0.011", "0.038"), (1500, "SCR"): ("0.010", "0.036")}.items():
+    num("all six band-power summaries, CR_all r", BP(1500, "CR_all").r_S6, "+0.03", sign=True)
+    num("all six band-power summaries, CR_all p", BP(1500, "CR_all").p_S6, "0.20")
+    num("all six band-power summaries, CR_all r, b3000", BP(3000, "CR_all").r_S6, "-0.024", 3)
+    num("all six band-power summaries, SCR r", BP(1500, "SCR").r_S6, "-0.12"); pval("all six, SCR p", BP(1500, "SCR").p_S6, "2.0e-5")
+    num("all six band-power summaries, gamma_2 CR_all r", BP(1500, "CR_all", "gamma_inv_scale2").r_S6, "-0.03")
+    num("all six, gamma_2 CR_all p", BP(1500, "CR_all", "gamma_inv_scale2").p_S6, "0.22")
+    for (sh, roi), (lo_q, hi_q) in {(1500, "CR_all"): ("0.007", "0.030"), (1500, "SCR"): ("-0.002", "0.016")}.items():
         num(f"cv gain {roi} b{sh}, interval low", CVG(sh, roi).d_r2_lo, lo_q, 3)
         num(f"cv gain {roi} b{sh}, interval high", CVG(sh, roi).d_r2_hi, hi_q, 3)
     claim("cv gain intervals exclude zero at b3000 (CR_all, SCR)", all(CVG(3000, r).d_r2_lo > 0 for r in ("CR_all", "SCR")))
     num("MAE base, CR_all b1500 (years)", CVG(1500, "CR_all").mae_base_years, "8.88")
-    num("MAE with gamma_1, gamma_2, CR_all b1500 (years)", CVG(1500, "CR_all").mae_aug_years, "8.70")
-    num("MAE fall, CR_all b1500 (years)", -CVG(1500, "CR_all").d_mae_years, "0.19")
-    num("MAE fall interval low", -CVG(1500, "CR_all").d_mae_hi, "0.04")
-    num("MAE fall interval high", -CVG(1500, "CR_all").d_mae_lo, "0.33")
+    num("MAE with gamma_1, gamma_2, CR_all b1500 (years)", CVG(1500, "CR_all").mae_aug_years, "8.74")
+    num("MAE fall, CR_all b1500 (years)", -CVG(1500, "CR_all").d_mae_years, "0.15")
+    num("MAE fall interval low", -CVG(1500, "CR_all").d_mae_hi, "0.01")
+    num("MAE fall interval high", -CVG(1500, "CR_all").d_mae_lo, "0.28")
     claim("cv gains here equal v1_incremental.csv (same folds)", all(abs(CVG(s, r).d_r2 - I(s, r).d) < 1e-9
                                                                    for s in (1500, 3000) for r in ("CR_all", "SCR")))
     rng = np.random.default_rng(0); u = rng.normal(size=(400000, 3)); u /= np.linalg.norm(u, axis=1, keepdims=True)
@@ -490,27 +558,37 @@ def main():
         A_ = rng.normal(size=(3, 3)); A_ = A_ + A_.T; A_ -= np.trace(A_) / 3 * np.eye(3)
         beta = np.einsum("ni,ij,nj->n", u, A_, u)
         g215.append(1 - (beta ** 2).mean() ** 2 / (beta ** 4).mean())
-    claim("a pure l=2 field has gamma = 8/15 (Monte Carlo, 5 random fields, within 0.005)",
-          max(abs(g - 8 / 15) for g in g215) < 0.005, ", ".join(f"{g:.4f}" for g in g215))
-    for roi, rq, pq in [("CR_all", "-0.17", "8.3e-10"), ("SCR", "-0.15", "4.5e-8"), ("PCR", "-0.14", "1.0e-7")]:
+    if PS.MEASURE == "K":                           # NK = 1/(1 - gamma); 0.005 in gamma is about 0.023 in NK at 15/7
+        k215 = [1 / (1 - g) for g in g215]
+        claim("a pure l=2 field has NK = 15/7 (Monte Carlo, 5 random fields, within 0.025)",
+              max(abs(k - 15 / 7) for k in k215) < 0.025, ", ".join(f"{k:.4f}" for k in k215))
+    else:
+        claim("a pure l=2 field has gamma = 8/15 (Monte Carlo, 5 random fields, within 0.005)",
+              max(abs(g - 8 / 15) for g in g215) < 0.005, ", ".join(f"{g:.4f}" for g in g215))
+    for roi, rq, pq in [("CR_all", "-0.17", "3.3e-10"), ("SCR", "-0.15", "3.5e-8"), ("PCR", "-0.14", "1.0e-7")]:
         num(f"conditioned {roi} r", C(1500, roi).r_cond, rq); pval(f"conditioned {roi} p", C(1500, roi).p_cond, pq)
-    for roi, rq in [("CR_all", "-0.18"), ("SCR", "-0.19"), ("PCR", "-0.17")]:
+    for roi, rq in [("CR_all", "-0.22"), ("SCR", "-0.26"), ("PCR", "-0.19")]:
         num(f"conditioned {roi} r, b3000", C(3000, roi).r_cond, rq)
     cub = max(abs(C(s, r).r_cond_cubic - C(s, r).r_cond) for s in (1500, 3000) for r in ("CR_all", "SCR", "PCR"))
     claim("adding cubic tensor terms changes gamma_avg in CR_all/SCR/PCR by at most 0.03", round(cub, 2) <= 0.03, f"max {cub:.3f}")
-    num("abstract: conditioned gamma across CR regions, weakest", max(C(s, r).r_cond for s in (1500, 3000) for r in ("CR_all", "SCR", "PCR")), "-0.14")
-    num("abstract: conditioned gamma across CR regions, strongest", min(C(s, r).r_cond for s in (1500, 3000) for r in ("CR_all", "SCR", "PCR")), "-0.19")
+    bp = [C(s, r, c) for s in (1500, 3000) for r in ("CR_all", "SCR") for c in ("R_aniso", "H_SH_bp")]
+    num("band-power residual after the tensor in CR/SCR, weakest", max(b.r_cond for b in bp), "-0.19")
+    num("band-power residual after the tensor in CR/SCR, strongest", min(b.r_cond for b in bp), "-0.29")
+    bcub = max(abs(b.r_cond_cubic - b.r_cond) for b in bp)
+    claim("adding cubic tensor terms changes the band-power residual in CR/SCR by less than 0.02", bcub < 0.02, f"max {bcub:.3f}")
+    num("abstract: conditioned NK across CR regions at b1500, weakest", max(C(1500, r).r_cond for r in ("CR_all", "SCR", "PCR")), "-0.14")
+    num("abstract: conditioned NK across CR regions at b1500, strongest", min(C(1500, r).r_cond for r in ("CR_all", "SCR", "PCR")), "-0.17")
     g1 = [C(1500, roi, "gamma_inv_scale1").r_cond for roi in ["CR_all", "SCR", "PCR", "Splenium"]]
-    num("gamma_1 conditioned, weakest of CR_all/SCR/PCR/splenium", max(g1), "-0.19")
-    num("gamma_1 conditioned, strongest", min(g1), "-0.33")
+    num("gamma_1 conditioned, weakest of CR_all/SCR/PCR/splenium", max(g1), "-0.14")
+    num("gamma_1 conditioned, strongest", min(g1), "-0.27")
     g2 = {roi: C(1500, roi, "gamma_inv_scale2") for roi in ["CR_all", "SCR", "PCR", "Splenium"]}
     claim("fine scale adds outside SCR (SCR n.s., the others negative and significant)",
           g2["SCR"].p_cond > 0.05 and all(g2[r].r_cond < 0 and g2[r].p_cond < 0.05 for r in ("CR_all", "PCR", "Splenium")))
-    g0 = {roi: C(1500, roi, "gamma_inv_scale0").r_cond for roi in ("CR_all", "SCR")}
-    num("gamma_0 conditioned CR_all", g0["CR_all"], "-0.12")
-    num("gamma_0 conditioned SCR", g0["SCR"], "-0.10")
-    claim("coarse scale contributes less than the medium scale (CR_all, SCR)",
-          all(abs(g0[r]) < abs(C(1500, r, "gamma_inv_scale1").r_cond) for r in ("CR_all", "SCR")))
+    g2o = [g2[r].r_cond for r in ("CR_all", "PCR", "Splenium")]
+    num("gamma_2 conditioned outside SCR, weakest", max(g2o), "-0.18")
+    num("gamma_2 conditioned outside SCR, strongest", min(g2o), "-0.26")
+    num("gamma_2 conditioned SCR r", g2["SCR"].r_cond, "-0.01")
+    num("gamma_2 conditioned SCR p", g2["SCR"].p_cond, "0.59")
     ra, hsh = C(1500, "CR_all", "R_aniso"), C(1500, "CR_all", "H_SH_bp")
     num("R_aniso CR_all raw r", G(1500, "CR_all", "R_aniso").r, "+0.24", sign=True)
     num("R_aniso CR_all tensor-adjusted", ra.r_cond, "-0.19")
@@ -528,93 +606,95 @@ def main():
     for shell, m_q, s_q in [(1500, "0.90", "0.01"), (3000, "0.80", "0.02")]:
         b = bands[(bands.shell == shell) & (bands.ROI == "CR_all")].iloc[0]
         num(f"E2 share CR_all mean, b{shell}", b.E2_frac_mean, m_q); num(f"E2 share CR_all SD, b{shell}", b.E2_frac_sd, s_q)
-        if shell == 1500:   # coarse window weights l=4 by 0.3, so its l=2 energy share is at least E2 / (E2 + 0.09 (1 - E2))
-            m = b.E2_frac_mean
-            num("coarse-scale l=2 energy share, lower bound, CR_all b1500", m / (m + 0.09 * (1 - m)), "0.99")
-    pval("nested F CR_all, b1500", I(1500, "CR_all").p, "9.4e-18")
-    pval("nested F SCR, b1500", I(1500, "SCR").p, "6.6e-16")
-    num("dR2_cv CR_all, b3000", I(3000, "CR_all").d, "0.022", 3)
-    num("dR2_cv SCR, b3000", I(3000, "SCR").d, "0.034", 3)
-    num("Discussion dR2_cv SCR", I(1500, "SCR").d, "0.02")
+    pval("nested F CR_all, b1500", I(1500, "CR_all").p, "3.6e-14")
+    pval("nested F SCR, b1500", I(1500, "SCR").p, "1.4e-6")
+    num("dR2_cv CR_all, b3000", I(3000, "CR_all").d, "0.028", 3)
+    num("dR2_cv SCR, b3000", I(3000, "SCR").d, "0.029", 3)
     num("Discussion dR2_cv CR_all", I(1500, "CR_all").d, "0.02")
 
-    section("Noise bias, averaged-Rician injection avg5 (Results, abstract, conclusion, Limitations, SI S2)")
-    # the processed data are averaged Rician magnitudes, so the primary injection is avg5 (mean of five Rician images),
-    # with the single-Rician and 4-channel noncentral chi runs as bounds (noise_injection_summary_v2/_v3)
-    ninj = pd.concat([pd.read_csv(H / "noise_injection_summary_v2.csv"), pd.read_csv(H / "noise_injection_summary_v3.csv")])
+    try:  # C4-PENDING
+        section("Noise bias, averaged-Rician injection avg5 (Results, abstract, conclusion, Limitations, SI S2)")
+        # the processed data are averaged Rician magnitudes, so the primary injection is avg5 (mean of five Rician images),
+        # with the single-Rician and 4-channel noncentral chi runs as bounds (noise_injection_summary_v2/_v3)
+        ninj = (pd.read_csv(H / PS.name("noise_injection_summary.csv")) if PS.TAG == "v2" else
+                pd.concat([pd.read_csv(H / "noise_injection_summary_v2.csv"), pd.read_csv(H / "noise_injection_summary_v3.csv")]))
 
-    def NS(shell, roi, col, model="avg5"):
-        return ninj[(ninj.model == model) & (ninj.shell == shell) & (ninj.region == roi) & (ninj.descriptor == col)].iloc[0]
+        def NS(shell, roi, col, model="avg5"):
+            return _first(ninj[(ninj.model == model) & (ninj.shell == shell) & (ninj.region == roi) & (ninj.descriptor == col)])
 
-    pct("gamma CR_all share, b1500 (%)", NS(1500, "CR_all", "gamma_inv").share, "15")
-    pct("gamma CR_all share lower 95%", NS(1500, "CR_all", "gamma_inv").share_lo, "13")
-    pct("gamma CR_all share upper 95%", NS(1500, "CR_all", "gamma_inv").share_hi, "16")
-    pct("gamma SCR share, b1500", NS(1500, "SCR", "gamma_inv").share, "7")
-    pct("gamma CR_all share, b3000", NS(3000, "CR_all", "gamma_inv").share, "19")
-    pct("gamma SCR share, b3000", NS(3000, "SCR", "gamma_inv").share, "10")
-    pct("R_aniso CR_all share, b1500 (abstract, Results)", NS(1500, "CR_all", "R_aniso").share, "41")
-    pct("H_SH CR_all share, b1500 (abstract, Results)", NS(1500, "CR_all", "H_SH_bp").share, "31")
-    pct("FA CR_all share, b1500", NS(1500, "CR_all", "FA").share, "-8")
-    claim("gamma share at most 1/6.5 of the slope in CR_all at b1500 (point estimate)",
-          NS(1500, "CR_all", "gamma_inv").share <= 1 / 6.5, f"{100 * NS(1500, 'CR_all', 'gamma_inv').share:.1f}%")
-    for col, lo, hi in [("gamma_inv", "14", "15"), ("R_aniso", "-7", "57"), ("H_SH_bp", "-35", "53")]:
-        pct(f"SI bound: {col} CR_all share b1500, single Rician", NS(1500, "CR_all", col, "rician").share, lo)
-        pct(f"SI bound: {col} CR_all share b1500, noncentral chi", NS(1500, "CR_all", col, "chi4").share, hi)
-    # noise_model_check.py and noise_model_calibration.py write to reference_outputs/ in every mode
-    nmc = pd.read_csv(BASE / "reference_outputs" / "noise_model_check.csv")
+        pct("gamma CR_all share, b1500 (%)", NS(1500, "CR_all", "gamma_inv").share, "14")
+        pct("gamma CR_all share lower 95%", NS(1500, "CR_all", "gamma_inv").share_lo, "12")
+        pct("gamma CR_all share upper 95%", NS(1500, "CR_all", "gamma_inv").share_hi, "16")
+        pct("gamma SCR share, b1500", NS(1500, "SCR", "gamma_inv").share, "7")
+        pct("gamma CR_all share, b3000", NS(3000, "CR_all", "gamma_inv").share, "21")
+        pct("gamma SCR share, b3000", NS(3000, "SCR", "gamma_inv").share, "11")
+        pct("R_aniso CR_all share, b1500 (abstract, Results)", NS(1500, "CR_all", "R_aniso").share, "41")
+        pct("H_SH CR_all share, b1500 (abstract, Results)", NS(1500, "CR_all", "H_SH_bp").share, "31")
+        pct("FA CR_all share, b1500", NS(1500, "CR_all", "FA").share, "-8")
+        claim("gamma share at most 1/6.5 of the slope in CR_all at b1500 (point estimate)",
+              NS(1500, "CR_all", "gamma_inv").share <= 1 / 6.5, f"{100 * NS(1500, 'CR_all', 'gamma_inv').share:.1f}%")
+        for col, lo, hi in [("gamma_inv", "14", "14"), ("R_aniso", "-7", "57"), ("H_SH_bp", "-35", "53")]:
+            pct(f"SI bound: {col} CR_all share b1500, single Rician", NS(1500, "CR_all", col, "rician").share, lo)
+            pct(f"SI bound: {col} CR_all share b1500, noncentral chi", NS(1500, "CR_all", col, "chi4").share, hi)
+        # noise_model_check.py and noise_model_calibration.py write to reference_outputs/ in every mode
+        nmc = pd.read_csv(BASE / "reference_outputs" / PS.name("noise_model_check.csv"))
 
-    def NM(shell, roi, desc, c="r_nc"):
-        return float(nmc[(nmc.model == "avg5") & (nmc.shell == shell) & (nmc.ROI == roi) & (nmc.desc == desc)][c].iloc[0])
+        def NM(shell, roi, desc, c="r_nc"):
+            return float(nmc[(nmc.model == "avg5") & (nmc.shell == shell) & (nmc.ROI == roi) & (nmc.desc == desc)][c].iloc[0])
 
-    for shell, roi, desc, q in [(1500, "CR_all", "R_aniso", "+0.15"), (1500, "CR_all", "H_SH_bp", "+0.13"),
-                                (1500, "SCR", "R_aniso", "+0.22"), (1500, "SCR", "H_SH_bp", "+0.21"),
-                                (1500, "CR_all", "FA", "-0.49"), (1500, "SCR", "FA", "-0.29"),
-                                (3000, "CR_all", "FA", "-0.48"), (3000, "SCR", "FA", "-0.28"),
-                                (1500, "CR_all", "gamma_inv", "-0.40"), (3000, "CR_all", "gamma_inv", "-0.39"),
-                                (3000, "CR_all", "R_aniso", "-0.04"), (3000, "CR_all", "H_SH_bp", "-0.06"),
-                                (3000, "SCR", "R_aniso", "+0.11"), (3000, "SCR", "H_SH_bp", "+0.11"),
-                                (1500, "CR_all", "gamma_inv | tensor", "-0.18")]:
-        num(f"bias-removed r, {desc} {roi} b{shell}", NM(shell, roi, desc), q, sign=q.startswith("+"))
-    gT = nmc[(nmc.model == "avg5") & (nmc.desc == "gamma_inv | tensor")].r_nc
-    num("bias-removed conditioned gamma, min over CR/SCR/PCR and shells", gT.min(), "-0.26")
-    num("bias-removed conditioned gamma, max over CR/SCR/PCR and shells", gT.max(), "-0.15")
-    shifts = {d: NM(3000, "CR_all", d) - NM(1500, "CR_all", d) for d in ("H_aniso_bp", "PR_aniso_bp", "CDCI_bp")}
-    claim("shape descriptors: bias-removed shell shifts in CR shrink to about 0.1 (0.05 to 0.15 in size)",
-          all(0.05 <= abs(v) <= 0.15 for v in shifts.values()), ", ".join(f"{k} {v:+.3f}" for k, v in shifts.items()))
-    cal = pd.read_csv(BASE / "reference_outputs" / "noise_model_calibration.csv")
-    cal = cal[(cal.arch == "region") & (cal.model == "avg5")]
-    tri = cal[cal.desc.isin(["FA", "R_aniso", "H_SH"])].ratio
-    num("calibration: avg5 over true sensitivity, FA/R_aniso/H_SH, lowest", tri.min(), "0.75")
-    num("calibration: avg5 over true sensitivity, FA/R_aniso/H_SH, highest", tri.max(), "1.18")
-    gc = cal[cal.desc == "gamma_avg"].set_index(["b", "true_n"]).ratio
-    num("calibration: gamma b1500, lowest", min(gc[(1500, 4)], gc[(1500, 5)]), "1.13")
-    num("calibration: gamma b1500, highest", max(gc[(1500, 4)], gc[(1500, 5)]), "1.42")
-    num("calibration: gamma b3000, lowest", min(gc[(3000, 4)], gc[(3000, 5)]), "0.81")
-    num("calibration: gamma b3000, highest", max(gc[(3000, 4)], gc[(3000, 5)]), "0.91")
+        for shell, roi, desc, q in [(1500, "CR_all", "R_aniso", "+0.15"), (1500, "CR_all", "H_SH_bp", "+0.13"),
+                                    (1500, "SCR", "R_aniso", "+0.21"), (1500, "SCR", "H_SH_bp", "+0.21"),
+                                    (1500, "CR_all", "FA", "-0.49"), (1500, "SCR", "FA", "-0.30"),
+                                    (3000, "CR_all", "FA", "-0.48"), (3000, "SCR", "FA", "-0.28"),
+                                    (1500, "CR_all", "gamma_inv", "-0.41"), (3000, "CR_all", "gamma_inv", "-0.40"),
+                                    (3000, "CR_all", "R_aniso", "-0.04"), (3000, "CR_all", "H_SH_bp", "-0.06"),
+                                    (3000, "SCR", "R_aniso", "+0.11"), (3000, "SCR", "H_SH_bp", "+0.11"),
+                                    (1500, "CR_all", "gamma_inv | tensor", "-0.18")]:
+            num(f"bias-removed r, {desc} {roi} b{shell}", NM(shell, roi, desc), q, sign=q.startswith("+"))
+        gT = nmc[(nmc.model == "avg5") & (nmc.desc == "gamma_inv | tensor")].r_nc
+        num("bias-removed conditioned gamma, min over CR/SCR/PCR and shells", gT.min(), "-0.31")
+        num("bias-removed conditioned gamma, max over CR/SCR/PCR and shells", gT.max(), "-0.15")
+        shifts = {d: NM(3000, "CR_all", d) - NM(1500, "CR_all", d) for d in ("H_aniso_bp", "PR_aniso_bp", "CDCI_bp")}
+        claim("shape descriptors: bias-removed shell shifts in CR shrink to about 0.1 (0.05 to 0.15 in size)",
+              all(0.05 <= abs(v) <= 0.15 for v in shifts.values()), ", ".join(f"{k} {v:+.3f}" for k, v in shifts.items()))
+        cal = pd.read_csv(BASE / "reference_outputs" / PS.name("noise_model_calibration.csv"))
+        cal = cal[(cal.arch == "region") & (cal.model == "avg5")]
+        tri = cal[cal.desc.isin(["FA", "R_aniso", "H_SH"])].ratio
+        num("calibration: avg5 over true sensitivity, FA/R_aniso/H_SH, lowest", tri.min(), "0.75")
+        num("calibration: avg5 over true sensitivity, FA/R_aniso/H_SH, highest", tri.max(), "1.18")
+        gc = cal[cal.desc == "gamma_avg"].set_index(["b", "true_n"]).ratio
+        num("calibration: gamma b1500, lowest", min(gc[(1500, 4)], gc[(1500, 5)]), "1.25")
+        num("calibration: gamma b1500, highest", max(gc[(1500, 4)], gc[(1500, 5)]), "1.88")
+        num("calibration: gamma b3000, lowest", min(gc[(3000, 4)], gc[(3000, 5)]), "0.83")
+        num("calibration: gamma b3000, highest", max(gc[(3000, 4)], gc[(3000, 5)]), "0.95")
 
+    except FileNotFoundError as e:  # C4-PENDING
+        print(f"\n(SKIPPED, input missing: {Path(e.filename).name})")
+        FAILS.append('skipped block')
     section("Exploratory grid (Results, Figure 7)")
-    for shell, q in [(1500, 64), (3000, 67)]:
+    ncell = 7 * (7 + len(PS.SCALES))   # 7 regions x (7 descriptors incl. gamma_avg + one per gamma scale): 63 in v2, 70 in v1
+    for shell, q in [(1500, 59), (3000, 60)]:
         k = int((g[g.shell == shell].q < 0.05).sum()); n = int((g.shell == shell).sum())
-        claim(f"b{shell}: {q} of 70 cells BH-FDR significant", (k, n) == (q, 70), f"computed {k} of {n}")
+        claim(f"b{shell}: {q} of {ncell} cells BH-FDR significant", (k, n) == (q, ncell), f"computed {k} of {n}")
     g2 = g[(g.shell == 1500) & (g.col == "gamma_inv_scale2")]
     claim("gamma_2 falls with age in every region, b1500", bool((g2.r < 0).all()))
-    x = G(1500, "PCR", "gamma_inv_scale2"); num("gamma_2 PCR r", x.r, "-0.538", 3); pval("gamma_2 PCR p", x.p, "5.6e-103")
-    num("gamma_2 splenium r", G(1500, "Splenium", "gamma_inv_scale2").r, "-0.498", 3)
-    num("gamma_2 genu r", G(1500, "Genu", "gamma_inv_scale2").r, "-0.495", 3)
-    for roi, col, q in [("PCR", "R_aniso", "+0.408"), ("PCR", "H_SH_bp", "+0.367"), ("ACR", "R_aniso", "-0.156"),
-                        ("ACR", "H_SH_bp", "-0.225"), ("ACR", "CDCI_bp", "-0.346")]:
+    x = G(1500, "PCR", "gamma_inv_scale2"); num("gamma_2 PCR r", x.r, "-0.540", 3); pval("gamma_2 PCR p", x.p, "3.5e-104")
+    num("gamma_2 splenium r", G(1500, "Splenium", "gamma_inv_scale2").r, "-0.466", 3)
+    num("gamma_2 genu r", G(1500, "Genu", "gamma_inv_scale2").r, "-0.412", 3)
+    for roi, col, q in [("PCR", "R_aniso", "+0.408"), ("PCR", "H_SH_bp", "+0.366"), ("ACR", "R_aniso", "-0.156"),
+                        ("ACR", "H_SH_bp", "-0.225"), ("ACR", "CDCI_bp", "-0.345")]:
         num(f"{col} {roi} r", G(1500, roi, col).r, q, 3, sign=q.startswith("+"))
 
     section("High-b replication (Results, Figure S3, Discussion)")
-    for roi, col, q in [("CR_all", "gamma_inv", "-0.448"), ("CR_all", "R_aniso", "+0.233"), ("CR_all", "H_SH_bp", "+0.175"),
-                        ("SCR", "gamma_inv", "-0.494"), ("PCR", "gamma_inv", "-0.545"), ("CR_all", "FA", "-0.382"),
+    for roi, col, q in [("CR_all", "gamma_inv", "-0.467"), ("CR_all", "R_aniso", "+0.232"), ("CR_all", "H_SH_bp", "+0.174"),
+                        ("SCR", "gamma_inv", "-0.511"), ("PCR", "gamma_inv", "-0.551"), ("CR_all", "FA", "-0.382"),
                         ("SCR", "FA", "-0.160")]:
         num(f"b3000 {col} {roi} r", G(3000, roi, col).r, q, 3, sign=q.startswith("+"))
-    num("b1500 gamma PCR r", G(1500, "PCR", "gamma_inv").r, "-0.532", 3)
+    num("b1500 gamma PCR r", G(1500, "PCR", "gamma_inv").r, "-0.539", 3)
     num("b1500 FA CR_all r", G(1500, "CR_all", "FA").r, "-0.466", 3)
     w = g.pivot_table(index=["ROI", "col"], columns="shell", values="r")
     flip = w[np.sign(w[1500]) != np.sign(w[3000])]
-    claim("5 of 70 cells change sign between shells", len(flip) == 5, f"computed {len(flip)}")
+    claim("4 of 63 cells change sign between shells", len(flip) == 4, f"computed {len(flip)}")
     num("sign-changing cells, max |r|", flip.abs().to_numpy().max(), "0.17")
     wa = sum(c in WITHIN_ANISO for _, c in flip.index)
     claim("sign changes mostly within-anisotropy shape descriptors", wa > len(flip) / 2,
@@ -636,47 +716,144 @@ def main():
             bands[(bands.shell == shell) & (bands.ROI == "CR_all")].Ege4_frac_mean.iloc[0], q)
 
     section("Sex differences (Results, Sex)")
-    for shell, q in [(1500, 17), (3000, 9)]:
+    for shell, q in [(1500, 16), (3000, 12)]:
         k = int((sex[sex.shell == shell].q < 0.05).sum())
-        claim(f"b{shell}: {q} of 70 cells dimorphic", k == q, f"computed {k}")
+        claim(f"b{shell}: {q} of 63 cells dimorphic", k == q, f"computed {k}")
         d = sex[(sex.shell == shell) & (sex.q < 0.05)]
         o = d[np.sign(d.rM) != np.sign(d.rF)]
         weak = np.minimum(o.rM.abs(), o.rF.abs())
         claim(f"b{shell}: every opposite-sign dimorphic cell has |r| <= 0.06 in one sex",
               bool((weak.round(2) <= 0.06).all()), f"{len(o)} cells, weaker |r| {weak.round(3).tolist()}")
 
-    simulations()
+    section("Benjamini-Yekutieli sensitivity (SI S3, PLAN_by_sensitivity_v1)")
+    by = pd.read_csv(BASE / "reference_outputs" / PS.name("by_sensitivity_v1.csv"))
+    for fam, shell, nbh, nby in [("grid", 1500, 59, 56), ("grid", 3000, 60, 54), ("cond", 1500, 40, 38),
+                                 ("cond", 3000, 47, 44), ("sex", 1500, 16, 12), ("sex", 3000, 12, 5)]:
+        d = by[(by.family == fam) & (by.shell == shell)]
+        k = (int(d.pass_bh.sum()), int(d.pass_by.sum()))
+        claim(f"{fam} b{shell}: {nby} of {nbh} BH cells pass BY", k == (nbh, nby), f"computed {k[1]} of {k[0]}")
+    claim("BY cells are a subset of BH cells", bool((~by.pass_by | by.pass_bh).all()))
+    lost = by[by.pass_bh & ~by.pass_by & by.family.isin(["grid", "cond"])]
+    num("age cells lost under BY, max |r|", lost.r.abs().max(), "0.072", 3)
+    m_by = 7 * (7 + len(PS.SCALES))
+    num(f"BY factor c({m_by})", float(np.sum(1.0 / np.arange(1, m_by + 1))), "4.73")
+
+    if PS.MEASURE == "K":
+        section("Choice of B (Methods, SI S2, Table S1)")
+        # rows as c5-work/scripts/c5_bsweep_table.py formats them, each must appear verbatim in the SI source
+        bs = pd.read_csv(BASE / "reference_outputs" / PS.name("bsweep_synthetic_v1.csv"))
+        rr = bs[bs.quantity.isin(["rho", "rho_lo", "rho_hi"])].pivot_table(index="candidate", columns=["shell", "quantity"],
+                                                                            values="value")
+        si = Path(os.environ.get("MODELLIGHT_SI_TEX", BASE.parent.parent / "paper-diffusion-model-light" /
+                                 "nmrbiomed_submission" / "supporting_information.tex"))
+        si_txt = si.read_text(encoding="utf-8") if si.exists() else None
+        if si_txt is None:
+            print(f"  (SI source not found: {si})"); FAILS.append("SI source missing")
+        else:
+            for c in ["B2", "B2.25", "B2.5", "B2.75", "B3", "B3.5", "B4", "B4.5", "B5", "B6", "B8", "U"]:
+                lab = "single window" if c == "U" else "$" + c[1:] + "$"
+                cells = [f"{rr.loc[c, (sh, 'rho')]:.3f} ({rr.loc[c, (sh, 'rho_lo')]:.3f} to {rr.loc[c, (sh, 'rho_hi')]:.3f})"
+                         for sh in (1500, 3000)]
+                row = f"{lab} & " + " & ".join(cells) + r" \\"
+                if c == "B2.5":
+                    row = r"\textbf{" + lab + "} & " + " & ".join(r"\textbf{" + x + "}" for x in cells) + r" \\"
+                claim(f"Table S1 row {c} in the SI", row in si_txt, row)
+        r15 = rr.xs(1500, axis=1, level="shell")["rho"]
+        best = r15.drop("D", errors="ignore")
+        num("rho of B2.5 at b1500 (Methods)", best["B2.5"], "0.89")
+        claim("B2.5 has the highest rho at b1500", best.idxmax() == "B2.5")
+        tie = sorted(best[best >= best.max() - 0.01].index)
+        claim("tie set within 0.01 is B2.25, B2.5, B6", tie == ["B2.25", "B2.5", "B6"], str(tie))
+        sc = pd.read_csv(BASE / "reference_outputs" / PS.name("bsweep_screen_summary_v1.csv"))
+        sc = sc[(sc.quantity == "r_lin_nonlin") & sc.candidate.isin(["B2.25", "B2.5", "B6"])]
+        mean = sc.groupby(["shell", "candidate"]).value.mean()
+        for sh, qs in ((1500, ("0.650", "0.633", "0.616")), (3000, ("0.677", "0.668", "0.642"))):
+            for cand, q in zip(("B2.5", "B6", "B2.25"), qs):
+                num(f"tie-break score {cand}, b{sh}", mean[(sh, cand)], q, 3)
+        w15 = sc[sc.shell == 1500].pivot_table(index="region", columns="candidate", values="value")
+        claim("B2.5 scores highest in six of the seven regions at b1500", int((w15.idxmax(axis=1) == "B2.5").sum()) == 6,
+              f"{int((w15.idxmax(axis=1) == 'B2.5').sum())} of {len(w15)}")
+
+    if PS.MEASURE == "K":
+        section("NK and other rotation invariants (Discussion, SI Table S4)")
+        # invariant_compare_v1.py (PLAN_invariant_compare_v1 89e6662a), always read from analysis/reference_outputs/
+        ic = pd.read_csv(BASE / "reference_outputs" / "invariant_compare_v1.csv")
+
+        def IC(roi, test, col="gain", shell=1500):
+            return float(ic[(ic.shell == shell) & (ic.ROI == roi) & (ic.test == test)][col].iloc[0])
+        num("invariants added to NK, CR", IC("CR_all", "Z | base+K"), "0.068", 3)
+        num("invariants added to NK, SCR", IC("SCR", "Z | base+K"), "0.086", 3)
+        num("NK added to the invariants, CR", IC("CR_all", "K | base+Z"), "0.007", 3)
+        num("NK added to the invariants, SCR", IC("SCR", "K | base+Z"), "0.0006", 4)
+        num("NK added to the invariants, SCR p", IC("SCR", "K | base+Z", "p"), "0.029", 3)
+        claim("NK added to the invariants misses the pre-set 0.0125 in SCR", IC("SCR", "K | base+Z", "p") >= 0.0125)
+        claim("NK added to the invariants passes in CR", IC("CR_all", "K | base+Z", "p") < 0.0125 and IC("CR_all", "K | base+Z") > 0)
+        pval("NK added to the invariants, CR p (SI)", IC("CR_all", "K | base+Z", "p"), "1.0e-7")
+        for t in ("Z | base+K", "K | base+S", "S | base+K"):
+            claim(f"{t} adds in both primary cells (p < 0.0125, gain > 0)",
+                  all(IC(r, t, "p") < 0.0125 and IC(r, t) > 0 for r in ("CR_all", "SCR")))
+        import invariant_compare_table_v1 as ICT
+        si4 = Path(os.environ.get("MODELLIGHT_SI_TEX", BASE.parent.parent / "paper-diffusion-model-light" /
+                                  "nmrbiomed_submission" / "supporting_information.tex"))
+        si4_txt = si4.read_text(encoding="utf-8") if si4.exists() else None
+        if si4_txt is None:
+            print(f"  (SI source not found: {si4})"); FAILS.append("SI source missing")
+        else:
+            for row in ICT.rows(ic):
+                claim("Table S4 row in the SI", row in si4_txt, row)
+
+    try:  # C4-PENDING
+        simulations()
+    except FileNotFoundError as e:  # C4-PENDING
+        print(f"\n(SKIPPED, input missing: {Path(e.filename).name})")
+        FAILS.append('skipped block')
     cohort_extras(H)
 
-    section("Spectrum-matched null, deep white matter (Supporting Information S3, Results)")
-    # arrangement_null_v1.py (PLAN_arrangement_null_v1, job 798). keep_default_na: the part label "null" is not NaN.
-    an = pd.read_csv(BASE / "reference_outputs" / "arrangement_null_age_v1.csv", keep_default_na=False)
-    asum = pd.read_csv(BASE / "reference_outputs" / "arrangement_null_summary_v1.csv")
+    try:  # C4-PENDING
+        section("Spectrum-matched null, deep white matter (Supporting Information S3, Results)")
+        # arrangement_null_v1.py (PLAN_arrangement_null_v1, job 798). keep_default_na: the part label "null" is not NaN.
+        an = pd.read_csv(BASE / "reference_outputs" / (PS.name("arrangement_null_age.csv") if PS.MEASURE == "K" else
+                         "arrangement_null_age_v2.csv" if PS.TAG == "v2" else "arrangement_null_age_v1.csv"), keep_default_na=False)
+        asum = pd.read_csv(BASE / "reference_outputs" / (PS.name("arrangement_null_summary.csv") if PS.MEASURE == "K" else
+                           "arrangement_null_summary_v2.csv" if PS.TAG == "v2" else "arrangement_null_summary_v1.csv"))
 
-    def AN(shell, desc, part, adj, col="r"):
-        return float(an[(an.shell == shell) & (an.desc == desc) & (an.part == part) & (an.adjust == adj)][col].iloc[0])
+        def AN(shell, desc, part, adj, col="r"):
+            return float(an[(an.shell == shell) & (an.desc == desc) & (an.part == part) & (an.adjust == adj)][col].iloc[0])
 
-    s15 = asum[(asum.shell == 1500) & (asum.desc == "gamma_inv")].iloc[0]
-    num("median gamma_avg, deep WM b1500", s15.obs_med, "0.528", 3)
-    num("median spectrum-matched null, deep WM b1500", s15.null_med, "0.546", 3)
-    claim("delta < 0 in every participant (gamma_avg, b1500)", s15.share_delta_pos == 0)
-    b15 = asum[asum.shell == 1500]
-    claim("below the null at every scale at b1500 (medians)", bool((b15.obs_med < b15.null_med).all()))
-    m30 = asum[(asum.shell == 3000) & (asum.desc == "gamma_inv_scale1")].iloc[0]
-    claim("medium scale at b3000 sits above its null", m30.obs_med > m30.null_med and m30.share_delta_pos > 0.5)
-    ratio = s15.sd_null_montecarlo / s15.sd_null_between
-    claim("Monte Carlo error about a tenth of the between-participant spread", 0.05 <= ratio <= 0.15, f"{ratio:.3f}")
-    for part, adj, q in [("gamma", "covariates", "-0.50"), ("delta", "covariates", "-0.45"), ("delta", "noise", "-0.41"),
-                         ("null", "covariates", "-0.30"), ("null", "noise", "-0.16"), ("gamma", "tensor2", "-0.06"),
-                         ("delta", "tensor2", "-0.01")]:
-        num(f"null analysis b1500 gamma_avg {part} | {adj}", AN(1500, "gamma_inv", part, adj), q)
-    num("null analysis gamma_avg | tensor2 p", AN(1500, "gamma_inv", "gamma", "tensor2", "p"), "0.017", 3)
-    num("null analysis delta | tensor2 p", AN(1500, "gamma_inv", "delta", "tensor2", "p"), "0.68")
-    num("null analysis gamma_2 | tensor2, b1500", AN(1500, "gamma_inv_scale2", "gamma", "tensor2"), "-0.29")
-    num("null analysis delta_2 | tensor2, b1500", AN(1500, "gamma_inv_scale2", "delta", "tensor2"), "-0.24")
-    num("null analysis gamma_2 | tensor2, b3000", AN(3000, "gamma_inv_scale2", "gamma", "tensor2"), "-0.08")
+        # v2 text (C5, 8 Dec, after job 1832): scales 1 and 2 only, so "both scales"; the medium scale no longer
+        # sits above its null at b3000 (v1 text), so that claim is gone and the b3000 tensor-adjusted split is checked.
+        s15 = asum[(asum.shell == 1500) & (asum.desc == "gamma_inv")].iloc[0]
+        num("median gamma_avg, deep WM b1500", s15.obs_med, "2.042", 3)
+        num("median spectrum-matched null, deep WM b1500", s15.null_med, "2.227", 3)
+        claim("delta < 0 in every participant, both scales and both shells", bool((asum.share_delta_pos == 0).all()))
+        claim("below the null at both scales and both shells (medians)", bool((asum.obs_med < asum.null_med).all()))
+        ratio = asum.sd_null_montecarlo / asum.sd_null_between
+        claim("Monte Carlo error an eighth to a fifth of the between-participant spread",
+              bool(ratio.min() >= 0.12 and ratio.max() <= 0.22), f"{ratio.min():.3f} to {ratio.max():.3f}")
+        for part, adj, q in [("gamma", "covariates", "-0.51"), ("delta", "covariates", "-0.47"), ("delta", "noise", "-0.43"),
+                             ("null", "covariates", "-0.30"), ("null", "noise", "-0.17"), ("gamma", "tensor2", "-0.09"),
+                             ("delta", "tensor2", "-0.04")]:
+            num(f"null analysis b1500 gamma_avg {part} | {adj}", AN(1500, "gamma_inv", part, adj), q)
+        num("null analysis gamma_avg | tensor2 p", AN(1500, "gamma_inv", "gamma", "tensor2", "p"), "0.0014", 4)
+        num("null analysis delta | tensor2 p", AN(1500, "gamma_inv", "delta", "tensor2", "p"), "0.17", 2)
+        num("null analysis gamma_2 | tensor2, b1500", AN(1500, "gamma_inv_scale2", "gamma", "tensor2"), "-0.20")
+        num("null analysis delta_2 | tensor2, b1500", AN(1500, "gamma_inv_scale2", "delta", "tensor2"), "-0.19")
+        claim("fine scale keeps the larger residual at b1500",
+              abs(AN(1500, "gamma_inv_scale2", "gamma", "tensor2")) > max(abs(AN(1500, d, "gamma", "tensor2"))
+                                                                      for d in ("gamma_inv", "gamma_inv_scale1")))
+        for part, q in [("gamma", "-0.13"), ("delta", "-0.06"), ("null", "-0.16")]:
+            num(f"null analysis b3000 gamma_avg {part} | tensor2", AN(3000, "gamma_inv", part, "tensor2"), q)
+        num("null analysis gamma_2 | tensor2, b3000", AN(3000, "gamma_inv_scale2", "gamma", "tensor2"), "-0.08")
+        for sh in (1500, 3000):
+            claim(f"age association mostly in the arrangement part before adjustment, b{sh}",
+                  abs(AN(sh, "gamma_inv", "delta", "covariates")) > abs(AN(sh, "gamma_inv", "null", "covariates")))
+            claim(f"tensor accounts for most of the arrangement's association, b{sh}",
+                  abs(AN(sh, "gamma_inv", "delta", "tensor2")) < 0.5 * abs(AN(sh, "gamma_inv", "delta", "covariates")))
 
-    reg = H / "v1_regions_b1500.csv"
+    except FileNotFoundError as e:  # C4-PENDING
+        print(f"\n(SKIPPED, input missing: {Path(e.filename).name})")
+        FAILS.append('skipped block')
+    reg = H / PS.name("v1_regions_b1500.csv")
     if reg.exists():
         section("Cohort and participant-level numbers (Methods, Results, Discussion)")
         import robustness_motion_site as R
@@ -686,24 +863,23 @@ def main():
         claim("ages 36-90", (c.age.min(), c.age.max()) == (36, 90), f"computed {c.age.min()}-{c.age.max()}")
         num("mean age", c.age.mean(), "61.5", 1)
         pct("female (%)", (c.sexn == 0).mean(), "57")
-        num("r(gamma, R_aniso) CR_all", np.corrcoef(c.gamma_inv, c.R_aniso)[0, 1], "-0.73")
-        num("median coarse-scale gamma CR_all b1500", c.gamma_inv_scale0.median(), "0.517", 3)
+        num("r(gamma, R_aniso) CR_all", np.corrcoef(c.gamma_inv, c.R_aniso)[0, 1], "-0.71")
         num("median b0 SNR CR_all", c.tsnr_b0.median(), "31", 0)
         num("noise power vs age CR_all", np.corrcoef(c.noisepow, c.age)[0, 1], "-0.47")
         mx = 0.0
         for shell in (1500, 3000):
-            E = pd.read_csv(H / f"v1_regions_b{shell}.csv").rename(columns={"age": "Age"})
+            E = pd.read_csv(H / PS.name(f"v1_regions_b{shell}.csv")).rename(columns={"age": "Age"})
             for _, s in E.groupby("ROI"):
                 for col in g.col.unique():
                     mx = max(mx, abs(np.corrcoef(s[col], s.Age)[0, 1] - R.partial_r(s, col, ["sexn"])[0]))
         claim("adjusting for sex changes every age r by < 0.03", mx < 0.03, f"max {mx:.3f}")
         E = pd.read_csv(reg)
-        num("region-mean gamma across the cohort, min over 7 regions", E.gamma_inv.min(), "0.46")
-        num("region-mean gamma across the cohort, max over 7 regions", E.gamma_inv.max(), "0.56")
+        num("region-mean gamma across the cohort, min over 7 regions", E.gamma_inv.min(), "1.61")
+        num("region-mean gamma across the cohort, max over 7 regions", E.gamma_inv.max(), "2.34")
     else:
         print(f"\n(participant-level tables not in {H}: cohort checks skipped)")
 
-    print(f"\n{'ALL CHECKS PASSED' if not FAILS else f'{len(FAILS)} CHECK(S) FAILED: ' + ', '.join(FAILS)}")
+    print(f"\n{'ALL CHECKS PASSED' if not FAILS else f'{len(FAILS)} CHECK(S) FAILED'}")
     sys.exit(1 if FAILS else 0)
 
 

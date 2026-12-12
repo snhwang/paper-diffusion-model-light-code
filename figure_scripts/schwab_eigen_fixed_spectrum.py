@@ -32,7 +32,7 @@ sys.path.insert(0, str(BASE))
 import gamma_fixed_spectrum as gfs             # the family, its seed, and the descriptor code
 inv = gfs.inv
 
-CSVOUT = gfs.REPO / "analysis" / "reference_outputs" / "schwab_eigen_fixed_spectrum.csv"
+CSVOUT = gfs.REPO / "analysis" / "reference_outputs" / gfs.PS.name("schwab_eigen_fixed_spectrum.csv")
 FIXED_REF = gfs.CSVOUT
 L = gfs.ORDER                                  # T_L over degrees 0..6, size 49
 FEATS = ["lam_mean", "lam_var", "lam_min", "lam_max", "lam_range", "lam_skew", "lam_kurt"]
@@ -109,7 +109,7 @@ def main():
 
 
 def summarize(df):
-    print(f"{'feature':<10} {'relative spread':>16} {'Spearman with gamma':>20}")
+    print(f"{'feature':<10} {'relative spread':>16} {'Spearman with ' + gfs.PS.sym(tex=False):>20}")   # NK in K mode
     for k in FEATS:
         v = df[k].to_numpy()
         rho = spearmanr(v, df.gamma).statistic if np.ptp(v) > 1e-9 * abs(v.mean()) else float("nan")

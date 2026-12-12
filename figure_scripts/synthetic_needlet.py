@@ -28,12 +28,18 @@ REPO = BASE.parent                              # paper-diffusion-model-light-co
 sys.path.insert(0, str(REPO / "sh_needlet_computation"))
 import sh_needlet_core as core
 import invariant_needlet as inv
+import paper_setting as PS  # noqa: E402  (Stage C step C4: gamma windows and file names)
 
 FIGDIR = Path(os.environ.get(
     "MODELLIGHT_FIGS",
-    REPO.parent / "paper-diffusion-model-light" / "nmrbiomed_submission" / "figures"))
-CSVOUT = REPO / "analysis" / "reference_outputs" / "synthetic_needlet.csv"
+    REPO.parent / "paper-diffusion-model-light" / "nmrbiomed_submission" / ("figures" if PS.TAG == "v1" else "figures_v2")))
+CSVOUT = REPO / "analysis" / "reference_outputs" / PS.name("synthetic_needlet.csv")
 N, ORDER = 93, 6
+
+
+def figname(f):
+    """Figure file name. K mode (needlet kurtosis NK) adds the v2k_ prefix so no v2 figure is overwritten."""
+    return PS.name(f) if PS.MEASURE == "K" else f
 
 
 def fibonacci_sphere(n):
@@ -120,14 +126,14 @@ def main():
             sh, _ = core.compute_spherical_harmonics_decomposition(dwi, bvals, bvecs, mask, ORDER)
             E = band_powers(sh)[0, 0, 0]; Eaniso = E[1:].sum()
             bp = inv.sh_bandpower_invariants(sh, mask=mask)
-            ni = inv.invariant_needlet_descriptors(sh, mask=mask)
+            ni = PS.gamma_maps(sh, mask)
             R_aniso = float(bp["R_aniso"][0, 0, 0]); org = R_aniso > 1e-3; nan = float("nan")
             rows.append(dict(
                 b=int(bval), case=name, FA=fa, CV_D=cv_d, GFA=gfa, R_aniso=R_aniso,
                 E2_frac=(E[1] / Eaniso) if org else nan,
                 Ege4_frac=((E[2] + E[3]) / Eaniso) if org else nan,
-                gamma_inv=float(ni["gamma_inv"][0, 0, 0]) if org else nan,
-                n_lobes_eff=(1.0 / max(float(ni["PRfrac_pos_inv"][0, 0, 0]), 1e-9)) if org else nan,
+                gamma_inv=PS.to_measure(float(ni["gamma_inv"][0, 0, 0])) if org else nan,   # NK in K mode
+                n_lobes_eff=(1.0 / max(1.0 - float(ni["gamma_inv"][0, 0, 0]), 1e-9)) if org else nan,   # 1/(1-gamma)
             ))
     df = pd.DataFrame(rows).set_index(["b", "case"])
     CSVOUT.parent.mkdir(parents=True, exist_ok=True)
@@ -148,7 +154,8 @@ def main():
 
     # grouped small multiples: one row per taxonomy group, 7 voxels on x, b1500/b3000 paired
     panels = [("FA", "FA"), ("R_aniso", r"$R_{\mathrm{aniso}}$"),
-              ("Ege4_frac", r"$E_{\ell\geq4}/E_{\mathrm{aniso}}$"), ("n_lobes_eff", r"$1/(1-\gamma)$")]   # not a lobe count (review, 2026-11-28)
+              ("Ege4_frac", r"$E_{\ell\geq4}/E_{\mathrm{aniso}}$"),
+              ("n_lobes_eff", PS.sym() if PS.MEASURE == "K" else r"$1/(1-\gamma)$")]   # not a lobe count (review, 2026-11-28)
     c15, c30 = "#a9c7e0", "#1f5c8b"
     x = np.arange(len(order)); w = 0.38
     fig, axes = plt.subplots(2, 2, figsize=(8.6, 5.6), sharex=True)
@@ -171,8 +178,8 @@ def main():
     fig.tight_layout(rect=(0.03, 0, 1, 0.97))
     FIGDIR.mkdir(parents=True, exist_ok=True)
     for ext in ("png", "pdf"):
-        fig.savefig(FIGDIR / f"synthetic_needlet.{ext}", dpi=600, bbox_inches="tight")
-    print(f"\nwrote {CSVOUT}\nwrote {FIGDIR/'synthetic_needlet.png'} (+.pdf)")
+        fig.savefig(FIGDIR / figname(f"synthetic_needlet.{ext}"), dpi=600, bbox_inches="tight")
+    print(f"\nwrote {CSVOUT}\nwrote {FIGDIR / figname('synthetic_needlet.png')} (+.pdf)")
 
 
 if __name__ == "__main__":

@@ -25,12 +25,18 @@ REPO = BASE.parent
 sys.path.insert(0, str(REPO / "sh_needlet_computation"))
 import sh_needlet_core as core
 import invariant_needlet as inv
+import paper_setting as PS  # noqa: E402  (Stage C step C4: gamma windows and file names)
 
 FIGDIR = Path(os.environ.get(
     "MODELLIGHT_FIGS",
-    REPO.parent / "paper-diffusion-model-light" / "nmrbiomed_submission" / "figures"))
-CSVOUT = REPO / "analysis" / "reference_outputs" / "rotation_invariance_sim.csv"
+    REPO.parent / "paper-diffusion-model-light" / "nmrbiomed_submission" / ("figures" if PS.TAG == "v1" else "figures_v2")))
+CSVOUT = REPO / "analysis" / "reference_outputs" / PS.name("rotation_invariance_sim.csv")
 N, B_VAL, ORDER = 93, 1500.0, 6
+
+
+def figname(f):
+    """Figure file name. K mode (needlet kurtosis NK) adds the v2k_ prefix so no v2 figure is overwritten."""
+    return PS.name(f) if PS.MEASURE == "K" else f
 
 
 def fibonacci_sphere(n):
@@ -65,13 +71,13 @@ def descriptors(G, tensors, fracs):
     mask = np.ones((1, 1, 1), bool)
     sh, _ = core.compute_spherical_harmonics_decomposition(dwi, bvals, bvecs, mask, ORDER)
     bp = inv.sh_bandpower_invariants(sh, mask=mask)
-    ni = inv.invariant_needlet_descriptors(sh, mask=mask)
+    ni = PS.gamma_maps(sh, mask)
     nlc, npl = core.compute_needlet_coefficients(sh, ORDER, 2.0, 3)
     nlm = core.compute_needlet_entropy_metrics(nlc, npl, mask=mask)
-    return dict(gamma_inv=float(ni["gamma_inv"][0, 0, 0]),
+    return dict(gamma_inv=PS.to_measure(float(ni["gamma_inv"][0, 0, 0])),          # NK in K mode
                 R_aniso=float(bp["R_aniso"][0, 0, 0]),
                 H_SH=float(bp["H_SH_bp"][0, 0, 0]),
-                gamma_cubature=float(np.asarray(nlm["gamma_avg"])[0, 0, 0]))
+                gamma_cubature=PS.to_measure(float(np.asarray(nlm["gamma_avg"])[0, 0, 0])))   # same form as gamma_inv
 
 
 def main():
@@ -98,11 +104,15 @@ def main():
               "R_aniso": ("$R_{\\mathrm{aniso}}$ (invariant)", "#4a9d5b", "-"),
               "H_SH": ("$H_{\\mathrm{SH}}$ (invariant)", "#8a6bbf", "-"),
               "gamma_cubature": ("cubature coherence $\\gamma$ (naive, orientation-sensitive)", "#c0392b", "--")}
+    if PS.MEASURE == "K":                       # needlet kurtosis NK = 1/(1 - gamma), both forms converted
+        styles["gamma_inv"] = (f"invariant needlet kurtosis {PS.sym()}", "#1f5c8b", "-")
+        styles["gamma_cubature"] = ("cubature needlet kurtosis (naive, orientation-sensitive)", "#c0392b", "--")
     for c, (lab, col, ls) in styles.items():
         ax.plot(df.index, 100.0 * (df[c] / df[c].mean() - 1.0), ls, color=col, lw=1.8, label=lab)
     ax.axhline(0, color="0.85", lw=0.8, zorder=0)
     ax.set_xlabel("rotation of the voxel (degrees)"); ax.set_ylabel("deviation from mean (%)")
-    ax.set_title("Under rotation, only the cubature coherence changes", fontsize=10, loc="left")
+    ax.set_title("Under rotation, only the cubature " + ("needlet kurtosis" if PS.MEASURE == "K" else "coherence")
+                 + " changes", fontsize=10, loc="left")
     ax.set_xlim(0, 180); ax.set_xticks(range(0, 181, 30))
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
@@ -110,8 +120,8 @@ def main():
     fig.tight_layout()
     FIGDIR.mkdir(parents=True, exist_ok=True)
     for ext in ("png", "pdf"):
-        fig.savefig(FIGDIR / f"rotation_invariance.{ext}", dpi=300, bbox_inches="tight")
-    print(f"\nwrote {CSVOUT}\nwrote {FIGDIR/'rotation_invariance.png'} (+.pdf)")
+        fig.savefig(FIGDIR / figname(f"rotation_invariance.{ext}"), dpi=300, bbox_inches="tight")
+    print(f"\nwrote {CSVOUT}\nwrote {FIGDIR / figname('rotation_invariance.png')} (+.pdf)")
 
 
 if __name__ == "__main__":

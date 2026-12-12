@@ -16,6 +16,13 @@ every volume. Descriptors are computed as in that script.
 
 Writes analysis/reference_outputs/noise_model_calibration.csv (synthetic, no participant data).
 Usage: python analysis/noise_model_calibration.py [n_rep]
+
+K mode (MODELLIGHT_MEASURE=K, PLAN_kurtosis_v1.md, sha256 908ffa32, approved by Scott 2026-12-10). The gamma_avg row
+becomes the needlet kurtosis NK. At each noise level the voxels' mean gamma is converted, NK = 1/(1 - mean gamma)
+(the harmonic mean of the voxel NK, as for a region), and the slope is taken on that. The SE of the paired shift is
+the gamma SE times dNK/dgamma = NK^2 at k = 0. The region mixture's NK is 1/(1 - sum_a w_a gamma_a), so its slope is
+NK_mix^2 sum_a w_a s_a / NK_a^2 to first order (s_a the archetype NK slope, NK_a and NK_mix at k = 0). Every other
+row is unchanged. The output is v2k_noise_model_calibration.csv.
 """
 import sys
 import warnings
@@ -31,9 +38,10 @@ sys.path.insert(0, str(REPO / "figure_scripts"))
 import aging_mechanism_sim as AM  # noqa: E402  (voxel(), archetypes, acquisition, region mixture)
 from noise_injection import NOISE, add_noise  # noqa: E402
 
-OUT = BASE / "reference_outputs" / "noise_model_calibration.csv"
+OUT = BASE / "reference_outputs" / AM.PS.name("noise_model_calibration.csv")
 SNR, KS, TRUE_N = 30.0, (0.0, 0.25, 0.5), (4, 5)
 DESC = ["FA", "R_aniso", "H_SH", "gamma_avg", "Ege4_frac"]
+KMODE = AM.PS.MEASURE == "K"
 
 
 def describe(sig, b):
@@ -45,7 +53,7 @@ def describe(sig, b):
     m = np.ones((n, 1, 1), bool)
     sh, _ = AM.core.compute_spherical_harmonics_decomposition(dwi, bvals, bvecs, m, AM.ORDER)
     bp = AM.inv.sh_bandpower_invariants(sh, mask=m)
-    ni = AM.inv.invariant_needlet_descriptors(sh, mask=m)
+    ni = AM.PS.gamma_maps(sh, m)
     fit = AM.TensorModel(AM.gradient_table(bvals, bvecs=bvecs.T)).fit(dwi)
     c2 = sh.reshape(n, -1).astype(np.float64) ** 2
     E = np.stack([c2[:, 1:6].sum(1), c2[:, 6:15].sum(1), c2[:, 15:28].sum(1)], 1)
@@ -61,7 +69,11 @@ def slope(d):
     for c in DESC:
         y = [d[k][c].mean() for k in KS]
         diff = d[KS[-1]][c] - d[0.0][c]
-        out[c] = (np.polyfit(x, y, 1)[0], diff.std() / np.sqrt(len(diff)) / x[-1])
+        se = diff.std() / np.sqrt(len(diff)) / x[-1]
+        if KMODE and c == "gamma_avg":
+            y = [AM.PS.to_measure(v) for v in y]
+            se = se * y[0] ** 2
+        out[c] = (np.polyfit(x, y, 1)[0], se, d[0.0][c].mean())
     return out
 
 
@@ -84,14 +96,27 @@ def main():
                     res[model] = slope({0.0: d0, **{k: describe(add_noise(base, np.sqrt(k) / SNR, *NOISE[model], rng), b)
                                                    for k in KS[1:]}})
                 for model, r in res.items():
-                    rows += [dict(b=int(b), arch=arch, true_n=n, model=model, desc=c, sens=r[c][0], se=r[c][1])
+                    rows += [dict(b=int(b), arch=arch, true_n=n, model=model, desc=c, sens=r[c][0], se=r[c][1],
+                                  **({"gamma_k0": r[c][2]} if KMODE and c == "gamma_avg" else {}))
                              for c in DESC]
             print(f"b={int(b)} {arch} done", flush=True)
     C = pd.DataFrame(rows)
     keys = ["b", "true_n", "model", "desc"]
     w = AM.MIX["region"]
     mix = C[C.arch.isin(list(w))].assign(wt=lambda d: d.arch.map(w))
+    if KMODE:                                   # NK slopes back to gamma slopes, mixed, then to the mixture's NK
+        g = mix.desc == "gamma_avg"
+        f = (1.0 - mix.loc[g, "gamma_k0"]) ** 2
+        mix.loc[g, "sens"] = mix.loc[g, "sens"] * f
+        mix.loc[g, "se"] = mix.loc[g, "se"] * f
+        gmix = mix[g].assign(gw=mix.loc[g, "gamma_k0"] * mix.loc[g, "wt"]).groupby(keys).gw.sum()
     mix = mix.assign(sens=mix.sens * mix.wt, se=(mix.se * mix.wt) ** 2).groupby(keys, as_index=False)[["sens", "se"]].sum()
+    if KMODE:
+        g = mix.desc == "gamma_avg"
+        nk2 = AM.PS.to_measure(gmix.loc[list(zip(*[mix.loc[g, k] for k in keys]))].to_numpy()) ** 2
+        mix.loc[g, "sens"] = mix.loc[g, "sens"].to_numpy() * nk2
+        mix.loc[g, "se"] = mix.loc[g, "se"].to_numpy() * nk2 ** 2
+        C = C.drop(columns="gamma_k0")
     C = pd.concat([C, mix.assign(arch="region", se=np.sqrt(mix.se))], ignore_index=True)
     truth = C[C.model == "truth"].set_index(["b", "arch", "true_n", "desc"]).sens
     C["ratio"] = C.sens.values / truth.loc[list(zip(C.b, C.arch, C.true_n, C.desc))].values

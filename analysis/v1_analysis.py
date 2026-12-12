@@ -23,9 +23,15 @@ Sections (printed, and written to HCP/v1_*.csv):
   slopes      per-decade age slope of each region mean (v1_age_slopes.csv), for the simulations
   bands       share of anisotropic power in l=2 and l>=4, and the l>=4 share's conditioned age r
   sex         age x sex interaction per cell, BH-FDR, sex-stratified r
+Stage C (7 Dec 2026, PLAN_stage_c_needlets_v1 05ebd32b, step C4): the cohort, the gamma construction and the file
+names come from paper_setting.py. By default (MODELLIGHT_COHORT=v2) the input is HCP/v2_cohort.csv, gamma is standard
+needlets at B = 2.5, gamma_avg leaves out the l = 2-only scale (8/15 in every voxel), the per-scale rows are gamma_1
+and gamma_2, the partition's gamma family is those two scales to second order, and every output is v2_*.
+MODELLIGHT_COHORT=v1 is the earlier record (hand-set windows, scales 0 to 2, outputs v1_*), unchanged.
 Usage: MODELLIGHT_DATA=<dir holding HCP/> python v1_analysis.py
 """
 import os
+import sys
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -35,6 +41,8 @@ import statsmodels.formula.api as smf
 from sklearn.linear_model import LinearRegression
 from sklearn.model_selection import cross_val_score, RepeatedKFold
 import robustness_motion_site as R
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "sh_needlet_computation"))
+import paper_setting as PS  # noqa: E402
 
 HCP = Path(os.environ.get("MODELLIGHT_DATA", ".")) / "HCP"
 SCREEN_R = float(os.environ.get("SCREEN_R", "0.9"))
@@ -48,17 +56,17 @@ TRACTS = {"MCP": [1], "PCT": [2], "GCC": [3], "BCC": [4], "SCC": [5], "FX": [6],
           "FXST": [39, 40], "SLF": [41, 42], "SFO": [43, 44], "UNC": [45, 46], "TAP": [47, 48]}
 CORE_TRACTS = {"GCC", "BCC", "SCC", "ACR", "SCR", "PCR", "CR_all"}
 DESC = [("FA", "FA"), ("R_aniso", "R_aniso"), ("H_SH", "H_SH_bp"), ("H_aniso", "H_aniso_bp"),
-        ("CDCI", "CDCI_bp"), ("PR_aniso", "PR_aniso_bp"), ("gamma_avg", "gamma_inv"),
-        ("gamma_0", "gamma_inv_scale0"), ("gamma_1", "gamma_inv_scale1"), ("gamma_2", "gamma_inv_scale2")]
+        ("CDCI", "CDCI_bp"), ("PR_aniso", "PR_aniso_bp"), ("gamma_avg", "gamma_inv")] + \
+       [(f"gamma_{j}", f"gamma_inv_scale{j}") for j in PS.SCALES]
 MAPCOLS = ["R_aniso", "H_SH_bp", "H_aniso_bp", "CDCI_bp", "PR_aniso_bp", "E2_frac", "Ege4_frac",
-           "gamma_inv", "gamma_inv_scale0", "gamma_inv_scale1", "gamma_inv_scale2",
-           "FA", "MD", "AD", "RD", "sigres", "tsnr_b0"]
+           "gamma_inv"] + PS.SCALE_COLS + ["FA", "MD", "AD", "RD", "sigres", "tsnr_b0"]
 FULL = ["sexn", "site", "motion_rel", "outlier_frac"]
 PRIMARIES = [("R_aniso", "CR_all"), ("H_SH_bp", "CR_all"), ("gamma_inv", "CR_all"), ("gamma_inv", "SCR")]
 
 
 def regions(V, groups):
-    """Voxel-weighted region means from per-label means. V: rows of one reg/shell."""
+    """Voxel-weighted region means from per-label means. V: rows of one reg/shell. In K mode the gamma columns are then
+    converted to NK (paper_setting.region_measure), so a region's NK is the harmonic mean over all its voxels."""
     out = []
     for name, labs in groups.items():
         s = V[V.label.isin(labs)]
@@ -72,11 +80,11 @@ def regions(V, groups):
         m = (num / den.where(den > 0)).join(s.groupby("Subject_ID").nvox.sum())
         first = s.groupby("Subject_ID")[["age", "sexn", "motion_rel", "outlier_frac"]].first()
         out.append(m.join(first).reset_index().assign(ROI=name))
-    return pd.concat(out, ignore_index=True)
+    return PS.region_measure(pd.concat(out, ignore_index=True))
 
 
 def load():
-    V = pd.read_csv(HCP / "v1_cohort.csv")
+    V = PS.read_cohort(HCP)
     V["Subject_ID"] = V.Subject_ID.astype(str)
     site = R.load_site()[["Subject_ID", "site"]]
     return V, site
@@ -131,10 +139,11 @@ def tensor_block(s, order=2):
 
 
 def second_order(cols):
-    """Three metrics, their squares, and their pairwise products, each z-scored (9 columns), so a family
-    of descriptors gets the same flexibility as tensor_block(s, 2)."""
+    """The metrics, their squares, and their pairwise products, each z-scored (9 columns for three metrics, 5 for
+    two), so a family of descriptors is modeled to the same order as tensor_block(s, 2)."""
     lin = [ctr(c) for c in cols]
-    return np.column_stack(lin + [ctr(a * a) for a in lin] + [ctr(lin[i] * lin[j]) for i in range(3) for j in range(i + 1, 3)])
+    k = len(lin)
+    return np.column_stack(lin + [ctr(a * a) for a in lin] + [ctr(lin[i] * lin[j]) for i in range(k) for j in range(i + 1, k)])
 
 
 def screen(V):
@@ -156,11 +165,12 @@ def screen(V):
 
 def main():
     V, site = load()
+    print(f"cohort {PS.TAG}, gamma from {PS.LABEL}")
     N = V[V.reg == "nonlin"].Subject_ID.nunique()
     print(f"V1 cohort: {N} participants with rows; screen subjects: {V[V.reg == 'lin'].Subject_ID.nunique()}")
 
     sc = screen(V)
-    sc.to_csv(HCP / "v1_screen.csv", index=False)
+    sc.to_csv(HCP / PS.name("v1_screen.csv"), index=False)
     print(f"\n[screen] FLIRT vs FLIRT+FNIRT agreement (pass: FA and R_aniso r >= {SCREEN_R})")
     print(sc.round(3).to_string(index=False))
     extra = [t for t in sc[sc["pass"] & ~sc.core].tract]
@@ -173,7 +183,7 @@ def main():
         D = D.dropna(subset=["age", "sexn", "site", "motion_rel", "outlier_frac"])
         D["noisepow"] = 1.0 / D.tsnr_b0 ** 2
         D["noisepow_res"] = D.sigres ** 2
-        D.to_csv(HCP / f"v1_regions_b{shell}.csv", index=False)   # participant-level: keep out of the repo
+        D.to_csv(HCP / PS.name(f"v1_regions_b{shell}.csv"), index=False)   # participant-level: keep out of the repo
         print(f"\n{'=' * 80}\nb={shell}: n={D.Subject_ID.nunique()} "
               f"(men {int((D.drop_duplicates('Subject_ID').sexn == 1).sum())}, "
               f"women {int((D.drop_duplicates('Subject_ID').sexn == 0).sum())}), "
@@ -223,8 +233,7 @@ def main():
             Xfa_age = np.column_stack([Cm, fa, ctr(s.age), ctr(ctr(s.age) ** 2)])   # same, at fixed age too
             # per-decade age slope of each region mean (covariates partialled), for the aging simulations
             ra = resid(a, Cm)
-            for t in ("FA", "MD", "AD", "RD", "R_aniso", "H_SH_bp", "gamma_inv", "gamma_inv_scale0",
-                      "gamma_inv_scale1", "gamma_inv_scale2", "Ege4_frac", "tsnr_b0"):
+            for t in ["FA", "MD", "AD", "RD", "R_aniso", "H_SH_bp", "gamma_inv"] + PS.SCALE_COLS + ["Ege4_frac", "tsnr_b0"]:
                 yt = s[t].to_numpy(float) * (1e3 if t in ("MD", "AD", "RD") else 1.0)
                 slope_rows.append(dict(shell=shell, ROI=roi, metric=t, mean=yt.mean(), sd=yt.std(),
                                        slope_per_decade=10 * float(np.polyfit(ra, resid(yt, Cm), 1)[0])))
@@ -274,7 +283,7 @@ def main():
             c0 = cvr(Cm)
             one = lambda v: np.column_stack([Cm, ctr(v), ctr((v - v.mean()) ** 2)])  # noqa: E731
             T2 = tensor_block(s, 2)
-            Gm = second_order([s.gamma_inv_scale0, s.gamma_inv_scale1, s.gamma_inv_scale2])
+            Gm = second_order([s[c] for c in PS.SCALE_COLS])
             rt, rg, rtg = cvr(np.column_stack([Cm, T2])), cvr(np.column_stack([Cm, Gm])), cvr(np.column_stack([Cm, T2, Gm]))
             part_rows.append(dict(shell=shell, ROI=roi, cv_cov=c0,
                                   alone_FA=cvr(one(s.FA.to_numpy(float))) - c0,
@@ -310,16 +319,16 @@ def main():
             if x["shell"] == shell:
                 x["q"] = float(S_.loc[(S_.ROI == x["ROI"]) & (S_.metric == x["metric"]), "q"].iloc[0])
 
-    pd.concat(grids, ignore_index=True).to_csv(HCP / "v1_grid.csv", index=False)
+    pd.concat(grids, ignore_index=True).to_csv(HCP / PS.name("v1_grid.csv"), index=False)
     CD = pd.DataFrame(cond_rows)
     CD["q_cond"] = CD.groupby("shell").p_cond.transform(lambda p: multipletests(p, method="fdr_bh")[1])
-    CD.to_csv(HCP / "v1_condition.csv", index=False)
-    pd.DataFrame(incr_rows).to_csv(HCP / "v1_incremental.csv", index=False)
-    pd.DataFrame(part_rows).to_csv(HCP / "v1_partition.csv", index=False)
-    pd.DataFrame(band_rows).to_csv(HCP / "v1_bands.csv", index=False)
-    pd.DataFrame(slope_rows).to_csv(HCP / "v1_age_slopes.csv", index=False)
-    pd.DataFrame(sex_rows).to_csv(HCP / "v1_sex.csv", index=False)
-    print("\nwrote HCP/v1_{screen,grid,condition,incremental,bands,sex}.csv")
+    CD.to_csv(HCP / PS.name("v1_condition.csv"), index=False)
+    pd.DataFrame(incr_rows).to_csv(HCP / PS.name("v1_incremental.csv"), index=False)
+    pd.DataFrame(part_rows).to_csv(HCP / PS.name("v1_partition.csv"), index=False)
+    pd.DataFrame(band_rows).to_csv(HCP / PS.name("v1_bands.csv"), index=False)
+    pd.DataFrame(slope_rows).to_csv(HCP / PS.name("v1_age_slopes.csv"), index=False)
+    pd.DataFrame(sex_rows).to_csv(HCP / PS.name("v1_sex.csv"), index=False)
+    print(f"\nwrote HCP/{PS.name('v1_')}{{screen,grid,condition,incremental,partition,bands,age_slopes,sex}}.csv")
 
 
 if __name__ == "__main__":

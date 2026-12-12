@@ -13,18 +13,24 @@ Designs (every continuous column z-scored, products formed from z-scores):
   rish        covariates + R_aniso + H_SH
 Reads HCP/v1_regions_b{1500,3000}.csv (participant level, local only) and reference_outputs/v1_condition.csv.
 Writes reference_outputs/check_partial_p_ols.csv (aggregate, no participant IDs).
+Stage C (7 Dec 2026, PLAN_stage_c_needlets_v1 05ebd32b, step C4): file names and the gamma construction come
+from paper_setting.py. MODELLIGHT_COHORT=v2 (default) reads and writes the v2_ files (standard needlets,
+B = 2.5). MODELLIGHT_COHORT=v1 is the earlier record, unchanged.
 Usage: MODELLIGHT_DATA=<dir holding HCP/> python check_partial_p_ols.py
 """
 import os
+import sys
 from pathlib import Path
 import numpy as np
 import pandas as pd
 import statsmodels.api as sm
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "sh_needlet_computation"))
+import paper_setting as PS  # noqa: E402
 
 BASE = Path(__file__).resolve().parent
 HCP = Path(os.environ.get("MODELLIGHT_DATA", ".")) / "HCP"
-REF = BASE / "reference_outputs" / "v1_condition.csv"
-OUT = BASE / "reference_outputs" / "check_partial_p_ols.csv"
+REF = BASE / "reference_outputs" / PS.name("v1_condition.csv")
+OUT = BASE / "reference_outputs" / PS.name("check_partial_p_ols.csv")
 TOL = 1e-6   # relative
 # R_aniso and H_SH adjusted for R_aniso and H_SH: the outcome is in its own design, the residual is rounding
 # error, and v1_condition.csv's r and p for these rows mean nothing. They are not quoted anywhere, so skip them.
@@ -67,7 +73,7 @@ def age_test(s, col, kind):
 
 def main():
     ref = pd.read_csv(REF)
-    D = {sh: pd.read_csv(HCP / f"v1_regions_b{sh}.csv") for sh in (1500, 3000)}
+    D = {sh: pd.read_csv(HCP / PS.name(f"v1_regions_b{sh}.csv")) for sh in (1500, 3000)}
     rows = []
     for g in ref.itertuples():
         s = D[g.shell]

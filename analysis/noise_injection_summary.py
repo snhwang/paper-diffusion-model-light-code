@@ -15,6 +15,15 @@ added noise variance k * sigma0^2, k = 0, 0.25, 0.5, 1) and HCP/v1_cohort.csv (t
 Each noise model in the input (column model, rician when absent) is summarized separately, over the
 descriptors the input holds.
 Writes HCP/noise_injection_summary.csv.
+Stage C (7 Dec 2026, PLAN_stage_c_needlets_v1 05ebd32b, step C4): the cohort, the gamma columns and the default file
+names come from paper_setting.py. By default (MODELLIGHT_COHORT=v2) that is HCP/v2_cohort.csv with gamma from
+standard needlets at B = 2.5 (summary and scales 1 and 2), read from HCP/v2_noise_injection.csv and written to
+HCP/v2_noise_injection_summary.csv. MODELLIGHT_COHORT=v1 gives the earlier files.
+K mode (MODELLIGHT_MEASURE=K, PLAN_kurtosis_v1.md step 5, sha256 908ffa32, approved by Scott 2026-12-10). The input
+is still the stored gamma file HCP/v2_noise_injection.csv (job 1831). Each row's gamma (a scan's mean over deep white
+matter at one noise level) is converted to NK = 1/(1 - gamma) before any slope, and the cohort's region means of
+gamma are converted after the voxel-weighted mean, so both are harmonic means of the voxel NK. The output is
+HCP/v2k_noise_injection_summary.csv.
 Usage: MODELLIGHT_DATA=<dir holding HCP/> python noise_injection_summary.py [--in noise_injection_v2.csv
        --out noise_injection_summary_v2.csv]   (file names inside HCP/)
 """
@@ -23,10 +32,13 @@ import os
 from pathlib import Path
 import numpy as np
 import pandas as pd
-import robustness_motion_site as R
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "sh_needlet_computation"))
+import paper_setting as PS  # noqa: E402
+import robustness_motion_site as R  # noqa: E402
 
 HCP = Path(os.environ.get("MODELLIGHT_DATA", ".")) / "HCP"
-DESC = ["FA", "R_aniso", "H_SH_bp", "gamma_inv", "gamma_inv_scale0", "gamma_inv_scale1", "gamma_inv_scale2",
+DESC = ["FA", "R_aniso", "H_SH_bp"] + PS.GAMMA_COLS + [
         "H_aniso_bp", "PR_aniso_bp", "CDCI_bp", "E2_frac", "Ege4_frac",
         "MD", "AD", "RD"]                     # tensor diffusivities, 19 Nov 2026 (PLAN_noise_tensor_adrd_v2)
 REGIONS = {"CR_all": [23, 24, 25, 26, 27, 28], "SCR": [25, 26]}
@@ -51,7 +63,7 @@ def region(V, labs, shell):
     num = s[cols].mul(w, axis=0).groupby(s.Subject_ID).sum()
     out = num.div(s.assign(w=w).groupby("Subject_ID").w.sum(), axis=0)
     first = s.groupby("Subject_ID")[["age", "sexn", "motion_rel", "outlier_frac"]].first()
-    return out.join(first).reset_index()
+    return PS.region_measure(out.join(first).reset_index())
 
 
 def age_slope(D, y):
@@ -63,14 +75,16 @@ def age_slope(D, y):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--in", dest="inp", default="noise_injection.csv")
-    ap.add_argument("--out", default="noise_injection_summary.csv")
+    ap.add_argument("--in", dest="inp",
+                    default="v2_noise_injection.csv" if PS.MEASURE == "K" else PS.name("noise_injection.csv"))
+    ap.add_argument("--out", default=PS.name("noise_injection_summary.csv"))
     a = ap.parse_args()
-    N = pd.read_csv(HCP / a.inp)
+    N = PS.region_measure(pd.read_csv(HCP / a.inp))     # K mode: NK per scan and noise level
     if "model" not in N:
         N["model"] = "rician"
     desc = [d for d in DESC if d in N.columns]
-    V = pd.read_csv(HCP / "v1_cohort.csv")
+    print(f"cohort {PS.TAG}, gamma from {PS.LABEL}, in {a.inp}, out {a.out}", flush=True)
+    V = PS.read_cohort(HCP)
     V["Subject_ID"] = V.Subject_ID.astype(str)
     site = R.load_site()[["Subject_ID", "site"]]
     rows = []

@@ -16,6 +16,9 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "sh_needlet_computation"))
+import paper_setting as PS  # noqa: E402  (Stage C step C4: cohort, gamma and file names)
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -23,7 +26,7 @@ import matplotlib.pyplot as plt
 REPO = Path(__file__).resolve().parent.parent
 REF = REPO / "analysis" / "reference_outputs"
 FIGDIR = Path(os.environ.get("MODELLIGHT_FIGS",
-                             REPO.parent / "paper-diffusion-model-light" / "nmrbiomed_submission" / "figures"))
+                             REPO.parent / "paper-diffusion-model-light" / "nmrbiomed_submission" / ("figures" if PS.TAG == "v1" else "figures_v2")))
 BLUE, ORANGE = "#2a78d6", "#eb6834"           # categorical slots 1 and 2 (validated pair)
 INK, INK2, GRID = "#0b0b0b", "#52514e", "#e4e3df"
 plt.rcParams.update({"font.size": 10, "axes.edgecolor": INK2, "axes.labelcolor": INK, "xtick.color": INK2,
@@ -33,21 +36,28 @@ CHANGE_LABEL = {"diffusivity": "diffusivity +5%", "radial": "radial diffusivity 
                 "free water": "free water +5 points", "crossing loss": "secondary fibers −5 points"}
 DESC_LABEL = {"FA": "FA", "MD": "MD", "R_aniso": r"$R_{\mathrm{aniso}}$", "H_SH": r"$H_{\mathrm{SH}}$",
               "gamma_avg": r"$\gamma_{\mathrm{avg}}$"}
+GAMMA2_LABEL = r"$\gamma_2$ (fine scale)"
+if PS.MEASURE == "K":
+    # K mode (needlet kurtosis NK): the simulation outputs read here already hold NK in their gamma-named columns
+    # (aging_mechanism_sim.py and crossing_count_sim.py convert), so only labels and file names change.
+    DESC_LABEL["gamma_avg"] = PS.sym()
+    GAMMA2_LABEL = f"{PS.sym(2)} (fine scale)"
 
 
 def save(fig, name):
     FIGDIR.mkdir(parents=True, exist_ok=True)
+    stem = PS.name(name) if PS.MEASURE == "K" else name     # K mode: v2k_, so no v2 figure is overwritten
     for ext in ("png", "pdf"):
-        fig.savefig(FIGDIR / f"{name}.{ext}", dpi=600, bbox_inches="tight")
+        fig.savefig(FIGDIR / f"{stem}.{ext}", dpi=600, bbox_inches="tight")
     plt.close(fig)
-    print("wrote", FIGDIR / f"{name}.png")
+    print("wrote", FIGDIR / f"{stem}.png")
 
 
 def mechanisms():
-    J = pd.read_csv(REF / "aging_sim_jacobian.csv")
+    J = pd.read_csv(REF / PS.name("aging_sim_jacobian.csv"))
     J = J[(J.arch == "region") & (J.b == 1500) & (J.noise == "SNR30") & (J.change != "SNR rise")]
     J = J.assign(rel=100 * J.delta / J.base)
-    F = pd.read_csv(REF / "aging_sim_fit.csv")
+    F = pd.read_csv(REF / PS.name("aging_sim_fit.csv"))
     F = F[(F.b == 1500) & (F.noise == "SNR30") & F.without.isin(["-", "crossing loss"])]
     changes = list(CHANGE_LABEL)
     fig = plt.figure(figsize=(11, 6.6))
@@ -91,16 +101,16 @@ def mechanisms():
 
 
 def crossing_count():
-    D = pd.read_csv(REF / "crossing_count_sim.csv")
+    D = pd.read_csv(REF / PS.name("crossing_count_sim.csv"))
     D = D[D.arrangement != "spread"]
     fig, axes = plt.subplots(2, 3, figsize=(10, 5.6), sharex=True)
     for row, b in enumerate((1500, 3000)):
-        for col, (d, lab) in enumerate([("gamma_avg", r"$\gamma_{\mathrm{avg}}$"), ("gamma_2", r"$\gamma_2$ (fine scale)"),
+        for col, (d, lab) in enumerate([("gamma_avg", DESC_LABEL["gamma_avg"]), ("gamma_2", GAMMA2_LABEL),
                                         ("FA", "FA")]):
             ax = axes[row, col]
             for noise, name, c, mk in (("none", "noise-free", BLUE, "o"), ("SNR30", "b0 SNR 30", ORANGE, "s")):
-                g = D[(D.b == b) & (D.noise == noise)].groupby("K")[d]
-                m, s = g.mean(), g.std()
+                m, s = PS.mean_sd(D[(D.b == b) & (D.noise == noise)], ["K"], [d])   # K mode: NK of mean gamma
+                m, s = m[d], s[d]
                 ax.fill_between(m.index, m - s, m + s, color=c, alpha=0.15, lw=0)
                 ax.plot(m.index, m.values, color=c, lw=2, marker=mk, ms=6, label=name)
             ax.set_title(f"{lab}, b = {b:,}", fontsize=10.5, color=INK)

@@ -11,13 +11,19 @@ H_SH - CDCI_SH of the region means. This script reports, per shell and region:
   r_Raniso_Haniso  Pearson r of the two factors of CDCI_SH, R_aniso and H_aniso, across participants
 Reads HCP/v1_regions_b{1500,3000}.csv (participant-level, written by v1_analysis.py).
 Writes HCP/v1_entropy_share.csv (aggregate, no participant IDs).
+Stage C (7 Dec 2026, PLAN_stage_c_needlets_v1 05ebd32b, step C4): file names and the gamma construction come
+from paper_setting.py. MODELLIGHT_COHORT=v2 (default) reads and writes the v2_ files (standard needlets,
+B = 2.5). MODELLIGHT_COHORT=v1 is the earlier record, unchanged.
 Usage: MODELLIGHT_DATA=<dir holding HCP/> python v1_entropy_share.py
 """
 import os
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "sh_needlet_computation"))
+import paper_setting as PS  # noqa: E402
 
 HCP = Path(os.environ.get("MODELLIGHT_DATA", ".")) / "HCP"
 ROIS = ["CR_all", "ACR", "SCR", "PCR", "Genu", "Body", "Splenium"]
@@ -26,7 +32,7 @@ ROIS = ["CR_all", "ACR", "SCR", "PCR", "Genu", "Body", "Splenium"]
 def main():
     rows = []
     for shell in (1500, 3000):
-        D = pd.read_csv(HCP / f"v1_regions_b{shell}.csv")
+        D = pd.read_csv(HCP / PS.name(f"v1_regions_b{shell}.csv"))
         for roi in ROIS:
             s = D[D.ROI == roi]
             share = (s.H_SH_bp - s.CDCI_bp) / s.H_SH_bp
@@ -36,7 +42,7 @@ def main():
                              r_HSH_CDCI=np.corrcoef(s.H_SH_bp, s.CDCI_bp)[0, 1],
                              r_Raniso_Haniso=np.corrcoef(s.R_aniso, s.H_aniso_bp)[0, 1]))
     out = pd.DataFrame(rows)
-    out.to_csv(HCP / "v1_entropy_share.csv", index=False)
+    out.to_csv(HCP / PS.name("v1_entropy_share.csv"), index=False)
     pd.set_option("display.width", 200)
     print(out.round(3).to_string(index=False))
 

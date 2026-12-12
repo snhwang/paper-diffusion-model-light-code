@@ -23,12 +23,18 @@ REPO = BASE.parent
 sys.path.insert(0, str(REPO / "sh_needlet_computation"))
 import sh_needlet_core as core
 import invariant_needlet as inv
+import paper_setting as PS  # noqa: E402  (Stage C step C4: gamma windows and file names)
 
 FIGDIR = Path(os.environ.get(
     "MODELLIGHT_FIGS",
-    REPO.parent / "paper-diffusion-model-light" / "nmrbiomed_submission" / "figures"))
+    REPO.parent / "paper-diffusion-model-light" / "nmrbiomed_submission" / ("figures" if PS.TAG == "v1" else "figures_v2")))
 REF = REPO / "analysis" / "reference_outputs"
 N, B_VAL, ORDER, NDISP = 93, 1500.0, 6, 3000
+
+
+def figname(f):
+    """Figure file name. K mode (needlet kurtosis NK) adds the v2k_ prefix so no v2 figure is overwritten."""
+    return PS.name(f) if PS.MEASURE == "K" else f
 
 
 def fib(n):
@@ -65,12 +71,12 @@ def descriptors(G, S):
     bvals = np.array([0.0] + [B_VAL] * N); bvecs = np.column_stack([[0.0, 0.0, 1.0], G.T])
     mask = np.ones((1, 1, 1), bool)
     sh, _ = core.compute_spherical_harmonics_decomposition(dwi, bvals, bvecs, mask, ORDER)
-    bp = inv.sh_bandpower_invariants(sh, mask=mask); ni = inv.invariant_needlet_descriptors(sh, mask=mask)
+    bp = inv.sh_bandpower_invariants(sh, mask=mask); ni = PS.gamma_maps(sh, mask)
     E = band_powers(sh)[0, 0, 0]; Eaniso = max(E[1:].sum(), 1e-30)
     return dict(FA=fa_of(G, S), R_aniso=float(bp["R_aniso"][0, 0, 0]),
                 H_SH=float(bp["H_SH_bp"][0, 0, 0]), Ege4_frac=(E[2] + E[3]) / Eaniso,
-                gamma_inv=float(ni["gamma_inv"][0, 0, 0]),
-                n_lobes=1.0 / max(float(ni["PRfrac_pos_inv"][0, 0, 0]), 1e-9))
+                gamma_inv=PS.to_measure(float(ni["gamma_inv"][0, 0, 0])),   # NK in K mode
+                n_lobes=1.0 / max(1.0 - float(ni["gamma_inv"][0, 0, 0]), 1e-9))   # 1/(1-gamma)
 
 
 def main():
@@ -84,9 +90,9 @@ def main():
              for f2 in np.linspace(0.0, 0.5, 8)]
     dd, da, dc = pd.DataFrame(disp), pd.DataFrame(aniso), pd.DataFrame(cross)
     REF.mkdir(parents=True, exist_ok=True)
-    dd.to_csv(REF / "dispersion_sim_disp.csv", index=False)
-    da.to_csv(REF / "dispersion_sim_aniso.csv", index=False)
-    dc.to_csv(REF / "dispersion_sim_cross.csv", index=False)
+    dd.to_csv(REF / PS.name("dispersion_sim_disp.csv"), index=False)
+    da.to_csv(REF / PS.name("dispersion_sim_aniso.csv"), index=False)
+    dc.to_csv(REF / PS.name("dispersion_sim_cross.csv"), index=False)
     cols = ["param", "FA", "R_aniso", "Ege4_frac", "gamma_inv", "n_lobes"]
     for name, d in [("DISPERSION", dd), ("ANISOTROPY-LOSS", da), ("CROSSING", dc)]:
         print(f"=== {name} ===\n{d[cols].round(3).to_string(index=False)}\n")
@@ -108,8 +114,8 @@ def main():
     fig.tight_layout()
     FIGDIR.mkdir(parents=True, exist_ok=True)
     for ext in ("png", "pdf"):
-        fig.savefig(FIGDIR / f"dispersion.{ext}", dpi=300, bbox_inches="tight")
-    print(f"wrote {FIGDIR/'dispersion.png'} (+.pdf) and CSVs -> {REF}")
+        fig.savefig(FIGDIR / figname(f"dispersion.{ext}"), dpi=300, bbox_inches="tight")
+    print(f"wrote {FIGDIR / figname('dispersion.png')} (+.pdf) and CSVs -> {REF}")
 
 
 if __name__ == "__main__":

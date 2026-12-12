@@ -26,16 +26,18 @@ sys.path.insert(0, str(REPO / "sh_needlet_computation"))
 sys.path.insert(0, str(REPO / "analysis"))
 import sh_needlet_core as core
 import invariant_needlet as inv
+import paper_setting as PS  # noqa: E402  (Stage C step C4: gamma windows and file names)
 from rotation_invariance_cohort import extract, fa_map
 import os
 FIG = Path(os.environ.get("MODELLIGHT_FIGS",
-                         REPO.parent / "paper-diffusion-model-light" / "nmrbiomed_submission" / "figures"))
+                         REPO.parent / "paper-diffusion-model-light" / "nmrbiomed_submission" / ("figures" if PS.TAG == "v1" else "figures_v2")))
 ZIPROOT = Path(os.environ.get("RAWDWI_ROOT", "."))
 SHELL, TOL = 1500, 150
 
 PANELS = [("FA", "FA"), ("R_aniso", r"$R_{\mathrm{aniso}}$"), ("H_SH_bp", r"$H_{\mathrm{SH}}$"),
           ("H_aniso_bp", r"$H_{\mathrm{aniso}}$"), ("CDCI_bp", r"$\mathrm{CDCI}_{\mathrm{SH}}$"),
-          ("PR_aniso_bp", r"$\mathrm{PR}_{\mathrm{aniso}}$"), ("gamma_inv", r"$\gamma_{\mathrm{avg}}$")]
+          ("PR_aniso_bp", r"$\mathrm{PR}_{\mathrm{aniso}}$"),
+          ("gamma_inv", PS.sym() if PS.MEASURE == "K" else r"$\gamma_{\mathrm{avg}}$")]   # K mode: NK
 
 
 def v1_zip(sid):
@@ -44,7 +46,7 @@ def v1_zip(sid):
 
 def pick_subject():
     import pandas as pd
-    d = pd.read_csv(Path(os.environ.get("MODELLIGHT_DATA", ".")) / "HCP" / "v1_regions_b1500.csv")
+    d = pd.read_csv(Path(os.environ.get("MODELLIGHT_DATA", ".")) / "HCP" / PS.name("v1_regions_b1500.csv"))
     d = d[(d.ROI == "CR_all") & d.age.between(50, 60)].sort_values(["age", "Subject_ID"])
     d = d[[v1_zip(s).exists() for s in d.Subject_ID]]
     return str(d.iloc[len(d) // 2].Subject_ID)
@@ -68,9 +70,10 @@ def main():
         wm = mask & (fa > 0.15)
         sh, nc = core.compute_spherical_harmonics_decomposition(dwi, bvals, bvecs, wm, 6)
         bp = inv.sh_bandpower_invariants(sh, mask=wm)
-        ni = inv.invariant_needlet_descriptors(sh, mask=wm)
+        ni = PS.gamma_maps(sh, wm)
         M = {"FA": fa, "R_aniso": bp["R_aniso"], "H_SH_bp": bp["H_SH_bp"], "H_aniso_bp": bp["H_aniso_bp"],
-             "CDCI_bp": bp["CDCI_bp"], "PR_aniso_bp": bp["PR_aniso_bp"], "gamma_inv": ni["gamma_inv"]}
+             "CDCI_bp": bp["CDCI_bp"], "PR_aniso_bp": bp["PR_aniso_bp"],
+             "gamma_inv": PS.to_measure(ni["gamma_inv"])}          # one value per voxel: NK in K mode
         z = dwi.shape[2] // 2 + 6
         fig, axes = plt.subplots(1, len(PANELS), figsize=(2.0 * len(PANELS), 2.9))
         for ax, (k, lab) in zip(axes, PANELS):
@@ -89,8 +92,9 @@ def main():
         fig.suptitle(f"Rotation-invariant parameter maps, representative HCP-Aging subject ($b$=1500)", fontsize=11)
         fig.tight_layout(rect=[0, 0, 1, 0.95])
         FIG.mkdir(parents=True, exist_ok=True)
-        fig.savefig(FIG / "param_maps.png", dpi=600, bbox_inches="tight"); plt.close(fig)
-        print(f"wrote {FIG / 'param_maps.png'}")
+        out = FIG / (PS.name("param_maps.png") if PS.MEASURE == "K" else "param_maps.png")   # K mode: v2k_
+        fig.savefig(out, dpi=600, bbox_inches="tight"); plt.close(fig)
+        print(f"wrote {out}")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

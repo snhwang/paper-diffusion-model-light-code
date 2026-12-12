@@ -25,9 +25,10 @@ sys.path.insert(0, str(REPO / "sh_needlet_computation"))
 sys.path.insert(0, str(BASE))
 import sh_needlet_core as core  # noqa: E402
 import invariant_needlet as inv  # noqa: E402
+import paper_setting as PS  # noqa: E402  (Stage C step C4: gamma windows and file names)
 from rotation_invariance_sim import fibonacci_sphere, prolate, signal  # noqa: E402
 
-CSVOUT = REPO / "analysis" / "reference_outputs" / "crossing_count_sim.csv"
+CSVOUT = REPO / "analysis" / "reference_outputs" / PS.name("crossing_count_sim.csv")
 N, ORDER = 93, 6
 LPAR, LPERP = 1.7e-3, 0.3e-3
 MIN_ANGLE = 45.0
@@ -76,15 +77,17 @@ def descriptors(S, G, b):
     m = np.ones((n, 1, 1), bool)
     sh, _ = core.compute_spherical_harmonics_decomposition(dwi, bvals, bvecs, m, ORDER)
     bp = inv.sh_bandpower_invariants(sh, mask=m)
-    ni = inv.invariant_needlet_descriptors(sh, mask=m)
+    ni = PS.gamma_maps(sh, m)
     from dipy.core.gradients import gradient_table
     from dipy.reconst.dti import TensorModel
     fa = TensorModel(gradient_table(bvals, bvecs=bvecs.T)).fit(dwi.astype(np.float64)).fa
     c2 = sh.reshape(n, -1).astype(np.float64) ** 2
     E = np.stack([c2[:, 0], c2[:, 1:6].sum(1), c2[:, 6:15].sum(1), c2[:, 15:28].sum(1)], 1)
     g = ni["gamma_inv"].ravel()
-    return pd.DataFrame(dict(gamma_avg=g, gamma_0=ni["gamma_inv_scale0"].ravel(), gamma_1=ni["gamma_inv_scale1"].ravel(),
-                             gamma_2=ni["gamma_inv_scale2"].ravel(), N_lobes=1 / (1 - g), FA=np.nan_to_num(fa.ravel()),
+    # one row per synthetic voxel, so K mode (needlet kurtosis) converts each voxel: NK = 1/(1 - gamma)
+    return pd.DataFrame(dict(gamma_avg=PS.to_measure(g),
+                             **{f"gamma_{j}": PS.to_measure(ni[f"gamma_inv_scale{j}"].ravel()) for j in PS.SCALES},
+                             N_lobes=1 / (1 - g), FA=np.nan_to_num(fa.ravel()),
                              R_aniso=bp["R_aniso"].ravel(), Ege4_frac=(E[:, 2] + E[:, 3]) / np.maximum(E[:, 1:].sum(1), 1e-30)))
 
 
@@ -113,12 +116,12 @@ def main():
     D = pd.concat(out, ignore_index=True)
     CSVOUT.parent.mkdir(parents=True, exist_ok=True)
     D.to_csv(CSVOUT, index=False)
-    cols = ["gamma_avg", "gamma_0", "gamma_1", "gamma_2", "N_lobes", "FA", "R_aniso", "Ege4_frac"]
+    cols = ["gamma_avg"] + [f"gamma_{j}" for j in PS.SCALES] + ["N_lobes", "FA", "R_aniso", "Ege4_frac"]
     pd.set_option("display.width", 220)
     for noise in ("none", f"SNR{int(SNR)}"):
         x = D[(D.noise == noise) & (D.arrangement != "spread")]
         print(f"\nrandom arrangements, noise = {noise}: mean (SD across arrangements and repeats)")
-        mean, sd = x.groupby(["b", "K"])[cols].mean(), x.groupby(["b", "K"])[cols].std()
+        mean, sd = PS.mean_sd(x, ["b", "K"], cols)      # K mode: NK of the mean gamma, SD by the delta method
         print((mean.round(3).astype(str) + " (" + sd.round(3).astype(str) + ")").to_string())
     sp = D[(D.noise == "none") & (D.arrangement == "spread")].set_index(["b", "K"])[cols]
     print("\nmaximally spread arrangement, noise-free:"); print(sp.round(3).to_string())

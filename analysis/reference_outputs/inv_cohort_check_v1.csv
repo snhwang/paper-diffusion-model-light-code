@@ -1,0 +1,5 @@
+metric,n_rows,rows_unmatched,rows_other_nvox,max_rel_diff,median_rel_diff
+FA,131520,0,0,0.0,0.0
+MD,131520,0,0,0.0,0.0
+gamma_B2p5_s1,131520,0,0,2.373511019607414e-16,0.0
+gamma_B2p5_s2,131520,0,0,1.8105464086007183e-16,0.0

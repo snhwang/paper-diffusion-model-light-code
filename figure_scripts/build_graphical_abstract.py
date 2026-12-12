@@ -23,17 +23,20 @@ from scipy import stats
 import statsmodels.formula.api as smf
 from pathlib import Path
 import os
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "sh_needlet_computation"))
+import paper_setting as PS  # noqa: E402  (Stage C step C4: cohort, gamma and file names)
 
 
 BASE = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("MODELLIGHT_DATA", "."))                # HCP/ lives under here
 OUT = Path(os.environ.get("MODELLIGHT_FIGS",
-                          BASE.parent.parent / "paper-diffusion-model-light" / "nmrbiomed_submission" / "figures"))
+                          BASE.parent.parent / "paper-diffusion-model-light" / "nmrbiomed_submission" / ("figures" if PS.TAG == "v1" else "figures_v2")))
 
 # V1 cohort region table (analysis/v1_analysis.py): integral-form needlet coherence gamma_inv
 # (renamed to gamma_avg_mean for the plotting code below). The reported r uses the same full
 # adjustment as the manuscript (sex + site + motion + outlier fraction).
-df = pd.read_csv(DATA / "HCP" / "v1_regions_b1500.csv")
+df = pd.read_csv(DATA / "HCP" / PS.name("v1_regions_b1500.csv"))
 df = df.rename(columns={"gamma_inv": "gamma_avg_mean", "sexn": "sex_n", "motion_rel": "avg_rel_motion"})
 RHS = "sex_n + C(site) + avg_rel_motion + outlier_frac"
 
@@ -67,7 +70,7 @@ axm.text(0.415, yc, "SH + needlet\ncoefficients", ha="center", va="center",
          fontsize=5.4, fontweight="bold", color="#0b3d6b", linespacing=0.95)
 axm.annotate("", xy=(0.685, yc), xytext=(0.615, yc),
              arrowprops=dict(arrowstyle="-|>", color="0.4", lw=1.0))
-axm.text(0.845, yc, "entropy &\ncoherence", ha="center", va="center",
+axm.text(0.845, yc, "entropy &\nkurtosis" if PS.MEASURE == "K" else "entropy &\ncoherence", ha="center", va="center",
          fontsize=5.4, fontweight="bold", color="#0b3d6b", linespacing=0.95)
 axm.text(0.5, 0.12, r"rotation-invariant $\cdot$ no compartment model",
          ha="center", va="center", fontsize=4.9, color="0.3")
@@ -80,7 +83,8 @@ sl, ic, *_ = stats.linregress(scr["age"], scr["gamma_avg_mean"])[:4] + (0,)
 xs = np.array([scr["age"].min(), scr["age"].max()])
 ax.plot(xs, ic + sl * xs, color="#d73027", lw=1.6)
 ax.set_xlabel("age (years)", fontsize=6.2, labelpad=1.5)
-ax.set_ylabel(r"needlet coherence $\gamma$", fontsize=6.2, labelpad=1.5)
+ax.set_ylabel(f"needlet kurtosis {PS.sym()}" if PS.MEASURE == "K" else r"needlet coherence $\gamma$",
+              fontsize=6.2, labelpad=1.5)            # K mode: the region file already holds NK
 ax.tick_params(labelsize=5.2, length=2, pad=1.5)
 ax.text(0.03, 0.05, f"$r = {r_adj:+.2f}$", transform=ax.transAxes,
         fontsize=7.2, fontweight="bold", color="#b2182b", va="bottom")
@@ -91,9 +95,10 @@ for s in ("top", "right"):
     ax.spines[s].set_visible(False)
 
 OUT.mkdir(parents=True, exist_ok=True)
+STEM = PS.name("graphical_abstract") if PS.MEASURE == "K" else "graphical_abstract"   # K mode: v2k_
 for ext in ("png", "pdf"):
-    fig.savefig(OUT / f"graphical_abstract.{ext}", dpi=600,
+    fig.savefig(OUT / f"{STEM}.{ext}", dpi=600,
                 bbox_inches="tight", pad_inches=0.01)
 plt.close(fig)
-print(f"gamma_avg SCR adjusted r = {r_adj:+.3f}  (N={n})")
-print("wrote", OUT / "graphical_abstract.png", "and .pdf")
+print(f"{'NK' if PS.MEASURE == 'K' else 'gamma_avg'} SCR adjusted r = {r_adj:+.3f}  (N={n})")
+print("wrote", OUT / f"{STEM}.png", "and .pdf")

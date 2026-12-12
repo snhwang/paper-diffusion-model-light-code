@@ -34,6 +34,12 @@ Tensor (19 Nov 2026, PLAN_noise_tensor_adrd_v2): the WLS tensor fit of each nois
   from the same fit as FA. --tensor-only skips the SH and needlet steps. It draws the same noise, because each
   model keeps its own stream and add_noise is called in the same order. --first N runs the first N screen scans.
 
+Stage C (7 Dec 2026, PLAN_stage_c_needlets_v1 05ebd32b, step C4): gamma comes from paper_setting.py. By default
+  (MODELLIGHT_COHORT=v2) that is standard needlets with B = 2.5, summary and scales 1 and 2, the screen scans come
+  from HCP/v2_cohort.csv (the same 50), and the default output is HCP/v2_noise_injection.csv. MODELLIGHT_COHORT=v1
+  gives the earlier hand-set windows and names. Each model keeps its own seeded stream, so a run with all four models
+  draws the same noise as the earlier rician/chi4 (v2) and avg4/avg5 (v3) runs.
+
 Output: HCP/noise_injection.csv (subject x shell x k, with a model column), printed slopes.
 Usage: python noise_injection.py [n_workers] [--models rician chi4 avg4 avg5] [--out HCP/noise_injection_v2.csv]
        [--tensor-only] [--first N]
@@ -60,16 +66,17 @@ BASE = Path(__file__).resolve().parent                      # analysis/
 sys.path.insert(0, str(BASE.parent / "sh_needlet_computation"))  # sh_needlet_core, invariant_needlet
 # Data root (see README): MODELLIGHT_DATA/HCP holds the cohort CSVs. Raw DiffusionRecommended zips
 # are read from RAWDWI_ROOT. JHU atlases come from ATLAS_DIR (default = FSL's JHU atlas dir).
+import paper_setting as PS  # noqa: E402  (gamma construction and file names, Stage C step C4)
 HCP = Path(os.environ.get("MODELLIGHT_DATA", ".")) / "HCP"
 ATLAS_DIR = Path(os.environ.get("ATLAS_DIR", str(Path(os.environ.get("FSLDIR", "/usr/share/fsl")) / "data" / "atlases" / "JHU")))
 ZIPROOT = Path(os.environ.get("RAWDWI_ROOT", "."))
 SCRATCH = os.environ.get("SCRATCH_DIR") or None
-OUT = HCP / "noise_injection.csv"
+OUT = HCP / PS.name("noise_injection.csv")
 KS = [0.0, 0.25, 0.5, 1.0]
 SHELLS, TOL, ORDER = (1500, 3000), 150, 6
 WANT = {"data.nii.gz": "T1w/Diffusion/data.nii.gz", "bvals": "T1w/Diffusion/bvals",
         "bvecs": "T1w/Diffusion/bvecs", "mask.nii.gz": "T1w/Diffusion/nodif_brain_mask.nii.gz"}
-DESC = ["FA", "R_aniso", "H_SH_bp", "gamma_inv", "gamma_inv_scale0", "gamma_inv_scale1", "gamma_inv_scale2",
+DESC = ["FA", "R_aniso", "H_SH_bp"] + PS.GAMMA_COLS + [
         "H_aniso_bp", "PR_aniso_bp", "CDCI_bp", "E2_frac", "Ege4_frac",     # shape descriptors added 5 Nov 2026
         "MD", "AD", "RD"]                                                    # tensor diffusivities added 19 Nov 2026
 # Gaussian components behind each image, and images averaged. Key order fixes each model's seed stream
@@ -192,12 +199,10 @@ def one(args):
                     if not tensor_only:
                         sh, _ = core.compute_spherical_harmonics_decomposition(dd, bv, bvec, wm_c, ORDER)
                         bp = inv.sh_bandpower_invariants(sh, mask=wm_c)
-                        ni = inv.invariant_needlet_descriptors(sh, mask=wm_c)
                         e2f, eg4 = band_fracs(sh)
-                        maps.update({"R_aniso": bp["R_aniso"], "H_SH_bp": bp["H_SH_bp"],
-                                     "gamma_inv": ni["gamma_inv"], "gamma_inv_scale0": ni["gamma_inv_scale0"],
-                                     "gamma_inv_scale1": ni["gamma_inv_scale1"],
-                                     "gamma_inv_scale2": ni["gamma_inv_scale2"], "H_aniso_bp": bp["H_aniso_bp"],
+                        maps.update({"R_aniso": bp["R_aniso"], "H_SH_bp": bp["H_SH_bp"]})
+                        maps.update(PS.gamma_maps(sh, wm_c))
+                        maps.update({"H_aniso_bp": bp["H_aniso_bp"],
                                      "PR_aniso_bp": bp["PR_aniso_bp"], "CDCI_bp": bp["CDCI_bp"],
                                      "E2_frac": e2f, "Ege4_frac": eg4})
                     maps.update({"MD": ten["md"], "AD": ten["ad"], "RD": ten["rd"]})
@@ -224,7 +229,9 @@ def main():
     ap.add_argument("--first", type=int, default=None, help="run only the first N screen scans (pilot)")
     a = ap.parse_args()
     out = a.out
-    V = pd.read_csv(HCP / "v1_cohort.csv", usecols=["Subject_ID", "age", "reg"])
+    PS.check_scales()
+    print(f"cohort {PS.TAG}, gamma from {PS.LABEL}", flush=True)
+    V = PS.read_cohort(HCP, usecols=["Subject_ID", "age", "reg"])
     scr = V[V.reg == "lin"].drop_duplicates("Subject_ID")[["Subject_ID", "age"]]
     if a.first:
         scr = scr.head(a.first)

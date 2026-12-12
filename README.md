@@ -1,46 +1,75 @@
-# Code for "Spherical and Needlet Decomposition of Directional Diffusion"
+# Code for "Needlet Kurtosis of the Diffusion Signal"
 
-Computation, figure, and statistics code for *Spherical and Needlet
-Decomposition of Directional Diffusion: Model-Light Microstructural
-White-Matter Markers of Aging*.
+Computation, figure, and statistics code for *Needlet Kurtosis of the Diffusion
+Signal: A Rotation-Invariant Measure of Angular Energy Concentration, Tested in
+White Matter Aging* (Hwang, Maffie, Kanekar).
 
-The framework treats the energy of the directional diffusion signal in a
-coefficient representation as a distribution, normalizes it to a probability,
-and summarizes it with entropy, participation ratios, and Shannon's chain rule.
-It works in two coefficient domains:
+The measure is the needlet kurtosis NK. An order-6 spherical harmonic (SH) fit of
+the diffusion signal is split into needlet scales. For scale j, NK_j is the
+kurtosis of that scale's profile over the sphere, the mean of |beta_j|^4 divided by
+the square of the mean of |beta_j|^2. It is a fourth-order rotation invariant. It
+is high when the scale's energy sits in a few directions and low when it is spread
+evenly. The code computes the coherence gamma_j = 1 - 1/NK_j first, so
+NK_j = 1/(1 - gamma_j), and the two are related one to one.
 
-- **Spherical harmonics (SH).** The descriptors are functions of the per-degree
-  band powers (the RISH features), so they are exactly rotation-invariant:
-  `R_aniso` (anisotropic energy fraction, GFA_SH squared), `H_SH` (band-power
-  entropy), `H_aniso` (within-anisotropy entropy), `PR_aniso` (within-anisotropy
-  participation ratio), and `CDCI_SH` (chain-rule composite, `R_aniso * H_aniso`).
-  In the code the band-power forms carry a `_bp` suffix (`H_SH_bp`, `CDCI_bp`, ...),
-  and `CDCI_SH` is `CDCI`.
-- **Needlets.** A localized, multiscale representation on the sphere. The
-  positional coherence `gamma_j` of each scale (j = 0, 1, 2) is a fourth-order
-  invariant computed from integrals over the sphere, and `gamma_avg` is their
-  energy-weighted average. In the code these are `gamma_inv` and
-  `gamma_inv_scale{0,1,2}`. An order-6 fit has only degrees 2, 4, and 6 above
-  the isotropic term, so the three scales use discrete windows
-  (`needlet_window_function` in `sh_needlet_core.py`): coarse weights l=2 by 1 and
-  l=4 by 0.3, medium weights l=4 by 1 and l=2 and l=6 by 0.3, fine weights l=6 by 1
-  and l=4 by 0.3. All exclude l=0. They are close to, but not exactly, a tight
-  frame (the squared weights sum to 1.09 to 1.18), which the coherence does not need.
+- **Needlets.** Standard needlets with dilation B = 2.5. At order 6 the scales are
+  j = 0 (l = 2 alone), j = 1 (l = 2, 4, 6), and j = 2 (l = 4, 6). A scale that holds
+  l = 2 alone has gamma = 8/15 in every voxel, so it is left out. The reported NK is
+  the energy-weighted harmonic mean of NK_1 and NK_2. In the code these are
+  `gamma_inv`, `gamma_inv_scale1`, and `gamma_inv_scale2`, converted to NK by
+  `sh_needlet_computation/paper_setting.py`.
+- **Spherical harmonic comparators.** Functions of the per-degree band powers (the
+  RISH features), so exactly rotation-invariant. `R_aniso` (anisotropic energy
+  fraction, GFA_SH squared), `H_SH` (band-power entropy), `H_aniso`
+  (within-anisotropy entropy), `PR_aniso` (within-anisotropy participation
+  ratio), and `CDCI_SH` (chain-rule composite, `R_aniso * H_aniso`). In the code
+  the band-power forms carry a `_bp` suffix (`H_SH_bp`, `CDCI_bp`, ...), and
+  `CDCI_SH` is `CDCI`.
+- **Other invariants of the same fit.** Zucchelli et al.'s 25 independent
+  invariants and Schwab et al.'s eigenvalue features, for the comparison in the
+  Discussion and Table S4 (`analysis/invariant_blocks.py`).
 
-No tensor or multi-compartment model is fit. The descriptors come from an order-6
-SH fit and the needlet transform of its coefficients. Tensor FA, MD, AD, and RD
-are computed only as comparators.
+No tensor or multi-compartment model is fit for the descriptors. Tensor FA, MD,
+AD, and RD are computed only as comparators and covariates.
+
+## The paper's setting
+
+Two environment variables select the construction. `paper_setting.py` reads them.
+
+| Variable | Paper value | Meaning |
+|---|---|---|
+| `MODELLIGHT_COHORT` | `v2` (the default) | cohort table `HCP/v2_cohort.csv` and standard needlets with B = 2.5 |
+| `MODELLIGHT_MEASURE` | `K` (the default is `gamma`) | report NK = 1/(1 - gamma) in place of gamma |
+
+**Set `MODELLIGHT_MEASURE=K` to reproduce the paper.** Outputs then carry a `v2k_`
+prefix (`v1_grid.csv` becomes `v2k_grid.csv`). With `gamma` they carry `v2_`.
+Region values are formed from voxel-weighted means of gamma and converted once, so
+a region's NK is the harmonic mean of its voxel NK.
+
+`MODELLIGHT_COHORT=v1` gives the earlier construction, with hand-set needlet
+windows (`needlet_window_function` in `sh_needlet_core.py`) and the cohort table
+`HCP/v1_cohort.csv`, kept for the record. Its outputs keep their `v1_` names. The
+regions, shell, thresholds and tests are the same in both. B was chosen by a rule
+that reads no outcome (Supporting Information, Table S1). A synthetic
+sweep (`analysis/bsweep_synthetic_v1.py`) scored each B by how much of NK's spread
+reflects the arrangement of the signal rather than noise, and the candidates it
+left tied were separated by registration agreement on 50 screen scans
+(`analysis/bsweep_screen_v1.py`). The comparisons that came before it are
+`analysis/real_needlet_synthetic_v1.py` and `analysis/real_needlet_compare_v1.py`.
 
 ## Repository layout
 ```
-sh_needlet_computation/  numeric core: SH fit, band-power invariants, integral needlet
-                         coherence (invariant_needlet.py), atlas registration (sh_needlet_core.py)
-analysis/                V1 cohort pipeline, statistics, noise-injection test, and the
-                         self-test (reference_outputs/ holds aggregate results)
+sh_needlet_computation/  numeric core: SH fit, band-power invariants, needlet
+                         kurtosis and coherence (invariant_needlet.py), the paper's
+                         setting (paper_setting.py), atlas registration (sh_needlet_core.py)
+analysis/                cohort passes, statistics, noise-injection test, invariant
+                         comparison, and the self-test (reference_outputs/ holds
+                         aggregate results)
 figure_scripts/          one script per manuscript figure, plus build_tables.py
-tables/                  generated table bodies (Tables 1 to 3, Supporting Tables S1 to S4)
+tables/                  generated table bodies. tables/v2k/ is the paper's NK version,
+                         tables/v2/ the gamma version, and the top level the v1 record
 legacy/                  superseded scripts (earlier mixed-visit pipeline, TBSS), kept for
-                         the record only; see legacy/README.md
+                         the record only (see legacy/README.md)
 ```
 
 ## Setup
@@ -96,7 +125,7 @@ The Lifespan Human Connectome Project in Aging (HCP-A) data are **not**
 redistributed here. Register with the AABC Consortium, agree to the AABC Data Use
 Terms, and download from BALSA (<https://balsa.wustl.edu>):
 - the minimally preprocessed diffusion data of each participant's baseline visit,
-  `<Subject_ID>_V1_MR_DiffusionRecommended.zip`;
+  `<Subject_ID>_V1_MR_DiffusionRecommended.zip`,
 - the per-visit demographics and assessments `AABC2_subjects_<date>.csv`. The
   cohort uses `id_event`, `age_open`, and `site`.
 
@@ -139,10 +168,11 @@ Set them once per terminal session.
 ```bash
 cd /home/me/paper-diffusion-model-light-code
 source /home/me/venvs/modellight/bin/activate
+export MODELLIGHT_COHORT=v2 MODELLIGHT_MEASURE=K    # the paper's setting
 export MODELLIGHT_DATA=/data/modellight          # folder that contains HCP/ (inputs and all outputs)
 export RAWDWI_ROOT=/data/hcpa_zips               # folder of <Subject_ID>_V1_MR_DiffusionRecommended.zip
 export ATLAS_DIR=/data/atlases                   # JHU FA template + 48-label JHU labels
-export SCRATCH_DIR=/scratch                      # optional; default is the system temp folder
+export SCRATCH_DIR=/scratch                      # optional, default is the system temp folder
 export MODELLIGHT_FIGS=/home/me/paper-diffusion-model-light/nmrbiomed_submission/figures   # optional
 export MODELLIGHT_TEX=/home/me/paper-diffusion-model-light/nmrbiomed_submission/main.tex   # optional
 ```
@@ -154,6 +184,7 @@ default `/tmp` is fine), because temporary files on `/mnt/...` are slow.
 ```powershell
 cd C:\Users\me\paper-diffusion-model-light-code
 ~\venvs\modellight\Scripts\Activate.ps1
+$env:MODELLIGHT_COHORT = "v2"; $env:MODELLIGHT_MEASURE = "K"   # the paper's setting
 $env:MODELLIGHT_DATA = "D:\modellight"           # folder that contains HCP\
 $env:RAWDWI_ROOT     = "E:\hcpa_zips"            # folder of the V1 zips
 $env:ATLAS_DIR       = "D:\atlases"              # JHU FA template + 48-label JHU labels
@@ -166,28 +197,71 @@ manuscript checkout next to this repository
 
 ## Run order
 
+Steps 2 to 5 read the raw scans and need FSL. Step 6 reads only the tables they
+write. Every command runs from the repository root.
+
 | Step | Command | Needs | Time (4 workers) |
 |---|---|---|---|
 | 1 | provide `HCP/manifest_n1379_b1500.tsv` and `HCP/AABC2_subjects_<date>.csv` | | |
 | 2 | `python analysis/v1_cohort.py all 4` | raw zips, FSL | about 17 h for 1,370 scans |
-| 3 | `python analysis/v1_analysis.py`, then `v1_entropy_share.py` and `v1_review_checks.py` | step 2 (and the raw zips for the acquisition check) | minutes |
-| 4 | `python analysis/noise_injection.py 4`, then `python analysis/noise_injection_summary.py` | raw zips, step 2 | |
-| 5 | (removed 2026-12-05, see the note under Step 9) | | |
-| 6 | simulations, then figure scripts (below) | step 3, one raw zip for Figure 4 | simulations about 30 min, figures seconds |
-| 7 | `python figure_scripts/build_tables.py` | step 3 | seconds |
-| 8 | `python analysis/reproduce_stats.py` | steps 3 to 6 | seconds |
-| 9 | `python analysis/followup_cohort.py all 4`, then `longitudinal.py` and `longitudinal_checks.py` | raw zips of visits V2 to V4, FSL, step 3 | about 12 h for 1,362 scans |
+| 3 | `python analysis/bsweep_synthetic_v1.py`, then `python analysis/bsweep_screen_v1.py run all 4` | step 2 (the 50 screen scans), raw zips, FSL | |
+| 4 | `python analysis/v2_cohort.py run all 4`, then `python analysis/v2_cohort.py check` | steps 2 and 3, raw zips, FSL | |
+| 5a | `python analysis/noise_injection.py 4 --models rician chi4 avg4 avg5` | step 4, raw zips | |
+| 5b | `python analysis/arrangement_null_v2.py run 4` | step 5a, raw zips | |
+| 5c | `python analysis/invariant_cohort_v1.py run all 4`, then `python analysis/invariant_cohort_v1.py check` | step 4, raw zips, FSL | about 12 h |
+| 6 | the NK run below, with `MODELLIGHT_MEASURE=K` | steps 2 to 5 | under an hour |
 
-Steps 2, 4, and 9 are resumable. Rerun the same command after an interruption and
-finished participants are skipped. Each FNIRT call needs several GB of RAM, so keep
+The cohort passes and the noise injection are resumable. Rerun the same command
+after an interruption and finished participants are skipped. Each FNIRT call needs several GB of RAM, so keep
 the worker count modest.
 
-Without the restricted data you can still run the simulation figures and both
+**Step 6, the NK run.** This is the order the paper's numbers were made in.
+```bash
+export MODELLIGHT_COHORT=v2 MODELLIGHT_MEASURE=K
+python analysis/test_needlet_kurtosis.py
+python analysis/bsweep_synthetic_v1.py
+python analysis/bsweep_screen_v1.py analyze
+python analysis/v1_analysis.py
+python analysis/v1_entropy_share.py
+# copy v2k_{grid,condition,incremental,partition,bands,age_slopes,sex,screen,entropy_share}.csv
+# from $MODELLIGHT_DATA/HCP/ to analysis/reference_outputs/ (the simulations read them there)
+python analysis/noise_injection_summary.py
+python analysis/v1_review_checks.py
+python analysis/review_checks_v1.py
+python analysis/check_partial_p_ols.py
+python analysis/by_sensitivity_v1.py
+python analysis/noise_model_check.py
+python analysis/noise_model_calibration.py
+python analysis/arrangement_null_v2.py analyze
+python figure_scripts/synthetic_needlet.py
+python figure_scripts/dispersion_sim.py
+python figure_scripts/gamma_fixed_spectrum.py
+python figure_scripts/crossing_count_sim.py
+python figure_scripts/aging_mechanism_sim.py
+python figure_scripts/rotation_invariance_sim.py
+python figure_scripts/schwab_eigen_fixed_spectrum.py
+python figure_scripts/build_basis_figure.py
+python figure_scripts/build_invariant_figs.py
+python figure_scripts/build_invariant_param_maps.py
+python figure_scripts/build_mechanism_figs.py
+python figure_scripts/build_graphical_abstract.py
+python figure_scripts/build_tables.py
+python analysis/invariant_compare_v1.py
+python analysis/invariant_compare_table_v1.py
+python analysis/reproduce_stats.py
+```
+
+Without the restricted data you can still run the synthetic simulations and both
 checks against the committed aggregate outputs:
 ```bash
+export MODELLIGHT_COHORT=v2 MODELLIGHT_MEASURE=K
 python figure_scripts/build_tables.py --reference
 python analysis/reproduce_stats.py --reference
 ```
+
+Scripts in `analysis/` that the steps above do not name are tests (`test_*.py`), the
+invariant module (`invariant_blocks.py`), and the checks and comparisons of earlier
+stages, kept with their outputs in `analysis/reference_outputs/`.
 
 ## Steps in detail
 
@@ -200,205 +274,147 @@ diffusion data in the AABC2 release), but any table with those two columns works
 V1 ages come from `AABC2_subjects_<date>.csv`. Participants without a usable V1
 zip (larger than 100 MB) or a V1 age are excluded, which leaves N = 1,370.
 
-### Step 2: Per-scan descriptors
+### Steps 2 and 4: Per-scan descriptors
 ```bash
 python analysis/v1_cohort.py all 4          # -> HCP/v1_cohort.csv (participant-level)
+python analysis/v2_cohort.py run all 4      # -> HCP/v2_cohort.csv (participant-level)
+python analysis/v2_cohort.py check          # -> analysis/reference_outputs/v2_cohort_check_v1.csv
 ```
-For each V1 scan, `v1_cohort.py`:
+For each V1 scan, the cohort pass:
 1. reads head motion (mean of `eddy_restricted_movement_rms`, relative to the
-   previous volume) and the eddy outlier fraction from the same zip;
+   previous volume) and the eddy outlier fraction from the same zip,
 2. registers the JHU labels to the scan once (scan FA to `FMRIB58_FA_1mm` with
    FLIRT then FNIRT, labels carried back through the inverse warp), and for 50
-   age-stratified screen participants a second time with FLIRT alone;
+   age-stratified screen participants a second time with FLIRT alone,
 3. for each shell (b = 1500 and 3000 s/mm^2) fits order-6 SH to S/S0 and computes
    the band-power invariants, the ell=2 and ell>=4 shares of anisotropic power, the
-   integral needlet coherence and its three scales, tensor FA/MD/AD/RD, and the b0
-   temporal SNR;
+   needlet coherence and its scales, tensor FA/MD/AD/RD (DIPY WLS), and the b0
+   temporal SNR,
 4. writes the mean of every map in each of the 48 JHU labels (within the brain
    mask, no FA threshold) with its voxel count, so region means are exact
    voxel-weighted means.
 
-The first argument limits the number of participants (`all` for every one), and
-the second sets the number of workers.
+`v1_cohort.py` uses the hand-set windows. `v2_cohort.py` repeats the same per-scan
+steps by import and adds the coherence of several standard-needlet constructions,
+including the chosen B = 2.5. Its check stops unless it has the same 1,370 scans as
+`v1_cohort.csv` and its FA, MD, `R_aniso` and hand-set-window gamma agree with it
+(r >= 0.99 in the seven core regions).
 
-### Step 3: Statistics
-```bash
-python analysis/v1_analysis.py
-```
-Writes the aggregate tables `HCP/v1_{screen,grid,condition,incremental,partition,bands,sex,age_slopes}.csv`
-and the participant-level region tables `HCP/v1_regions_b{1500,3000}.csv`. Sections:
+### Step 3: The needlet dilation B
+`bsweep_synthetic_v1.py` needs no participant data. It scores each B by the
+reliability of NK on the fixed-spectrum family of Figure 3, with noise at the
+cohort's b0 SNR. `bsweep_screen_v1.py` breaks the tie among the candidates within
+0.01 of the best by the agreement of the two registrations on the 50 screen scans.
+It reads no age or other outcome. Both write their summaries to
+`analysis/reference_outputs/` (Table S1).
+
+### Step 5: Noise injection, the spectrum-matched null, and the comparator invariants
+- `noise_injection.py` adds noise to the 50 screen scans at three levels under four
+  noise models and refits the descriptors in deep white matter. The processed data
+  are averaged Rician magnitudes, so the mean of five Rician images (avg5) is the
+  primary model, and single-Rician and four-channel noncentral chi injections bound
+  it (`noise_model_calibration.py` checks each model against a simulated truth).
+  `noise_injection_summary.py` turns the sensitivities into the share of the
+  observed age slope that the noise bias alone could produce.
+- `arrangement_null_v2.py` is the spectrum-matched null in native deep white matter.
+  It keeps each voxel's band powers and randomizes the arrangement of its
+  coefficients.
+- `invariant_cohort_v1.py` processes every scan again to save Zucchelli's 25
+  invariants and Schwab's eigenvalue features as region means
+  (`HCP/inv_cohort_v1.csv`, participant-level). Its check compares FA, MD and the
+  gamma of scales 1 and 2 with `v2_cohort.csv` row by row, and the scan list too.
+  `invariant_compare_v1.py` then asks whether NK adds age information to each set
+  after the second-order tensor, and the reverse (Table S4).
+
+### Step 6: Statistics, figures and tables
+`v1_analysis.py` writes the aggregate tables (`v2k_{screen,grid,condition,incremental,partition,bands,sex,age_slopes}.csv`)
+and the participant-level region tables `HCP/v2k_regions_b{1500,3000}.csv`. Sections:
 - **screen**: FLIRT-only versus FLIRT+FNIRT agreement of every region mean
   (Table 2). A non-core tract would join the analysis if FA and `R_aniso` both
   reproduce at r >= 0.9. None does.
 - **grid**: age partial correlations for 10 descriptors x 7 regions x 2 shells,
   the four pre-specified primaries (Bonferroni), and BH-FDR over the grid.
-- **condition / beyond-RISH / incremental**: the needlet coherence conditioned on
-  the tensor modeled to second order (FA, AD, and RD with their squares and
-  pairwise products; MD is a linear function of AD and RD), or on `R_aniso` and
-  `H_SH`, and the cross-validated R^2 gain from adding `gamma_1` and `gamma_2`
-  to the second-order tensor base (Table 3). Also reported: a cubic sensitivity
-  version, the earlier MD, MD^2, FA set, and a nested F test showing that age
-  needs the second-order terms in every region.
-- **partition**: the symmetric comparison for age (Table S2). FA, MD, and
-  `gamma_avg` each alone with its square, and the tensor and coherence families
-  (each three metrics to second order) alone, together, and entered last.
+- **condition and incremental**: NK conditioned on the tensor modeled to second
+  order (FA, AD, and RD with their squares and pairwise products, since MD is a
+  linear function of AD and RD), or on `R_aniso` and `H_SH`, and the cross-validated
+  R^2 gain from adding NK_1 and NK_2 to the second-order tensor base (Table 3).
+- **partition**: the symmetric comparison of the tensor and NK for age (Table S3).
 - **bands**: the ell=2 and ell>=4 shares of anisotropic power.
-- **sex**: age x sex interaction per cell and sex-stratified correlations (Results, Sex).
+- **sex**: age x sex interaction per cell and sex-stratified correlations.
 - **slopes**: the per-decade age slope of each region mean, and the coupling of each
-  descriptor to MD at fixed FA (with and without age), which the simulations use.
+  descriptor to MD at fixed FA, which the simulations use.
 
-Then `v1_review_checks.py` (needs `RAWDWI_ROOT`) counts each scan's volumes and checks its direction set, and
-repeats the key analyses without the 16 shortened acquisitions and with noise removed from the tensor-adjusted test.
-Its per-scan table `HCP/v1_acquisition.csv` is participant-level. `v1_entropy_share.py` reads the region tables and writes `HCP/v1_entropy_share.csv`: how much of
-`H_SH` is the binary entropy of `R_aniso` (the chain rule gives `H_SH = h(R_aniso) + CDCI_SH` exactly),
-and the correlation of `H_SH` with `R_aniso` across participants.
+`v1_review_checks.py` (needs `RAWDWI_ROOT`) counts each scan's volumes, checks its
+direction set, and repeats the key analyses without the 16 shortened acquisitions.
+`v1_entropy_share.py` writes how much of `H_SH` is the binary entropy of `R_aniso`.
 
-### Step 4: Noise-injection test
-```bash
-python analysis/noise_injection.py 4        # -> HCP/noise_injection.csv (participant-level)
-python analysis/noise_injection_summary.py  # -> HCP/noise_injection_summary.csv
-```
-Complex Gaussian noise is added to the 50 screen scans at three levels. The
-descriptors are refit in deep white matter, and the slope of each descriptor on
-the normalized noise power is multiplied by the cohort's age trend in noise
-power. The result is the share of the observed age slope that the noise bias
-alone could produce, with a bootstrap interval.
+The synthetic simulations need no data and write their values to
+`analysis/reference_outputs/`. `aging_mechanism_sim.py` also reads the cohort's
+aggregate outputs from there, which is why they are copied in after
+`v1_entropy_share.py`. `build_invariant_figs.py` and `build_graphical_abstract.py`
+read the region tables. `build_invariant_param_maps.py` reads one V1 zip and takes
+an optional `Subject_ID`. Without one it uses the median-age participant among
+those aged 50 to 60. It shows voxels with FA above 0.15 and scales each map from
+its 1st to its 99th percentile. It prints the participant ID to the console only.
+Do not publish the ID.
 
-```bash
-python analysis/noise_injection.py 4 --models rician chi4 --out "$MODELLIGHT_DATA/HCP/noise_injection_v2.csv"
-python analysis/noise_injection_summary.py --in noise_injection_v2.csv --out noise_injection_summary_v2.csv
-python analysis/noise_model_check.py        # -> analysis/reference_outputs/noise_model_check.csv
-```
-The second run repeats the test under a heavier noise model (a 4-channel
-noncentral chi) that matches the b = 3000 floor in the processed data.
-`noise_model_check.py` compares the two models. Both outputs are aggregate, and
-copies are in `analysis/reference_outputs/`.
+`build_tables.py` writes the table bodies to `tables/` (`tables/v2k/` in this
+setting). If the manuscript and supporting information are found
+(`MODELLIGHT_TEX`, `MODELLIGHT_SI`), every generated row is compared with the
+manuscript row, and the script exits non-zero on any difference. Expected last
+line: `ALL TABLES MATCH`.
 
-```bash
-python analysis/noise_injection.py 4 --models avg4 avg5 --out "$MODELLIGHT_DATA/HCP/noise_injection_v3.csv"
-python analysis/noise_injection_summary.py --in noise_injection_v3.csv --out noise_injection_summary_v3.csv
-python analysis/noise_model_check.py        # reads the v2 and v3 summaries
-python analysis/noise_model_calibration.py  # -> analysis/reference_outputs/noise_model_calibration.csv (about 14 min)
-```
-The processed HCP-A data are averages of Rician images (AP/PA averaging plus
-resampling, an effective count of 4.2 to 4.5 from the cohort floor). The third run
-injects noise as the mean of 4 or 5 Rician images. Their noise cannot be raised
-exactly from the magnitude alone, so `noise_model_calibration.py` checks each
-injection against a simulated truth (averaged Rician voxels at b0 SNR 30). It
-reports the injected sensitivity over the true sensitivity per descriptor. The
-5-image injection (avg5) came closest, so it is the primary noise test, with the
-Rician and chi4 runs as bounds. The calibration is synthetic, with no
-participant data.
+`reproduce_stats.py` checks every number the manuscript quotes against the output
+files. It formats each value at the precision the paper quotes, prints `[ OK ]` or
+`[FAIL]`, and exits non-zero if anything disagrees. If it finds the supporting
+information (`MODELLIGHT_SI_TEX`), it also checks the Table S1 tie-break and every
+row of Table S4 there. Expected last line:
+`ALL CHECKS PASSED`.
 
-### Step 9: Within-person change (longitudinal)
+### Within-person change (not in the paper)
 ```bash
 python analysis/followup_cohort.py all 4    # -> HCP/followup_cohort.csv (participant-level)
 python analysis/longitudinal.py             # -> HCP/longitudinal.csv (aggregate)
-```
-`followup_cohort.py` runs the per-scan code of `v1_cohort.py` unchanged on every later visit
-(V2 to V4) of the first-visit cohort, with age at each visit from the AABC records.
-`longitudinal.py` keeps standard acquisitions, needs two or more visits per participant, and fits
-a linear mixed-effects model with a random intercept per participant: descriptor ~ age at the
-first visit + time since the first visit (exact, from `days_from_V1`) + sex + site + motion +
-outlier fraction. The time coefficient is the within-person rate. Each model is fitted to the
-measured descriptor, to the descriptor with its noise bias removed (noise-injection
-sensitivities), and with the concurrent second-order tensor added. Rates are compared with the
-cross-sectional age slope of the same participants' first visits, with the same adjustment.
-
-```bash
 python analysis/longitudinal_checks.py      # -> HCP/longitudinal_checks.csv (aggregate)
 ```
-`longitudinal_checks.py` asks whether the within-person change is aging or drift. It
-reports the within-person change of the b0 SNR, the tensor-adjusted rate with the
-time-varying noise power added and with the tensor split into person mean and deviation,
-the rate per site, the rate at ages 45 and 75 beside the cross-sectional derivative, and
-the rate within the HCP-A era alone and with a step for the AABC era (`study` in the AABC
-records). Step 9 is not yet reported in the manuscript. Aggregate copies of the two outputs
-are in `analysis/reference_outputs/`.
-
-The exploratory phenotype screens (cognition at the scan's visit, formerly step 5, and the
-same-visit biomarker screen, formerly part of step 9) are not part of this paper. They were
-removed from this repository on 2026-12-05.
-
-### Step 6: Simulations and figures
-```bash
-python figure_scripts/crossing_count_sim.py          # Figure S2 values: gamma against the number of fiber populations
-python figure_scripts/aging_mechanism_sim.py         # Figure 8 values: which tissue changes move each descriptor
-python figure_scripts/build_mechanism_figs.py        # Figure 8 and Figure S2
-python figure_scripts/build_basis_figure.py          # Figure 1: SH and needlet basis glyphs
-python figure_scripts/synthetic_needlet.py           # Figure S1 and Table 1 values: synthetic voxels
-python figure_scripts/synthetic_glyphs.py            # Figure 2: the synthetic voxels' components and signal
-python figure_scripts/gamma_fixed_spectrum.py        # Figure 3: coherence at a fixed power spectrum
-python figure_scripts/schwab_eigen_fixed_spectrum.py # Schwab et al. eigenvalue features on the same family (Discussion, no figure)
-python figure_scripts/dispersion_sim.py              # values for the dispersion sweep in the text
-python figure_scripts/build_invariant_param_maps.py  # Figure 4: one participant's maps (reads one V1 zip)
-python figure_scripts/build_invariant_figs.py        # Figures 5-7 and S3: primaries, SCR scatter, grids at both shells
-python figure_scripts/rotation_invariance_sim.py     # rotation sweep (the 0.05% invariance check in the Methods, no figure)
-python figure_scripts/build_graphical_abstract.py    # graphical abstract
-```
-The synthetic simulations need no data and write their values to
-`analysis/reference_outputs/`. `aging_mechanism_sim.py` also reads the cohort's
-aggregate outputs (`v1_age_slopes.csv`, `v1_condition.csv`, `v1_grid.csv`) from there,
-so copy them in after Step 3. `build_invariant_figs.py` and
-`build_graphical_abstract.py` read `HCP/v1_regions_b{1500,3000}.csv`.
-`build_invariant_param_maps.py` takes an optional `Subject_ID`. Without one it
-uses the median-age participant among those aged 50 to 60. It shows voxels with
-FA above 0.15 and scales each map from its 1st to its 99th percentile. It prints
-the participant ID to the console only. Do not publish the ID.
-
-### Step 7: Tables
-```bash
-python figure_scripts/build_tables.py               # reads $MODELLIGHT_DATA/HCP/
-python figure_scripts/build_tables.py --reference   # reads analysis/reference_outputs/
-```
-Generates the bodies of Tables 1 to 3 and Supporting Information Tables S1 to S4
-from the CSVs above and writes them to `tables/`. If the manuscript and supporting information are found (`MODELLIGHT_TEX`,
-`MODELLIGHT_SI`), every generated row is compared with the manuscript row,
-and the script exits non-zero on any difference. Expected last line:
-`ALL TABLES MATCH`.
-
-### Step 8: Self-test
-```bash
-python analysis/reproduce_stats.py               # reads $MODELLIGHT_DATA/HCP/
-python analysis/reproduce_stats.py --reference   # reads analysis/reference_outputs/ (no data needed)
-```
-`reproduce_stats.py` checks every number the manuscript quotes: the cohort
-results (primaries, the FA dissociation, reliability, conditioning, noise bias,
-grid, high-b replication, sex differences, symmetric comparison)
-and the simulation results (synthetic voxels, dispersion sweep, crossing count,
-fixed spectrum, aging mechanisms, rotation sweep). It formats each value
-at the precision the paper quotes and compares the two, printing `[ OK ]` or
-`[FAIL]`, and exits non-zero if anything disagrees. With the participant-level
-region tables present it also checks the cohort description. Expected last line:
-`ALL CHECKS PASSED`.
+These run the per-scan code of `v1_cohort.py` on every later visit (V2 to V4) of
+the first-visit cohort and fit a linear mixed-effects model of within-person
+change. They use the hand-set windows and are not reported in the manuscript.
+Aggregate copies of the outputs are in `analysis/reference_outputs/`.
 
 ## Where each result comes from
+All outputs below are from the NK run (`MODELLIGHT_MEASURE=K`). Aggregate copies
+are in `analysis/reference_outputs/` under their `v2k_` names.
+
 | Manuscript item | Script | Output |
 |---|---|---|
 | Figure 1 | `figure_scripts/build_basis_figure.py` | `sh_needlet_basis.png` |
 | Figure 2 | `figure_scripts/synthetic_glyphs.py` | `synthetic_glyphs.png` |
-| Table 1, Figure S1, synthetic-voxel text | `figure_scripts/synthetic_needlet.py` | `synthetic_needlet.png`, `reference_outputs/synthetic_needlet.csv` |
-| Dispersion sweep (text) | `figure_scripts/dispersion_sim.py` | `reference_outputs/dispersion_sim_*.csv` |
-| Figure 3 | `figure_scripts/gamma_fixed_spectrum.py` | `gamma_fixed_spectrum.png`, `reference_outputs/gamma_fixed_spectrum.csv` |
-| Schwab et al. eigenvalue features at a fixed spectrum (Discussion, Table 4) | `figure_scripts/schwab_eigen_fixed_spectrum.py` (after `gamma_fixed_spectrum.py`) | `reference_outputs/schwab_eigen_fixed_spectrum.csv` |
+| Table 1, Figure S1 | `figure_scripts/synthetic_needlet.py` | `synthetic_needlet.png`, `v2k_synthetic_needlet.csv` |
+| Dispersion sweep (text) | `figure_scripts/dispersion_sim.py` | `v2k_dispersion_sim_*.csv` |
+| Figure 3 | `figure_scripts/gamma_fixed_spectrum.py` | `gamma_fixed_spectrum.png`, `v2k_gamma_fixed_spectrum.csv` |
+| Schwab et al. features at a fixed spectrum (Discussion, Table 4) | `figure_scripts/schwab_eigen_fixed_spectrum.py` | `v2k_schwab_eigen_fixed_spectrum.csv` |
 | Figure 4 | `figure_scripts/build_invariant_param_maps.py` | `param_maps.png` |
-| Cohort description, primaries, grid, conditioning, high-b, sex, Tables 2 and 3 | `analysis/v1_cohort.py`, then `analysis/v1_analysis.py` | `HCP/v1_*.csv` |
-| Table S1, every descriptor after adjusting for the tensor | `analysis/v1_analysis.py` | `HCP/v1_condition.csv` |
-| H_SH as the binary entropy of R_aniso (Results, Discussion) | `analysis/v1_entropy_share.py` | `HCP/v1_entropy_share.csv` |
-| Release and cohort counts, shortened acquisitions, direction-set uniformity, relation to FA and MD, noise and the tensor-adjusted residual, sensitivity to the shortened scans | `analysis/v1_review_checks.py` | `HCP/v1_cohort_counts.csv`, `HCP/v1_review_checks.csv` |
+| Cohort description, primaries, grid, conditioning, high-b, sex, Tables 2 and 3 | `analysis/v2_cohort.py`, then `analysis/v1_analysis.py` | `v2k_*.csv` |
 | Figures 5 to 7 and S3 | `figure_scripts/build_invariant_figs.py` | `hcpaging_fig1.png` to `hcpaging_fig4.png` |
-| Noise bias | `analysis/noise_injection.py`, then `analysis/noise_injection_summary.py` | `HCP/noise_injection_summary.csv` |
-| Table S2, symmetric comparison | `analysis/v1_analysis.py` | `HCP/v1_partition.csv` |
-| Figure S2, crossing count | `figure_scripts/crossing_count_sim.py`, then `build_mechanism_figs.py` | `crossing_count.png`, `reference_outputs/crossing_count_sim.csv` |
-| Figure 8, aging mechanisms, diffusivity sweep | `figure_scripts/aging_mechanism_sim.py`, then `build_mechanism_figs.py` | `aging_mechanisms.png`, `reference_outputs/aging_sim_*.csv` |
-| Rotation sweep, the 0.05% invariance check in the Methods (no figure) | `figure_scripts/rotation_invariance_sim.py` | `rotation_invariance.png`, `reference_outputs/rotation_invariance_sim.csv` |
+| Figure 8, aging mechanisms | `figure_scripts/aging_mechanism_sim.py`, then `build_mechanism_figs.py` | `aging_mechanisms.png`, `v2k_aging_sim_*.csv` |
+| Figure S2, crossing count | `figure_scripts/crossing_count_sim.py`, then `build_mechanism_figs.py` | `crossing_count.png`, `v2k_crossing_count_sim.csv` |
+| Rotation sweep (Methods, no figure) | `figure_scripts/rotation_invariance_sim.py` | `v2k_rotation_invariance_sim.csv` |
+| Noise bias | `analysis/noise_injection.py`, then `analysis/noise_injection_summary.py` | `v2k_noise_injection_summary.csv` |
+| Spectrum-matched null | `analysis/arrangement_null_v2.py` | `v2k_arrangement_null_summary.csv`, `v2k_arrangement_null_age.csv` |
+| Table S1, choice of B | `analysis/bsweep_synthetic_v1.py`, `analysis/bsweep_screen_v1.py` | `v2k_bsweep_synthetic_v1.csv`, `v2k_bsweep_screen_summary_v1.csv` |
+| Table S2, every descriptor after adjusting for the tensor | `analysis/v1_analysis.py` | `v2k_condition.csv` |
+| Table S3, symmetric comparison | `analysis/v1_analysis.py` | `v2k_partition.csv` |
+| Table S4, NK against Zucchelli's and Schwab's invariants | `analysis/invariant_cohort_v1.py`, `analysis/invariant_compare_v1.py`, `analysis/invariant_compare_table_v1.py` | `invariant_compare_v1.csv` |
 | Graphical abstract | `figure_scripts/build_graphical_abstract.py` | `graphical_abstract.png` |
-| Typeset tables | `figure_scripts/build_tables.py` | `tables/*.tex` |
+| Typeset tables | `figure_scripts/build_tables.py` | `tables/v2k/*.tex` |
 | Every quoted number | `analysis/reproduce_stats.py` | pass/fail report |
 
 ## Environment variables
 | Variable | Default | What it points to |
 |---|---|---|
+| `MODELLIGHT_COHORT` | `v2` | the construction (see The paper's setting) |
+| `MODELLIGHT_MEASURE` | `gamma` | `K` reports NK, as in the paper |
 | `MODELLIGHT_DATA` | `.` | folder that contains `HCP/`, which holds the inputs and every output table |
 | `RAWDWI_ROOT` | `.` | folder of the raw `<Subject_ID>_V1_MR_DiffusionRecommended.zip` files |
 | `ATLAS_DIR` | `$FSLDIR/data/atlases/JHU` | folder of `JHU-ICBM-FA-1mm.nii.gz` and the 48-label `JHU-ICBM-labels-1mm.nii.gz` |
@@ -406,8 +422,9 @@ region tables present it also checks the cohort description. Expected last line:
 | `SCRATCH_DIR` | system temp | temporary unzip space |
 | `MODELLIGHT_FIGS` | `../paper-diffusion-model-light/nmrbiomed_submission/figures` | where figures are written |
 | `MODELLIGHT_TABLES` | `tables/` | where `build_tables.py` writes the table bodies |
-| `MODELLIGHT_TEX` | `../paper-diffusion-model-light/nmrbiomed_submission/main.tex` | manuscript that `build_tables.py` compares against |
+| `MODELLIGHT_TEX` | `../paper-diffusion-model-light/nmrbiomed_submission/main.tex` | manuscript that `build_tables.py` and `reproduce_stats.py` compare against |
 | `MODELLIGHT_SI` | `supporting_information.tex` next to `MODELLIGHT_TEX` | supporting information that `build_tables.py` compares against |
+| `MODELLIGHT_SI_TEX` | `../paper-diffusion-model-light/nmrbiomed_submission/supporting_information.tex` | supporting information that `reproduce_stats.py` checks |
 | `V1_N_SCREEN` | `50` | number of participants in the two-registration screen |
 | `SCREEN_R` | `0.9` | screen threshold in `v1_analysis.py` |
 
@@ -418,15 +435,14 @@ Nothing imports from another repository.
   from that scan. Participants recorded as "90 or older" are coded as 90.
 - Age associations are partial correlations adjusted for sex, imaging site, head
   motion, and eddy-outlier fraction. Head motion is the mean of
-  `eddy_restricted_movement_rms` relative to the previous volume. Using sex as the
-  only covariate changes every estimate by |dr| <= 0.03.
+  `eddy_restricted_movement_rms` relative to the previous volume.
 - The four pre-specified primaries are Bonferroni-corrected (0.05/4). The
   exploratory descriptor x region grid uses BH-FDR (q < 0.05).
-- "Tensor-adjusted" means adjusted for the tensor modeled to second order. Age is
-  not linear in the tensor metrics, so a linear tensor model is misspecified,
-  and partial correlations from it can move in either direction.
+- "After adjusting for the tensor" means after the tensor modeled to second order.
+  Age is not linear in the tensor metrics, so a linear tensor model is
+  misspecified, and partial correlations from it can move in either direction.
 - All continuous predictors in the conditioning and prediction models are
-  z-scored. Squared terms such as the centred MD^2 are about 1e-8 in raw units,
+  z-scored. Squared terms such as the centered MD^2 are about 1e-8 in raw units,
   and least-squares solvers can silently drop a column at that scale, which
   inflates the cross-validated increment.
 - The pre-specified tests lie in CR_all and SCR, whose region means reproduce

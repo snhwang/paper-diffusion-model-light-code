@@ -12,6 +12,11 @@ Bottom row - antipodally-symmetric needlets at coarse / medium / fine scale
 Each function is drawn as a unit sphere whose surface is coloured by the signed
 value (red = +, blue = -), the ODF-glyph convention. Rendered with matplotlib
 only, so it runs anywhere.
+
+Stage C (7 Dec 2026, PLAN_stage_c_needlets_v1 05ebd32b, step C4): the windows come from paper_setting.py. With
+MODELLIGHT_COHORT=v2 (default) the bottom row draws the standard needlets at B = 2.5 (scale 0 holds l = 2 alone, scale 1
+is gamma_1, scale 2 is gamma_2) and the figure goes to nmrbiomed_submission/figures_v2. MODELLIGHT_COHORT=v1 draws the
+hand-set windows, as before.
 """
 from pathlib import Path
 import numpy as np
@@ -31,12 +36,15 @@ except ImportError:                    # older scipy
         return sph_harm(m, l, ph, th)
 
 import os
+import sys
 REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO / "sh_needlet_computation"))
+import paper_setting as PS  # noqa: E402  (Stage C step C4: the windows and the figure folder)
 FIGDIR = Path(os.environ.get(
     "MODELLIGHT_FIGS",
-    REPO.parent / "paper-diffusion-model-light" / "nmrbiomed_submission" / "figures"))
+    REPO.parent / "paper-diffusion-model-light" / "nmrbiomed_submission" / ("figures" if PS.TAG == "v1" else "figures_v2")))
 FIGDIR.mkdir(parents=True, exist_ok=True)
-OUT = FIGDIR / "sh_needlet_basis.png"
+OUT = FIGDIR / (PS.name("sh_needlet_basis.png") if PS.MEASURE == "K" else "sh_needlet_basis.png")   # K mode: v2k_
 
 # unit-sphere parametrization
 nt, nph = 120, 240
@@ -66,20 +74,32 @@ def needlet(weights, axis=(0, 0, 1)):
     return f
 
 
-# Littlewood-Paley-style windows over the even bands 0..6 the order-6 fit spans.
-# Three overlapping scales -> the gamma_0 / gamma_1 / gamma_2 needlets.
-COARSE = {0: 1.0, 2: 0.6}
-MEDIUM = {2: 0.7, 4: 0.7}
-FINE = {4: 0.6, 6: 1.0}
+# The windows the coherence actually uses (sh_needlet_core.needlet_window_function), so the
+# figure draws the filters behind gamma_0 / gamma_1 / gamma_2. Until 2026-12-05 this figure
+# used illustrative windows (coarse l0 1, l2 0.6; medium l2 0.7, l4 0.7; fine l4 0.6, l6 1)
+# that did not match the code.
+if PS.TAG == "v1":
+    from sh_needlet_core import needlet_window_function
+    COARSE, MEDIUM, FINE = ({l: needlet_window_function(l, j) for l in (0, 2, 4, 6)
+                             if needlet_window_function(l, j) > 0} for j in range(3))
+    NLT_TITLES = [r"needlet, coarse ($\gamma_0$)", r"needlet, medium ($\gamma_1$)", r"needlet, fine ($\gamma_2$)"]
+else:
+    import invariant_needlet as inv
+    PS.check_scales()
+    _, _info = inv.standard_needlet_windows(PS.ORDER, PS.WINDOWS["B"])
+    COARSE, MEDIUM, FINE = (dict(d["weights"]) for d in _info)
+    NLT_TITLES = [r"needlet, $j=0$ ($\ell=2$ only)", r"needlet, $j=1$ ($\gamma_1$)", r"needlet, $j=2$ ($\gamma_2$)"]
+    if PS.MEASURE == "K":                       # needlet kurtosis: NK_1 and NK_2 label scales 1 and 2
+        NLT_TITLES[1:] = [f"needlet, $j=1$ ({PS.sym(1)})", f"needlet, $j=2$ ({PS.sym(2)})"]
 
 PANELS = [
     ("sh", sh_zonal(0), r"$Y_0^0$  (isotropic)"),
     ("sh", sh_zonal(2), r"$Y_2^0$"),
     ("sh", sh_zonal(4), r"$Y_4^0$"),
     ("sh", sh_zonal(6), r"$Y_6^0$"),
-    ("nlt", needlet(COARSE), r"needlet, coarse ($\gamma_0$)"),
-    ("nlt", needlet(MEDIUM), r"needlet, medium ($\gamma_1$)"),
-    ("nlt", needlet(FINE), r"needlet, fine ($\gamma_2$)"),
+    ("nlt", needlet(COARSE), NLT_TITLES[0]),
+    ("nlt", needlet(MEDIUM), NLT_TITLES[1]),
+    ("nlt", needlet(FINE), NLT_TITLES[2]),
     ("nlt", needlet(FINE, axis=(1, 0, 1.4)), r"fine needlet, steered"),
 ]
 

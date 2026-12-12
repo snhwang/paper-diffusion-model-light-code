@@ -15,6 +15,11 @@
 The direction-set check reports, per shell, how far mean(g g^T) departs from I/3 and the condition number
 of the order-6 SH design matrix.
 Writes HCP/v1_review_checks.csv and HCP/v1_cohort_counts.csv (aggregate, no participant IDs).
+Stage C (7 Dec 2026, PLAN_stage_c_needlets_v1 05ebd32b, step C4): file names and the gamma construction come
+from paper_setting.py. MODELLIGHT_COHORT=v2 (default) reads and writes the v2_ files (standard needlets,
+B = 2.5). MODELLIGHT_COHORT=v1 is the earlier record, unchanged.
+In v2 the noise sensitivities come from the rician rows of HCP/v2_noise_injection_summary.csv (the C4
+injection), and v1_acquisition.csv (scan acquisitions, the same scans) is shared by both.
 Usage: MODELLIGHT_DATA=<dir holding HCP/> RAWDWI_ROOT=<dir of V1 zips> python v1_review_checks.py
 """
 import os
@@ -28,6 +33,8 @@ import pandas as pd
 BASE = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE))
 import v1_analysis as A  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "sh_needlet_computation"))
+import paper_setting as PS  # noqa: E402
 
 HCP = Path(os.environ.get("MODELLIGHT_DATA", ".")) / "HCP"
 ZIPROOT = Path(os.environ.get("RAWDWI_ROOT", "."))
@@ -87,7 +94,7 @@ def cohort_counts(ids, acq):
     rows += [("shortened", len(ns)), ("shortened_46dirs", int(((ns.n_b1500 == 46) & (ns.n_b3000 == 46)).sum())),
              ("shortened_min_dirs", int(ns[["n_b1500", "n_b3000"]].min().min())),
              ("shortened_max_dirs", int(ns[["n_b1500", "n_b3000"]].max().max()))]
-    pd.DataFrame(rows, columns=["item", "value"]).to_csv(HCP / "v1_cohort_counts.csv", index=False)
+    pd.DataFrame(rows, columns=["item", "value"]).to_csv(HCP / PS.name("v1_cohort_counts.csv"), index=False)
     print(pd.DataFrame(rows, columns=["item", "value"]).to_string(index=False))
 
 
@@ -101,7 +108,7 @@ def r_cond(s, col, extra=None):
 
 
 def main():
-    D = {sh: pd.read_csv(HCP / f"v1_regions_b{sh}.csv") for sh in (1500, 3000)}
+    D = {sh: pd.read_csv(HCP / PS.name(f"v1_regions_b{sh}.csv")) for sh in (1500, 3000)}
     ids = sorted(D[1500].Subject_ID.unique())
     acq = acquisition(ids)
     print("acquisitions (b0 / b1500 / b3000):")
@@ -113,7 +120,9 @@ def main():
             print(f"b{sh} {lab}: direction-set anisotropy max {a[f'aniso_dirs_b{sh}'].max():.4f}, "
                   f"SH order-6 condition number median {a[f'cond_sh6_b{sh}'].median():.2f} max {a[f'cond_sh6_b{sh}'].max():.2f}")
 
-    ni = pd.read_csv(HCP / "noise_injection_summary.csv")
+    ni = pd.read_csv(HCP / PS.name("noise_injection_summary.csv"))
+    if "model" in ni:
+        ni = ni[ni.model == "rician"]        # v1's file holds rician only. The v2 file holds all four models
     sens = {(r.shell, r.descriptor): r.sensitivity_median for r in ni.drop_duplicates(["shell", "descriptor"]).itertuples()}
 
     rows = []
@@ -157,7 +166,7 @@ def main():
         out.loc[out.shell == sh, "cond_sh6_nonstandard_max"] = acq[~acq.standard][f"cond_sh6_b{sh}"].max()
     out["max_dr_grid_standard"] = d_raw
     out["max_drT_grid_standard"] = d_cond
-    out.to_csv(HCP / "v1_review_checks.csv", index=False)
+    out.to_csv(HCP / PS.name("v1_review_checks.csv"), index=False)
     pd.set_option("display.width", 250)
     print(out.round(3).to_string(index=False))
     print(f"dropping non-standard acquisitions: max |dr| over the grid {d_raw:.4f}, conditioned {d_cond:.4f}")

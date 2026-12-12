@@ -25,15 +25,17 @@ BASE = Path(__file__).resolve().parent            # figure_scripts/
 REPO = BASE.parent                                  # paper-diffusion-model-light-code/
 sys.path.insert(0, str(REPO / "analysis"))          # robustness_motion_site
 import robustness_motion_site as R  # noqa: E402
+sys.path.insert(0, str(REPO / "sh_needlet_computation"))
+import paper_setting as PS  # noqa: E402  (Stage C step C4: cohort, gamma scales and file names)
 HCP = Path(os.environ.get("MODELLIGHT_DATA", REPO)) / "HCP"
 FIGDIR = Path(os.environ.get("MODELLIGHT_FIGS",
-              REPO.parent / "paper-diffusion-model-light" / "nmrbiomed_submission" / "figures"))
+              REPO.parent / "paper-diffusion-model-light" / "nmrbiomed_submission" / ("figures" if PS.TAG == "v1" else "figures_v2")))
 FIGDIR.mkdir(parents=True, exist_ok=True)
 
 # label -> column in invariant_cohort
 ROWS = [("FA", "FA"), ("R_aniso", "R_aniso"), ("H_SH", "H_SH_bp"), ("H_aniso", "H_aniso_bp"),
-        ("CDCI", "CDCI_bp"), ("PR_aniso", "PR_aniso_bp"), ("gamma_avg", "gamma_inv"),
-        ("gamma_0", "gamma_inv_scale0"), ("gamma_1", "gamma_inv_scale1"), ("gamma_2", "gamma_inv_scale2")]
+        ("CDCI", "CDCI_bp"), ("PR_aniso", "PR_aniso_bp"), ("gamma_avg", "gamma_inv")] + [
+    (f"gamma_{j}", f"gamma_inv_scale{j}") for j in PS.SCALES]
 ROIS = ["CR_all", "ACR", "SCR", "PCR", "Genu", "Body", "Splenium"]
 PRIMARIES = [("R_aniso", "CR_all"), ("H_SH", "CR_all"), ("gamma_avg", "CR_all"), ("gamma_avg", "SCR")]
 SHOW = {r: ("CR" if r == "CR_all" else r) for r in ROIS}   # display names; CR = whole corona radiata
@@ -41,13 +43,22 @@ LBL = {"FA": "FA", "R_aniso": r"$R_{\mathrm{aniso}}$", "H_SH": r"$H_{\mathrm{SH}
        "H_aniso": r"$H_{\mathrm{aniso}}$", "CDCI": r"$\mathrm{CDCI}_{\mathrm{SH}}$",
        "PR_aniso": r"$\mathrm{PR}_{\mathrm{aniso}}$", "gamma_avg": r"$\gamma_{\mathrm{avg}}$",
        "gamma_0": r"$\gamma_0$", "gamma_1": r"$\gamma_1$", "gamma_2": r"$\gamma_2$"}
+if PS.MEASURE == "K":
+    # K mode (needlet kurtosis): v1_analysis already wrote NK into the gamma-named columns of the region files
+    # (paper_setting.region_measure), so only the labels and file names change here.
+    LBL.update({"gamma_avg": PS.sym(), **{f"gamma_{j}": PS.sym(j) for j in PS.SCALES}})
 FULL = ["sexn", "site", "avg_rel_motion", "outlier_frac"]
+
+
+def figname(f):
+    """Figure file name. K mode (needlet kurtosis NK) adds the v2k_ prefix so no v2 figure is overwritten."""
+    return PS.name(f) if PS.MEASURE == "K" else f
 
 
 def load(shell):
     """V1 cohort region table written by analysis/v1_analysis.py. Site, motion and the eddy
     outlier fraction are already attached and come from the same V1 scan as the descriptors."""
-    return pd.read_csv(HCP / f"v1_regions_b{shell}.csv").rename(
+    return pd.read_csv(HCP / PS.name(f"v1_regions_b{shell}.csv")).rename(
         columns={"age": "Age", "motion_rel": "avg_rel_motion"})
 
 
@@ -81,7 +92,7 @@ def heatmap(D, fname, title):
                 ax.add_patch(plt.Rectangle((j - .5, i - .5), 1, 1, fill=False, ec="lime", lw=2))
     ax.set_title(title, fontsize=9)
     cb = fig.colorbar(im, ax=ax, fraction=0.035, pad=0.02); cb.set_label("partial $r$ with age")
-    fig.tight_layout(); fig.savefig(FIGDIR / fname, dpi=600); plt.close(fig)
+    fig.tight_layout(); fig.savefig(FIGDIR / figname(fname), dpi=600); plt.close(fig)
 
 
 def fisher_ci(r, n, k):
@@ -109,7 +120,7 @@ def main():
     ax.set_xlabel("partial $r$ with age (sex+site+motion+outlier adjusted)")
     ax.set_title(f"Pre-specified primary tests  (N={max(ns):,}, Bonferroni $\\alpha$=0.0125)", fontsize=10)
     ax.invert_yaxis()
-    fig.tight_layout(); fig.savefig(FIGDIR / "hcpaging_fig1.png", dpi=650); plt.close(fig)
+    fig.tight_layout(); fig.savefig(FIGDIR / figname("hcpaging_fig1.png"), dpi=650); plt.close(fig)
 
     heatmap(b15, "hcpaging_fig2.png",
             "Metric $\\times$ ROI age correlation (adjusted), $b$=1500\n"
@@ -122,7 +133,7 @@ def main():
     Xd = np.column_stack([np.ones(len(scr)), scr.sexn.values, scr.avg_rel_motion.values, scr.outlier_frac.values,
                           *[lv.astype(float) for lv in pd.get_dummies(scr.site, drop_first=True).values.T]])
     age_res = scr.Age.values - Xd @ np.linalg.lstsq(Xd, scr.Age.values, rcond=None)[0]
-    PANELS = [("gamma_inv", "gamma_avg"), ("gamma_inv_scale0", "gamma_0"), ("gamma_inv_scale1", "gamma_1"),
+    PANELS = [("gamma_inv", "gamma_avg")] + [(f"gamma_inv_scale{j}", f"gamma_{j}") for j in PS.SCALES[:2]] + [
               ("R_aniso", "R_aniso"), ("H_SH_bp", "H_SH"), ("FA", "FA")]
     fig, axes = plt.subplots(2, 3, figsize=(10, 6))
     for ax, (col, lab) in zip(axes.ravel(), PANELS):
@@ -132,7 +143,7 @@ def main():
         ax.set_title(f"{LBL[lab]}   r={r:+.2f}", fontsize=10)
         ax.set_xlabel("age"); ax.tick_params(labelsize=7)
     fig.suptitle(f"Per-subject SCR scatter, $b$=1500 (N={len(scr):,}, partial $r$ adjusted)", fontsize=11)
-    fig.tight_layout(rect=[0, 0, 1, 0.96]); fig.savefig(FIGDIR / "hcpaging_fig3.png", dpi=600); plt.close(fig)
+    fig.tight_layout(rect=[0, 0, 1, 0.96]); fig.savefig(FIGDIR / figname("hcpaging_fig3.png"), dpi=600); plt.close(fig)
     print(f"wrote hcpaging_fig1-4 to {FIGDIR}")
 
 

@@ -1104,7 +1104,8 @@ def _register_atlas_fsl(
             'fa': registered_fa_path,
             'labels': registered_labels_path,
             'transform': transform_path,
-            'quality': quality
+            'quality': quality,
+            'method': 'fnirt' if (use_nonlinear and fnirt_succeeded) else 'flirt',
         }
 
     except Exception as e:
@@ -1203,7 +1204,8 @@ def _register_atlas_sitk(
     return {
         'fa': registered_fa_path,
         'labels': registered_labels_path,
-        'transform': transform_path
+        'transform': transform_path,
+        'method': 'sitk',
     }
 
 _REGISTRATION_VERSION_BASE = "7"

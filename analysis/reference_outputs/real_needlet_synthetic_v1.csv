@@ -1,0 +1,2053 @@
+part,b,item,change,construction,quantity,value
+A1,1500,"single fiber, weak",,D,summary,0.5053239163645428
+A1,1500,"single fiber, weak",,D,avg_all_scales,0.5053239163645428
+A1,1500,"single fiber, weak",,D,scale0,0.5177360387507203
+A1,1500,"single fiber, weak",,D,scale1,0.3721878617371286
+A1,1500,"single fiber, weak",,D,scale2,0.48897760566289405
+A1,1500,"single fiber, strong",,D,summary,0.4528475825370727
+A1,1500,"single fiber, strong",,D,avg_all_scales,0.4528475825370727
+A1,1500,"single fiber, strong",,D,scale0,0.465331085121625
+A1,1500,"single fiber, strong",,D,scale1,0.3747749834902224
+A1,1500,"single fiber, strong",,D,scale2,0.343320998028105
+A1,1500,dispersed fiber,,D,summary,0.5000418556088437
+A1,1500,dispersed fiber,,D,avg_all_scales,0.5000418556088437
+A1,1500,dispersed fiber,,D,scale0,0.5144291667656771
+A1,1500,dispersed fiber,,D,scale1,0.3480904642942434
+A1,1500,dispersed fiber,,D,scale2,0.4986677557505552
+A1,1500,planar (oblate),,D,summary,0.6061081635983923
+A1,1500,planar (oblate),,D,avg_all_scales,0.6061081635983923
+A1,1500,planar (oblate),,D,scale0,0.5799795391419085
+A1,1500,planar (oblate),,D,scale1,0.8173857280433638
+A1,1500,planar (oblate),,D,scale2,0.8072383963544103
+A1,1500,crossing 60 deg,,D,summary,0.5581233860757451
+A1,1500,crossing 60 deg,,D,avg_all_scales,0.5581233860757451
+A1,1500,crossing 60 deg,,D,scale0,0.5464040744551037
+A1,1500,crossing 60 deg,,D,scale1,0.641121117950419
+A1,1500,crossing 60 deg,,D,scale2,0.5864032779677346
+A1,1500,crossing 90 deg,,D,summary,0.5807509037367835
+A1,1500,crossing 90 deg,,D,avg_all_scales,0.5807509037367835
+A1,1500,crossing 90 deg,,D,scale0,0.581514524100545
+A1,1500,crossing 90 deg,,D,scale1,0.5853845576533487
+A1,1500,crossing 90 deg,,D,scale2,0.46786647316743046
+A1,1500,three-way crossing,,D,summary,0.5610119189110504
+A1,1500,three-way crossing,,D,avg_all_scales,0.5610119189110504
+A1,1500,three-way crossing,,D,scale0,0.5664300790979155
+A1,1500,three-way crossing,,D,scale1,0.5617579238073306
+A1,1500,three-way crossing,,D,scale2,0.5481886567960195
+A1,1500,"single fiber, weak",,N2,summary,0.5795099887679751
+A1,1500,"single fiber, weak",,N2,avg_all_scales,0.533480167078654
+A1,1500,"single fiber, weak",,N2,scale0,0.5333317777698021
+A1,1500,"single fiber, weak",,N2,scale1,0.5794701719802955
+A1,1500,"single fiber, weak",,N2,scale2,0.6358796402777867
+A1,1500,"single fiber, strong",,N2,summary,0.4960583831720957
+A1,1500,"single fiber, strong",,N2,avg_all_scales,0.5311468610951181
+A1,1500,"single fiber, strong",,N2,scale0,0.5333317777464157
+A1,1500,"single fiber, strong",,N2,scale1,0.4940831159304787
+A1,1500,"single fiber, strong",,N2,scale2,0.6358791601300929
+A1,1500,dispersed fiber,,N2,summary,0.5815213625745178
+A1,1500,dispersed fiber,,N2,avg_all_scales,0.5335584145384085
+A1,1500,dispersed fiber,,N2,scale0,0.5333317936535837
+A1,1500,dispersed fiber,,N2,scale1,0.5814892043763493
+A1,1500,dispersed fiber,,N2,scale2,0.6358915527297624
+A1,1500,planar (oblate),,N2,summary,0.6670413244962804
+A1,1500,planar (oblate),,N2,avg_all_scales,0.5373956972671401
+A1,1500,planar (oblate),,N2,scale0,0.5333317778399176
+A1,1500,planar (oblate),,N2,scale1,0.6672432695133635
+A1,1500,planar (oblate),,N2,scale2,0.6358813539175958
+A1,1500,crossing 60 deg,,N2,summary,0.5609889213102194
+A1,1500,crossing 60 deg,,N2,avg_all_scales,0.5346944779160285
+A1,1500,crossing 60 deg,,N2,scale0,0.5333323269200706
+A1,1500,crossing 60 deg,,N2,scale1,0.5591905366545911
+A1,1500,crossing 60 deg,,N2,scale2,0.6305751864991179
+A1,1500,crossing 90 deg,,N2,summary,0.5525326317857316
+A1,1500,crossing 90 deg,,N2,avg_all_scales,0.5361073383670363
+A1,1500,crossing 90 deg,,N2,scale0,0.5333317781926581
+A1,1500,crossing 90 deg,,N2,scale1,0.5522317309983605
+A1,1500,crossing 90 deg,,N2,scale2,0.594331410164598
+A1,1500,three-way crossing,,N2,summary,0.5562504366353755
+A1,1500,three-way crossing,,N2,avg_all_scales,0.5562504362249784
+A1,1500,three-way crossing,,N2,scale0,0.5333278460257469
+A1,1500,three-way crossing,,N2,scale1,0.5561367694159276
+A1,1500,three-way crossing,,N2,scale2,0.5928204847707571
+A1,1500,"single fiber, weak",,N3,summary,0.462280284845789
+A1,1500,"single fiber, weak",,N3,avg_all_scales,0.49769186319982395
+A1,1500,"single fiber, weak",,N3,scale0,0.5333317777698019
+A1,1500,"single fiber, weak",,N3,scale1,0.4622745071280958
+A1,1500,"single fiber, weak",,N3,scale2,0.4838400136987603
+A1,1500,"single fiber, strong",,N3,summary,0.32338868023593326
+A1,1500,"single fiber, strong",,N3,avg_all_scales,0.4222068500521873
+A1,1500,"single fiber, strong",,N3,scale0,0.5333317777464155
+A1,1500,"single fiber, strong",,N3,scale1,0.3232488511896786
+A1,1500,"single fiber, strong",,N3,scale2,0.34664931227279616
+A1,1500,dispersed fiber,,N3,summary,0.44748255135273984
+A1,1500,dispersed fiber,,N3,avg_all_scales,0.4902052974720028
+A1,1500,dispersed fiber,,N3,scale0,0.5333317936535837
+A1,1500,dispersed fiber,,N3,scale1,0.44746441165492445
+A1,1500,dispersed fiber,,N3,scale2,0.4939150089431026
+A1,1500,planar (oblate),,N3,summary,0.7208303526122068
+A1,1500,planar (oblate),,N3,avg_all_scales,0.629930354002608
+A1,1500,planar (oblate),,N3,scale0,0.5333317778399174
+A1,1500,planar (oblate),,N3,scale1,0.7205776039743298
+A1,1500,planar (oblate),,N3,scale2,0.8115743293538189
+A1,1500,crossing 60 deg,,N3,summary,0.5930172107315901
+A1,1500,crossing 60 deg,,N3,avg_all_scales,0.5646444956374278
+A1,1500,crossing 60 deg,,N3,scale0,0.5333323269200706
+A1,1500,crossing 60 deg,,N3,scale1,0.5930634388932476
+A1,1500,crossing 60 deg,,N3,scale2,0.5854043125277728
+A1,1500,crossing 90 deg,,N3,summary,0.6604570197895767
+A1,1500,crossing 90 deg,,N3,avg_all_scales,0.6060825716879266
+A1,1500,crossing 90 deg,,N3,scale0,0.5333317781926588
+A1,1500,crossing 90 deg,,N3,scale1,0.6627884527403631
+A1,1500,crossing 90 deg,,N3,scale2,0.46941802188083337
+A1,1500,three-way crossing,,N3,summary,0.5556556019557322
+A1,1500,three-way crossing,,N3,avg_all_scales,0.5556556017558585
+A1,1500,three-way crossing,,N3,scale0,0.5333278460257468
+A1,1500,three-way crossing,,N3,scale1,0.5559473055152235
+A1,1500,three-way crossing,,N3,scale2,0.5493201842623078
+A1,1500,"single fiber, weak",,U,summary,0.4823238505090497
+A1,1500,"single fiber, weak",,U,avg_all_scales,0.4823238505090497
+A1,1500,"single fiber, weak",,U,scale0,0.4823238505090497
+A1,1500,"single fiber, strong",,U,summary,0.35690286175706387
+A1,1500,"single fiber, strong",,U,avg_all_scales,0.35690286175706387
+A1,1500,"single fiber, strong",,U,scale0,0.35690286175706387
+A1,1500,dispersed fiber,,U,summary,0.4714450739225705
+A1,1500,dispersed fiber,,U,avg_all_scales,0.4714450739225705
+A1,1500,dispersed fiber,,U,scale0,0.4714450739225705
+A1,1500,planar (oblate),,U,summary,0.6829386904645373
+A1,1500,planar (oblate),,U,avg_all_scales,0.6829386904645373
+A1,1500,planar (oblate),,U,scale0,0.6829386904645373
+A1,1500,crossing 60 deg,,U,summary,0.576399502820016
+A1,1500,crossing 60 deg,,U,avg_all_scales,0.576399502820016
+A1,1500,crossing 60 deg,,U,scale0,0.576399502820016
+A1,1500,crossing 90 deg,,U,summary,0.6561404250244243
+A1,1500,crossing 90 deg,,U,avg_all_scales,0.6561404250244243
+A1,1500,crossing 90 deg,,U,scale0,0.6561404250244243
+A1,1500,three-way crossing,,U,summary,0.5526980630656957
+A1,1500,three-way crossing,,U,avg_all_scales,0.5526980630656957
+A1,1500,three-way crossing,,U,scale0,0.5526980630656957
+A1,3000,"single fiber, weak",,D,summary,0.4844845679494785
+A1,3000,"single fiber, weak",,D,avg_all_scales,0.4844845679494785
+A1,3000,"single fiber, weak",,D,scale0,0.5025246318379653
+A1,3000,"single fiber, weak",,D,scale1,0.30930712670437055
+A1,3000,"single fiber, weak",,D,scale2,0.39179188262740794
+A1,3000,"single fiber, strong",,D,summary,0.4101896219116815
+A1,3000,"single fiber, strong",,D,avg_all_scales,0.4101896219116815
+A1,3000,"single fiber, strong",,D,scale0,0.41636833464076073
+A1,3000,"single fiber, strong",,D,scale1,0.39147224230174327
+A1,3000,"single fiber, strong",,D,scale2,0.3796188588194005
+A1,3000,dispersed fiber,,D,summary,0.48185000675874723
+A1,3000,dispersed fiber,,D,avg_all_scales,0.48185000675874723
+A1,3000,dispersed fiber,,D,scale0,0.500029526206001
+A1,3000,dispersed fiber,,D,scale1,0.3086060358986147
+A1,3000,dispersed fiber,,D,scale2,0.41590752642471174
+A1,3000,planar (oblate),,D,summary,0.6643755192890941
+A1,3000,planar (oblate),,D,avg_all_scales,0.6643755192890941
+A1,3000,planar (oblate),,D,scale0,0.6217457083657245
+A1,3000,planar (oblate),,D,scale1,0.8526060301977294
+A1,3000,planar (oblate),,D,scale2,0.8568436644200842
+A1,3000,crossing 60 deg,,D,summary,0.5725365019647028
+A1,3000,crossing 60 deg,,D,avg_all_scales,0.5725365019647028
+A1,3000,crossing 60 deg,,D,scale0,0.5572387997826511
+A1,3000,crossing 60 deg,,D,scale1,0.6403604304149166
+A1,3000,crossing 60 deg,,D,scale2,0.5472934238665967
+A1,3000,crossing 90 deg,,D,summary,0.5765624926009425
+A1,3000,crossing 90 deg,,D,avg_all_scales,0.5765624926009425
+A1,3000,crossing 90 deg,,D,scale0,0.6110459746564619
+A1,3000,crossing 90 deg,,D,scale1,0.5206892036527107
+A1,3000,crossing 90 deg,,D,scale2,0.5461684608536667
+A1,3000,three-way crossing,,D,summary,0.5614415663960048
+A1,3000,three-way crossing,,D,avg_all_scales,0.5614415663960048
+A1,3000,three-way crossing,,D,scale0,0.5664310457127639
+A1,3000,three-way crossing,,D,scale1,0.5579985322299779
+A1,3000,three-way crossing,,D,scale2,0.5882096097704711
+A1,3000,"single fiber, weak",,N2,summary,0.5559630717548834
+A1,3000,"single fiber, weak",,N2,avg_all_scales,0.5336118381547339
+A1,3000,"single fiber, weak",,N2,scale0,0.5333317777667688
+A1,3000,"single fiber, weak",,N2,scale1,0.5557411478802734
+A1,3000,"single fiber, weak",,N2,scale2,0.6358794181232768
+A1,3000,"single fiber, strong",,N2,summary,0.41921574104365966
+A1,3000,"single fiber, strong",,N2,avg_all_scales,0.5139284884389563
+A1,3000,"single fiber, strong",,N2,scale0,0.5333317779850557
+A1,3000,"single fiber, strong",,N2,scale1,0.40896852258534755
+A1,3000,"single fiber, strong",,N2,scale2,0.6358795858670621
+A1,3000,dispersed fiber,,N2,summary,0.5627968854191093
+A1,3000,dispersed fiber,,N2,avg_all_scales,0.5337559727378076
+A1,3000,dispersed fiber,,N2,scale0,0.5333317936608728
+A1,3000,dispersed fiber,,N2,scale1,0.5626477809773478
+A1,3000,dispersed fiber,,N2,scale2,0.6358913886019397
+A1,3000,planar (oblate),,N2,summary,0.716702941383994
+A1,3000,planar (oblate),,N2,avg_all_scales,0.5540125213193927
+A1,3000,planar (oblate),,N2,scale0,0.5333317785734863
+A1,3000,planar (oblate),,N2,scale1,0.7187196110917059
+A1,3000,planar (oblate),,N2,scale2,0.6358834842486214
+A1,3000,crossing 60 deg,,N2,summary,0.5714348406129894
+A1,3000,crossing 60 deg,,N2,avg_all_scales,0.5391250122739877
+A1,3000,crossing 60 deg,,N2,scale0,0.5333323178570661
+A1,3000,crossing 60 deg,,N2,scale1,0.5664586269408304
+A1,3000,crossing 60 deg,,N2,scale2,0.6307548314912776
+A1,3000,crossing 90 deg,,N2,summary,0.5177250611216804
+A1,3000,crossing 90 deg,,N2,avg_all_scales,0.5278582446662176
+A1,3000,crossing 90 deg,,N2,scale0,0.5333317655827605
+A1,3000,crossing 90 deg,,N2,scale1,0.5158219973811234
+A1,3000,crossing 90 deg,,N2,scale2,0.5942113445240327
+A1,3000,three-way crossing,,N2,summary,0.5499754376473827
+A1,3000,three-way crossing,,N2,avg_all_scales,0.5499754346896881
+A1,3000,three-way crossing,,N2,scale0,0.533354376982947
+A1,3000,three-way crossing,,N2,scale1,0.549507109596655
+A1,3000,three-way crossing,,N2,scale2,0.5928170143314425
+A1,3000,"single fiber, weak",,N3,summary,0.40056331843662873
+A1,3000,"single fiber, weak",,N3,avg_all_scales,0.46612601654750585
+A1,3000,"single fiber, weak",,N3,scale0,0.5333317777667689
+A1,3000,"single fiber, weak",,N3,scale1,0.40057996162644527
+A1,3000,"single fiber, weak",,N3,scale2,0.3850067156122917
+A1,3000,"single fiber, strong",,N3,summary,0.3695490579010938
+A1,3000,"single fiber, strong",,N3,avg_all_scales,0.4375162589376418
+A1,3000,"single fiber, strong",,N3,scale0,0.5333317779850557
+A1,3000,"single fiber, strong",,N3,scale1,0.3693211397997861
+A1,3000,"single fiber, strong",,N3,scale2,0.37881317600597897
+A1,3000,dispersed fiber,,N3,summary,0.3907284480582559
+A1,3000,dispersed fiber,,N3,avg_all_scales,0.4610036255672393
+A1,3000,dispersed fiber,,N3,scale0,0.5333317936608728
+A1,3000,dispersed fiber,,N3,scale1,0.3907061441115429
+A1,3000,dispersed fiber,,N3,scale2,0.4089632241864859
+A1,3000,planar (oblate),,N3,summary,0.8194693669132667
+A1,3000,planar (oblate),,N3,avg_all_scales,0.6925357072525493
+A1,3000,planar (oblate),,N3,scale0,0.5333317785734863
+A1,3000,planar (oblate),,N3,scale1,0.8189612612191242
+A1,3000,planar (oblate),,N3,scale2,0.8584282389048821
+A1,3000,crossing 60 deg,,N3,summary,0.6168584313654452
+A1,3000,crossing 60 deg,,N3,avg_all_scales,0.5814443833323351
+A1,3000,crossing 60 deg,,N3,scale0,0.5333323178570661
+A1,3000,crossing 60 deg,,N3,scale1,0.6190936707267669
+A1,3000,crossing 60 deg,,N3,scale2,0.5436092083505002
+A1,3000,crossing 90 deg,,N3,summary,0.6396530997588211
+A1,3000,crossing 90 deg,,N3,avg_all_scales,0.6051366577257419
+A1,3000,crossing 90 deg,,N3,scale0,0.5333317655827605
+A1,3000,crossing 90 deg,,N3,scale1,0.6425650259411548
+A1,3000,crossing 90 deg,,N3,scale2,0.5541919409522026
+A1,3000,three-way crossing,,N3,summary,0.5515047452789583
+A1,3000,three-way crossing,,N3,avg_all_scales,0.5515047436640419
+A1,3000,three-way crossing,,N3,scale0,0.533354376982947
+A1,3000,three-way crossing,,N3,scale1,0.5492706508516868
+A1,3000,three-way crossing,,N3,scale2,0.5929939839971206
+A1,3000,"single fiber, weak",,U,summary,0.43637693682568557
+A1,3000,"single fiber, weak",,U,avg_all_scales,0.43637693682568557
+A1,3000,"single fiber, weak",,U,scale0,0.43637693682568557
+A1,3000,"single fiber, strong",,U,summary,0.3538168044207357
+A1,3000,"single fiber, strong",,U,avg_all_scales,0.3538168044207357
+A1,3000,"single fiber, strong",,U,scale0,0.3538168044207357
+A1,3000,dispersed fiber,,U,summary,0.4282257793931653
+A1,3000,dispersed fiber,,U,avg_all_scales,0.4282257793931653
+A1,3000,dispersed fiber,,U,scale0,0.4282257793931653
+A1,3000,planar (oblate),,U,summary,0.7869884848122988
+A1,3000,planar (oblate),,U,avg_all_scales,0.7869884848122988
+A1,3000,planar (oblate),,U,scale0,0.7869884848122988
+A1,3000,crossing 60 deg,,U,summary,0.5989429302416148
+A1,3000,crossing 60 deg,,U,avg_all_scales,0.5989429302416148
+A1,3000,crossing 60 deg,,U,scale0,0.5989429302416148
+A1,3000,crossing 90 deg,,U,summary,0.6710270591533656
+A1,3000,crossing 90 deg,,U,avg_all_scales,0.6710270591533656
+A1,3000,crossing 90 deg,,U,scale0,0.6710270591533656
+A1,3000,three-way crossing,,U,summary,0.5459979239377479
+A1,3000,three-way crossing,,U,avg_all_scales,0.5459979239377479
+A1,3000,three-way crossing,,U,scale0,0.5459979239377479
+A2,1500,fixed-spectrum family,,D,summary_min,0.45598264290820034
+A2,1500,fixed-spectrum family,,D,summary_max,0.6479946546245315
+A2,1500,fixed-spectrum family,,D,summary_range,0.1920120117163312
+A2,1500,fixed-spectrum family,,D,summary_spearman_vs_D,0.9999999999999998
+A2,1500,fixed-spectrum family,,D,avg_all_scales_min,0.45598264290820034
+A2,1500,fixed-spectrum family,,D,avg_all_scales_max,0.6479946546245315
+A2,1500,fixed-spectrum family,,D,avg_all_scales_range,0.1920120117163312
+A2,1500,fixed-spectrum family,,D,avg_all_scales_spearman_vs_D,0.9999999999999998
+A2,1500,fixed-spectrum family,,D,scale0_min,0.4445731726300578
+A2,1500,fixed-spectrum family,,D,scale0_max,0.6118169615806521
+A2,1500,fixed-spectrum family,,D,scale0_range,0.16724378895059433
+A2,1500,fixed-spectrum family,,D,scale0_spearman_vs_D,0.9198986883061677
+A2,1500,fixed-spectrum family,,D,scale1_min,0.4035980612140092
+A2,1500,fixed-spectrum family,,D,scale1_max,0.7910179704947402
+A2,1500,fixed-spectrum family,,D,scale1_range,0.387419909280731
+A2,1500,fixed-spectrum family,,D,scale1_spearman_vs_D,0.6903556663347291
+A2,1500,fixed-spectrum family,,D,scale2_min,0.4488255977927559
+A2,1500,fixed-spectrum family,,D,scale2_max,0.7472358275013071
+A2,1500,fixed-spectrum family,,D,scale2_range,0.29841022970855124
+A2,1500,fixed-spectrum family,,D,scale2_spearman_vs_D,0.022849551303096953
+A2,1500,fixed-spectrum family,,N2,summary_min,0.5444985348106166
+A2,1500,fixed-spectrum family,,N2,summary_max,0.6481303435060047
+A2,1500,fixed-spectrum family,,N2,summary_range,0.10363180869538813
+A2,1500,fixed-spectrum family,,N2,summary_spearman_vs_D,0.041126830820426924
+A2,1500,fixed-spectrum family,,N2,avg_all_scales_min,0.5349445598995624
+A2,1500,fixed-spectrum family,,N2,avg_all_scales_max,0.5499031511413435
+A2,1500,fixed-spectrum family,,N2,avg_all_scales_range,0.014958591241781116
+A2,1500,fixed-spectrum family,,N2,avg_all_scales_spearman_vs_D,0.04120590126286883
+A2,1500,fixed-spectrum family,,N2,scale0_min,0.5332830907083785
+A2,1500,fixed-spectrum family,,N2,scale0_max,0.5333744886118508
+A2,1500,fixed-spectrum family,,N2,scale0_range,9.139790347223453e-05
+A2,1500,fixed-spectrum family,,N2,scale0_spearman_vs_D,0.003374097023381064
+A2,1500,fixed-spectrum family,,N2,scale1_min,0.5439831418163894
+A2,1500,fixed-spectrum family,,N2,scale1_max,0.6483199286504806
+A2,1500,fixed-spectrum family,,N2,scale1_range,0.1043367868340912
+A2,1500,fixed-spectrum family,,N2,scale1_spearman_vs_D,0.04094075787129736
+A2,1500,fixed-spectrum family,,N2,scale2_min,0.5888163828457573
+A2,1500,fixed-spectrum family,,N2,scale2_max,0.6753868681034093
+A2,1500,fixed-spectrum family,,N2,scale2_range,0.08657048525765199
+A2,1500,fixed-spectrum family,,N2,scale2_spearman_vs_D,0.025043405127712817
+A2,1500,fixed-spectrum family,,N3,summary_min,0.38112731232294217
+A2,1500,fixed-spectrum family,,N3,summary_max,0.7709210490609295
+A2,1500,fixed-spectrum family,,N3,summary_range,0.38979373673798734
+A2,1500,fixed-spectrum family,,N3,summary_spearman_vs_D,0.9743628715851793
+A2,1500,fixed-spectrum family,,N3,avg_all_scales_min,0.4462287637639356
+A2,1500,fixed-spectrum family,,N3,avg_all_scales_max,0.669298542952936
+A2,1500,fixed-spectrum family,,N3,avg_all_scales_range,0.2230697791890004
+A2,1500,fixed-spectrum family,,N3,avg_all_scales_spearman_vs_D,0.9743628753351796
+A2,1500,fixed-spectrum family,,N3,scale0_min,0.5332830907083788
+A2,1500,fixed-spectrum family,,N3,scale0_max,0.5333744886118508
+A2,1500,fixed-spectrum family,,N3,scale0_range,9.139790347201249e-05
+A2,1500,fixed-spectrum family,,N3,scale0_spearman_vs_D,0.003374097023381064
+A2,1500,fixed-spectrum family,,N3,scale1_min,0.37896858265880695
+A2,1500,fixed-spectrum family,,N3,scale1_max,0.7724102889397874
+A2,1500,fixed-spectrum family,,N3,scale1_range,0.3934417062809804
+A2,1500,fixed-spectrum family,,N3,scale1_spearman_vs_D,0.9741755240109702
+A2,1500,fixed-spectrum family,,N3,scale2_min,0.4491286924731146
+A2,1500,fixed-spectrum family,,N3,scale2_max,0.7513819195316016
+A2,1500,fixed-spectrum family,,N3,scale2_range,0.302253227058487
+A2,1500,fixed-spectrum family,,N3,scale2_spearman_vs_D,0.022026957439184838
+A2,1500,fixed-spectrum family,,U,summary_min,0.3566982512217606
+A2,1500,fixed-spectrum family,,U,summary_max,0.7410378460160578
+A2,1500,fixed-spectrum family,,U,summary_range,0.38433959479429725
+A2,1500,fixed-spectrum family,,U,summary_spearman_vs_D,0.9735951390996961
+A2,1500,fixed-spectrum family,,U,avg_all_scales_min,0.3566982512217606
+A2,1500,fixed-spectrum family,,U,avg_all_scales_max,0.7410378460160578
+A2,1500,fixed-spectrum family,,U,avg_all_scales_range,0.38433959479429725
+A2,1500,fixed-spectrum family,,U,avg_all_scales_spearman_vs_D,0.9735951390996961
+A2,1500,fixed-spectrum family,,U,scale0_min,0.3566982512217606
+A2,1500,fixed-spectrum family,,U,scale0_max,0.7410378460160578
+A2,1500,fixed-spectrum family,,U,scale0_range,0.38433959479429725
+A2,1500,fixed-spectrum family,,U,scale0_spearman_vs_D,0.9735951390996961
+A3,1500,single,diffusivity,D,summary_delta,-0.002279503802811611
+A3,1500,single,diffusivity,D,summary_base,0.4557833825298234
+A3,1500,single,diffusivity,D,avg_all_scales_delta,-0.002279503802811611
+A3,1500,single,diffusivity,D,avg_all_scales_base,0.4557833825298234
+A3,1500,single,diffusivity,D,scale0_delta,-0.002808237437168404
+A3,1500,single,diffusivity,D,scale0_base,0.4689919132665331
+A3,1500,single,diffusivity,D,scale1_delta,0.004422353037556226
+A3,1500,single,diffusivity,D,scale1_base,0.3688173507382141
+A3,1500,single,diffusivity,D,scale2_delta,0.0024845942352557104
+A3,1500,single,diffusivity,D,scale2_base,0.33807188082651396
+A3,1500,single,radial,D,summary_delta,0.0009818142242252748
+A3,1500,single,radial,D,summary_base,0.4557833825298234
+A3,1500,single,radial,D,avg_all_scales_delta,0.0009818142242252748
+A3,1500,single,radial,D,avg_all_scales_base,0.4557833825298234
+A3,1500,single,radial,D,scale0_delta,0.0012182461257967958
+A3,1500,single,radial,D,scale0_base,0.4689919132665331
+A3,1500,single,radial,D,scale1_delta,-0.002082115248445815
+A3,1500,single,radial,D,scale1_base,0.3688173507382141
+A3,1500,single,radial,D,scale2_delta,-0.000905668549026073
+A3,1500,single,radial,D,scale2_base,0.33807188082651396
+A3,1500,single,axial,D,summary_delta,0.002789991607146214
+A3,1500,single,axial,D,summary_base,0.4557833825298234
+A3,1500,single,axial,D,avg_all_scales_delta,0.002789991607146214
+A3,1500,single,axial,D,avg_all_scales_base,0.4557833825298234
+A3,1500,single,axial,D,scale0_delta,0.003474366865878764
+A3,1500,single,axial,D,scale0_base,0.4689919132665331
+A3,1500,single,axial,D,scale1_delta,-0.0061955283913170955
+A3,1500,single,axial,D,scale1_base,0.3688173507382141
+A3,1500,single,axial,D,scale2_delta,-0.0022490420858050086
+A3,1500,single,axial,D,scale2_base,0.33807188082651396
+A3,1500,single,dispersion,D,summary_delta,0.0028703592085915774
+A3,1500,single,dispersion,D,summary_base,0.4557833825298234
+A3,1500,single,dispersion,D,avg_all_scales_delta,0.0028703592085915774
+A3,1500,single,dispersion,D,avg_all_scales_base,0.4557833825298234
+A3,1500,single,dispersion,D,scale0_delta,0.003603450586945889
+A3,1500,single,dispersion,D,scale0_base,0.4689919132665331
+A3,1500,single,dispersion,D,scale1_delta,-0.006660309498859207
+A3,1500,single,dispersion,D,scale1_base,0.3688173507382141
+A3,1500,single,dispersion,D,scale2_delta,-0.00295889759561041
+A3,1500,single,dispersion,D,scale2_base,0.33807188082651396
+A3,1500,single,free water,D,summary_delta,-3.8247272016178613e-10
+A3,1500,single,free water,D,summary_base,0.4557833825298234
+A3,1500,single,free water,D,avg_all_scales_delta,-3.8247272016178613e-10
+A3,1500,single,free water,D,avg_all_scales_base,0.4557833825298234
+A3,1500,single,free water,D,scale0_delta,-7.338215590735331e-10
+A3,1500,single,free water,D,scale0_base,0.4689919132665331
+A3,1500,single,free water,D,scale1_delta,2.9286535419004167e-09
+A3,1500,single,free water,D,scale1_base,0.3688173507382141
+A3,1500,single,free water,D,scale2_delta,1.0270473915774403e-08
+A3,1500,single,free water,D,scale2_base,0.33807188082651396
+A3,1500,single,crossing loss,D,summary_delta,0.0
+A3,1500,single,crossing loss,D,summary_base,0.4557833825298234
+A3,1500,single,crossing loss,D,avg_all_scales_delta,0.0
+A3,1500,single,crossing loss,D,avg_all_scales_base,0.4557833825298234
+A3,1500,single,crossing loss,D,scale0_delta,0.0
+A3,1500,single,crossing loss,D,scale0_base,0.4689919132665331
+A3,1500,single,crossing loss,D,scale1_delta,0.0
+A3,1500,single,crossing loss,D,scale1_base,0.3688173507382141
+A3,1500,single,crossing loss,D,scale2_delta,0.0
+A3,1500,single,crossing loss,D,scale2_base,0.33807188082651396
+A3,1500,cross60,diffusivity,D,summary_delta,0.0005533719689845285
+A3,1500,cross60,diffusivity,D,summary_base,0.543767752932411
+A3,1500,cross60,diffusivity,D,avg_all_scales_delta,0.0005533719689845285
+A3,1500,cross60,diffusivity,D,avg_all_scales_base,0.543767752932411
+A3,1500,cross60,diffusivity,D,scale0_delta,0.00015681288284330464
+A3,1500,cross60,diffusivity,D,scale0_base,0.5348058499491861
+A3,1500,cross60,diffusivity,D,scale1_delta,0.0014508528632817264
+A3,1500,cross60,diffusivity,D,scale1_base,0.6097461663614648
+A3,1500,cross60,diffusivity,D,scale2_delta,0.00020187983340902438
+A3,1500,cross60,diffusivity,D,scale2_base,0.5590418968355141
+A3,1500,cross60,radial,D,summary_delta,-0.00024194185883974484
+A3,1500,cross60,radial,D,summary_base,0.543767752932411
+A3,1500,cross60,radial,D,avg_all_scales_delta,-0.00024194185883974484
+A3,1500,cross60,radial,D,avg_all_scales_base,0.543767752932411
+A3,1500,cross60,radial,D,scale0_delta,-6.564737820935473e-05
+A3,1500,cross60,radial,D,scale0_base,0.5348058499491861
+A3,1500,cross60,radial,D,scale1_delta,-0.0007052156079486727
+A3,1500,cross60,radial,D,scale1_base,0.6097461663614648
+A3,1500,cross60,radial,D,scale2_delta,-0.00018006799225900316
+A3,1500,cross60,radial,D,scale2_base,0.5590418968355141
+A3,1500,cross60,axial,D,summary_delta,-0.0006928157657988265
+A3,1500,cross60,axial,D,summary_base,0.543767752932411
+A3,1500,cross60,axial,D,avg_all_scales_delta,-0.0006928157657988265
+A3,1500,cross60,axial,D,avg_all_scales_base,0.543767752932411
+A3,1500,cross60,axial,D,scale0_delta,-0.00018340947828443532
+A3,1500,cross60,axial,D,scale0_base,0.5348058499491861
+A3,1500,cross60,axial,D,scale1_delta,-0.002138189599234175
+A3,1500,cross60,axial,D,scale1_base,0.6097461663614648
+A3,1500,cross60,axial,D,scale2_delta,-0.000661710789044645
+A3,1500,cross60,axial,D,scale2_base,0.5590418968355141
+A3,1500,cross60,dispersion,D,summary_delta,-0.0007093100825961152
+A3,1500,cross60,dispersion,D,summary_base,0.543767752932411
+A3,1500,cross60,dispersion,D,avg_all_scales_delta,-0.0007093100825961152
+A3,1500,cross60,dispersion,D,avg_all_scales_base,0.543767752932411
+A3,1500,cross60,dispersion,D,scale0_delta,-0.0001811695241180633
+A3,1500,cross60,dispersion,D,scale0_base,0.5348058499491861
+A3,1500,cross60,dispersion,D,scale1_delta,-0.002184776437675673
+A3,1500,cross60,dispersion,D,scale1_base,0.6097461663614648
+A3,1500,cross60,dispersion,D,scale2_delta,-0.001181076325640129
+A3,1500,cross60,dispersion,D,scale2_base,0.5590418968355141
+A3,1500,cross60,free water,D,summary_delta,3.989660157799335e-09
+A3,1500,cross60,free water,D,summary_base,0.543767752932411
+A3,1500,cross60,free water,D,avg_all_scales_delta,3.989660157799335e-09
+A3,1500,cross60,free water,D,avg_all_scales_base,0.543767752932411
+A3,1500,cross60,free water,D,scale0_delta,1.743374999918501e-09
+A3,1500,cross60,free water,D,scale0_base,0.5348058499491861
+A3,1500,cross60,free water,D,scale1_delta,1.5872421488261068e-08
+A3,1500,cross60,free water,D,scale1_base,0.6097461663614648
+A3,1500,cross60,free water,D,scale2_delta,1.1003516886542997e-07
+A3,1500,cross60,free water,D,scale2_base,0.5590418968355141
+A3,1500,cross60,crossing loss,D,summary_delta,-0.014344295810496677
+A3,1500,cross60,crossing loss,D,summary_base,0.543767752932411
+A3,1500,cross60,crossing loss,D,avg_all_scales_delta,-0.014344295810496677
+A3,1500,cross60,crossing loss,D,avg_all_scales_base,0.543767752932411
+A3,1500,cross60,crossing loss,D,scale0_delta,-0.011522693163456443
+A3,1500,cross60,crossing loss,D,scale0_base,0.5348058499491861
+A3,1500,cross60,crossing loss,D,scale1_delta,-0.03487624727033711
+A3,1500,cross60,crossing loss,D,scale1_base,0.6097461663614648
+A3,1500,cross60,crossing loss,D,scale2_delta,-0.032040710668720274
+A3,1500,cross60,crossing loss,D,scale2_base,0.5590418968355141
+A3,1500,cross90,diffusivity,D,summary_delta,-0.0001629611234710282
+A3,1500,cross90,diffusivity,D,summary_base,0.5521742358231243
+A3,1500,cross90,diffusivity,D,avg_all_scales_delta,-0.0001629611234710282
+A3,1500,cross90,diffusivity,D,avg_all_scales_base,0.5521742358231243
+A3,1500,cross90,diffusivity,D,scale0_delta,0.0009003287878968091
+A3,1500,cross90,diffusivity,D,scale0_base,0.5499795919493444
+A3,1500,cross90,diffusivity,D,scale1_delta,-0.004932023155175158
+A3,1500,cross90,diffusivity,D,scale1_base,0.5681372359056808
+A3,1500,cross90,diffusivity,D,scale2_delta,0.00019886018795212124
+A3,1500,cross90,diffusivity,D,scale2_base,0.4530900161257937
+A3,1500,cross90,radial,D,summary_delta,5.173674161595976e-05
+A3,1500,cross90,radial,D,summary_base,0.5521742358231243
+A3,1500,cross90,radial,D,avg_all_scales_delta,5.173674161595976e-05
+A3,1500,cross90,radial,D,avg_all_scales_base,0.5521742358231243
+A3,1500,cross90,radial,D,scale0_delta,-0.00038738617196876213
+A3,1500,cross90,radial,D,scale0_base,0.5499795919493444
+A3,1500,cross90,radial,D,scale1_delta,0.002164305576990766
+A3,1500,cross90,radial,D,scale1_base,0.5681372359056808
+A3,1500,cross90,radial,D,scale2_delta,0.00011512827410220527
+A3,1500,cross90,radial,D,scale2_base,0.4530900161257937
+A3,1500,cross90,axial,D,summary_delta,0.0001146297980521016
+A3,1500,cross90,axial,D,summary_base,0.5521742358231243
+A3,1500,cross90,axial,D,avg_all_scales_delta,0.0001146297980521016
+A3,1500,cross90,axial,D,avg_all_scales_base,0.5521742358231243
+A3,1500,cross90,axial,D,scale0_delta,-0.0010994888819433335
+A3,1500,cross90,axial,D,scale0_base,0.5499795919493444
+A3,1500,cross90,axial,D,scale1_delta,0.00619474361416017
+A3,1500,cross90,axial,D,scale1_base,0.5681372359056808
+A3,1500,cross90,axial,D,scale2_delta,0.000658473653427416
+A3,1500,cross90,axial,D,scale2_base,0.4530900161257937
+A3,1500,cross90,dispersion,D,summary_delta,0.00010120155103732209
+A3,1500,cross90,dispersion,D,summary_base,0.5521742358231243
+A3,1500,cross90,dispersion,D,avg_all_scales_delta,0.00010120155103732209
+A3,1500,cross90,dispersion,D,avg_all_scales_base,0.5521742358231243
+A3,1500,cross90,dispersion,D,scale0_delta,-0.0011431809940097848
+A3,1500,cross90,dispersion,D,scale0_base,0.5499795919493444
+A3,1500,cross90,dispersion,D,scale1_delta,0.006273024377900671
+A3,1500,cross90,dispersion,D,scale1_base,0.5681372359056808
+A3,1500,cross90,dispersion,D,scale2_delta,0.0013984671120989
+A3,1500,cross90,dispersion,D,scale2_base,0.4530900161257937
+A3,1500,cross90,free water,D,summary_delta,-2.063417325892658e-09
+A3,1500,cross90,free water,D,summary_base,0.5521742358231243
+A3,1500,cross90,free water,D,avg_all_scales_delta,-2.063417325892658e-09
+A3,1500,cross90,free water,D,avg_all_scales_base,0.5521742358231243
+A3,1500,cross90,free water,D,scale0_delta,-4.347497029044689e-09
+A3,1500,cross90,free water,D,scale0_base,0.5499795919493444
+A3,1500,cross90,free water,D,scale1_delta,7.662555145948602e-09
+A3,1500,cross90,free water,D,scale1_base,0.5681372359056808
+A3,1500,cross90,free water,D,scale2_delta,8.622787261991505e-09
+A3,1500,cross90,free water,D,scale2_base,0.4530900161257937
+A3,1500,cross90,crossing loss,D,summary_delta,-0.026974475620261007
+A3,1500,cross90,crossing loss,D,summary_base,0.5521742358231243
+A3,1500,cross90,crossing loss,D,avg_all_scales_delta,-0.026974475620261007
+A3,1500,cross90,crossing loss,D,avg_all_scales_base,0.5521742358231243
+A3,1500,cross90,crossing loss,D,scale0_delta,-0.02671623283708524
+A3,1500,cross90,crossing loss,D,scale0_base,0.5499795919493444
+A3,1500,cross90,crossing loss,D,scale1_delta,-0.028480449021983767
+A3,1500,cross90,crossing loss,D,scale1_base,0.5681372359056808
+A3,1500,cross90,crossing loss,D,scale2_delta,-0.015680036786875573
+A3,1500,cross90,crossing loss,D,scale2_base,0.4530900161257937
+A3,1500,single,diffusivity,N2,summary_delta,-0.004500136876922078
+A3,1500,single,diffusivity,N2,summary_base,0.5048427366672699
+A3,1500,single,diffusivity,N2,avg_all_scales_delta,-0.0003872972976484146
+A3,1500,single,diffusivity,N2,avg_all_scales_base,0.5318352991226032
+A3,1500,single,diffusivity,N2,scale0_delta,2.319033853837027e-12
+A3,1500,single,diffusivity,N2,scale0_base,0.5333319817931563
+A3,1500,single,diffusivity,N2,scale1_delta,-0.004706050257236805
+A3,1500,single,diffusivity,N2,scale1_base,0.5032862034143912
+A3,1500,single,diffusivity,N2,scale2_delta,-1.4820443094976099e-08
+A3,1500,single,diffusivity,N2,scale2_base,0.6358889868255553
+A3,1500,single,radial,N2,summary_delta,0.0019493290356754622
+A3,1500,single,radial,N2,summary_base,0.5048427366672699
+A3,1500,single,radial,N2,avg_all_scales_delta,0.0001535408638813074
+A3,1500,single,radial,N2,avg_all_scales_base,0.5318352991226032
+A3,1500,single,radial,N2,scale0_delta,6.330491686412643e-13
+A3,1500,single,radial,N2,scale0_base,0.5333319817931563
+A3,1500,single,radial,N2,scale1_delta,0.0020331052987971887
+A3,1500,single,radial,N2,scale1_base,0.5032862034143912
+A3,1500,single,radial,N2,scale2_delta,7.403974322528484e-09
+A3,1500,single,radial,N2,scale2_base,0.6358889868255553
+A3,1500,single,axial,N2,summary_delta,0.005554109201269197
+A3,1500,single,axial,N2,summary_base,0.5048427366672699
+A3,1500,single,axial,N2,avg_all_scales_delta,0.0004156970934920956
+A3,1500,single,axial,N2,avg_all_scales_base,0.5318352991226032
+A3,1500,single,axial,N2,scale0_delta,-2.7846613903648176e-12
+A3,1500,single,axial,N2,scale0_base,0.5333319817931563
+A3,1500,single,axial,N2,scale1_delta,0.0057845384360444285
+A3,1500,single,axial,N2,scale1_base,0.5032862034143912
+A3,1500,single,axial,N2,scale2_delta,2.127841725041435e-08
+A3,1500,single,axial,N2,scale2_base,0.6358889868255553
+A3,1500,single,dispersion,N2,summary_delta,0.00840830975554252
+A3,1500,single,dispersion,N2,summary_base,0.5048427366672699
+A3,1500,single,dispersion,N2,avg_all_scales_delta,0.0005551139087522916
+A3,1500,single,dispersion,N2,avg_all_scales_base,0.5318352991226032
+A3,1500,single,dispersion,N2,scale0_delta,-1.0352430779292376e-07
+A3,1500,single,dispersion,N2,scale0_base,0.5333319817931563
+A3,1500,single,dispersion,N2,scale1_delta,0.00874757309109997
+A3,1500,single,dispersion,N2,scale1_base,0.5032862034143912
+A3,1500,single,dispersion,N2,scale2_delta,-4.167790733644594e-06
+A3,1500,single,dispersion,N2,scale2_base,0.6358889868255553
+A3,1500,single,free water,N2,summary_delta,-1.956529338542623e-08
+A3,1500,single,free water,N2,summary_base,0.5048427366672699
+A3,1500,single,free water,N2,avg_all_scales_delta,-1.0734881872309643e-09
+A3,1500,single,free water,N2,avg_all_scales_base,0.5318352991226032
+A3,1500,single,free water,N2,scale0_delta,5.913047829153584e-13
+A3,1500,single,free water,N2,scale0_base,0.5333319817931563
+A3,1500,single,free water,N2,scale1_delta,-2.043144031738109e-08
+A3,1500,single,free water,N2,scale1_base,0.5032862034143912
+A3,1500,single,free water,N2,scale2_delta,4.42621939100718e-10
+A3,1500,single,free water,N2,scale2_base,0.6358889868255553
+A3,1500,single,crossing loss,N2,summary_delta,0.0
+A3,1500,single,crossing loss,N2,summary_base,0.5048427366672699
+A3,1500,single,crossing loss,N2,avg_all_scales_delta,0.0
+A3,1500,single,crossing loss,N2,avg_all_scales_base,0.5318352991226032
+A3,1500,single,crossing loss,N2,scale0_delta,0.0
+A3,1500,single,crossing loss,N2,scale0_base,0.5333319817931563
+A3,1500,single,crossing loss,N2,scale1_delta,0.0
+A3,1500,single,crossing loss,N2,scale1_base,0.5032862034143912
+A3,1500,single,crossing loss,N2,scale2_delta,0.0
+A3,1500,single,crossing loss,N2,scale2_base,0.6358889868255553
+A3,1500,cross60,diffusivity,N2,summary_delta,-0.0006765640736079437
+A3,1500,cross60,diffusivity,N2,summary_base,0.547653717594319
+A3,1500,cross60,diffusivity,N2,avg_all_scales_delta,2.4305214672226683e-05
+A3,1500,cross60,diffusivity,N2,avg_all_scales_base,0.5339830326117623
+A3,1500,cross60,diffusivity,N2,scale0_delta,1.2270262583768954e-10
+A3,1500,cross60,diffusivity,N2,scale0_base,0.5333439532089151
+A3,1500,cross60,diffusivity,N2,scale1_delta,-0.0008588422275481733
+A3,1500,cross60,diffusivity,N2,scale1_base,0.5458923658829484
+A3,1500,cross60,diffusivity,N2,scale2_delta,4.0812901499154286e-05
+A3,1500,cross60,diffusivity,N2,scale2_base,0.6316340200377236
+A3,1500,cross60,radial,N2,summary_delta,0.00031405723813071607
+A3,1500,cross60,radial,N2,summary_base,0.547653717594319
+A3,1500,cross60,radial,N2,avg_all_scales_delta,-1.053065135792064e-05
+A3,1500,cross60,radial,N2,avg_all_scales_base,0.5339830326117623
+A3,1500,cross60,radial,N2,scale0_delta,-4.9387272049727926e-11
+A3,1500,cross60,radial,N2,scale0_base,0.5333439532089151
+A3,1500,cross60,radial,N2,scale1_delta,0.0003900166026215013
+A3,1500,cross60,radial,N2,scale1_base,0.5458923658829484
+A3,1500,cross60,radial,N2,scale2_delta,-1.7352551304639086e-05
+A3,1500,cross60,radial,N2,scale2_base,0.6316340200377236
+A3,1500,cross60,axial,N2,summary_delta,0.00092822871633369
+A3,1500,cross60,axial,N2,summary_base,0.547653717594319
+A3,1500,cross60,axial,N2,avg_all_scales_delta,-3.0175466277926333e-05
+A3,1500,cross60,axial,N2,avg_all_scales_base,0.5339830326117623
+A3,1500,cross60,axial,N2,scale0_delta,-1.3455225822411876e-10
+A3,1500,cross60,axial,N2,scale0_base,0.5333439532089151
+A3,1500,cross60,axial,N2,scale1_delta,0.0011398993422940817
+A3,1500,cross60,axial,N2,scale1_base,0.5458923658829484
+A3,1500,cross60,axial,N2,scale2_delta,-4.89604245178521e-05
+A3,1500,cross60,axial,N2,scale2_base,0.6316340200377236
+A3,1500,cross60,dispersion,N2,summary_delta,0.0014302800118656256
+A3,1500,cross60,dispersion,N2,summary_base,0.547653717594319
+A3,1500,cross60,dispersion,N2,avg_all_scales_delta,-1.3872239321588431e-05
+A3,1500,cross60,dispersion,N2,avg_all_scales_base,0.5339830326117623
+A3,1500,cross60,dispersion,N2,scale0_delta,-2.6133490371726964e-08
+A3,1500,cross60,dispersion,N2,scale0_base,0.5333439532089151
+A3,1500,cross60,dispersion,N2,scale1_delta,0.0017456239480067026
+A3,1500,cross60,dispersion,N2,scale1_base,0.5458923658829484
+A3,1500,cross60,dispersion,N2,scale2_delta,-9.483223405359897e-05
+A3,1500,cross60,dispersion,N2,scale2_base,0.6316340200377236
+A3,1500,cross60,free water,N2,summary_delta,4.025147237740612e-08
+A3,1500,cross60,free water,N2,summary_base,0.547653717594319
+A3,1500,cross60,free water,N2,avg_all_scales_delta,1.8038893712102322e-09
+A3,1500,cross60,free water,N2,avg_all_scales_base,0.5339830326117623
+A3,1500,cross60,free water,N2,scale0_delta,-1.80855330711438e-13
+A3,1500,cross60,free water,N2,scale0_base,0.5333439532089151
+A3,1500,cross60,free water,N2,scale1_delta,4.065448711010333e-08
+A3,1500,cross60,free water,N2,scale1_base,0.5458923658829484
+A3,1500,cross60,free water,N2,scale2_delta,9.131318812194422e-09
+A3,1500,cross60,free water,N2,scale2_base,0.6316340200377236
+A3,1500,cross60,crossing loss,N2,summary_delta,-0.01285112989000381
+A3,1500,cross60,crossing loss,N2,summary_base,0.547653717594319
+A3,1500,cross60,crossing loss,N2,avg_all_scales_delta,-0.000571690291007565
+A3,1500,cross60,crossing loss,N2,avg_all_scales_base,0.5339830326117623
+A3,1500,cross60,crossing loss,N2,scale0_delta,1.0637566595361747e-06
+A3,1500,cross60,crossing loss,N2,scale0_base,0.5333439532089151
+A3,1500,cross60,crossing loss,N2,scale1_delta,-0.013020780480080818
+A3,1500,cross60,crossing loss,N2,scale1_base,0.5458923658829484
+A3,1500,cross60,crossing loss,N2,scale2_delta,0.0005656224428650658
+A3,1500,cross60,crossing loss,N2,scale2_base,0.6316340200377236
+A3,1500,cross90,diffusivity,N2,summary_delta,-0.002083483629872984
+A3,1500,cross90,diffusivity,N2,summary_base,0.552170331763005
+A3,1500,cross90,diffusivity,N2,avg_all_scales_delta,-9.099369126397416e-05
+A3,1500,cross90,diffusivity,N2,avg_all_scales_base,0.5356041440494089
+A3,1500,cross90,diffusivity,N2,scale0_delta,1.5469003855628216e-10
+A3,1500,cross90,diffusivity,N2,scale0_base,0.5333340327725369
+A3,1500,cross90,diffusivity,N2,scale1_delta,-0.002129120433784548
+A3,1500,cross90,diffusivity,N2,scale1_base,0.5518440889719924
+A3,1500,cross90,diffusivity,N2,scale2_delta,-2.4347254007350827e-06
+A3,1500,cross90,diffusivity,N2,scale2_base,0.6036282385041046
+A3,1500,cross90,radial,N2,summary_delta,0.0009009211197265055
+A3,1500,cross90,radial,N2,summary_base,0.552170331763005
+A3,1500,cross90,radial,N2,avg_all_scales_delta,2.8302232780608172e-05
+A3,1500,cross90,radial,N2,avg_all_scales_base,0.5356041440494089
+A3,1500,cross90,radial,N2,scale0_delta,-6.171818611733215e-11
+A3,1500,cross90,radial,N2,scale0_base,0.5333340327725369
+A3,1500,cross90,radial,N2,scale1_delta,0.000919403075691605
+A3,1500,cross90,radial,N2,scale1_base,0.5518440889719924
+A3,1500,cross90,radial,N2,scale2_delta,1.0845942418624688e-06
+A3,1500,cross90,radial,N2,scale2_base,0.6036282385041046
+A3,1500,cross90,axial,N2,summary_delta,0.002564584692626881
+A3,1500,cross90,axial,N2,summary_base,0.552170331763005
+A3,1500,cross90,axial,N2,avg_all_scales_delta,6.364910143685787e-05
+A3,1500,cross90,axial,N2,avg_all_scales_base,0.5356041440494089
+A3,1500,cross90,axial,N2,scale0_delta,-1.6944745606650713e-10
+A3,1500,cross90,axial,N2,scale0_base,0.5333340327725369
+A3,1500,cross90,axial,N2,scale1_delta,0.0026152885819562544
+A3,1500,cross90,axial,N2,scale1_base,0.5518440889719924
+A3,1500,cross90,axial,N2,scale2_delta,3.1296543577807867e-06
+A3,1500,cross90,axial,N2,scale2_base,0.6036282385041046
+A3,1500,cross90,dispersion,N2,summary_delta,0.003886909010952899
+A3,1500,cross90,dispersion,N2,summary_base,0.552170331763005
+A3,1500,cross90,dispersion,N2,avg_all_scales_delta,0.00019701366103597184
+A3,1500,cross90,dispersion,N2,avg_all_scales_base,0.5356041440494089
+A3,1500,cross90,dispersion,N2,scale0_delta,-2.383561725771699e-08
+A3,1500,cross90,dispersion,N2,scale0_base,0.5333340327725369
+A3,1500,cross90,dispersion,N2,scale1_delta,0.00396151501484443
+A3,1500,cross90,dispersion,N2,scale1_base,0.5518440889719924
+A3,1500,cross90,dispersion,N2,scale2_delta,1.7074405124217762e-06
+A3,1500,cross90,dispersion,N2,scale2_base,0.6036282385041046
+A3,1500,cross90,free water,N2,summary_delta,1.8002747625978088e-08
+A3,1500,cross90,free water,N2,summary_base,0.552170331763005
+A3,1500,cross90,free water,N2,avg_all_scales_delta,1.7097144811017984e-09
+A3,1500,cross90,free water,N2,avg_all_scales_base,0.5356041440494089
+A3,1500,cross90,free water,N2,scale0_delta,-4.560796185160143e-13
+A3,1500,cross90,free water,N2,scale0_base,0.5333340327725369
+A3,1500,cross90,free water,N2,scale1_delta,1.814837424785054e-08
+A3,1500,cross90,free water,N2,scale1_base,0.5518440889719924
+A3,1500,cross90,free water,N2,scale2_delta,3.665634840110954e-08
+A3,1500,cross90,free water,N2,scale2_base,0.6036282385041046
+A3,1500,cross90,crossing loss,N2,summary_delta,-0.004808380872381224
+A3,1500,cross90,crossing loss,N2,summary_base,0.552170331763005
+A3,1500,cross90,crossing loss,N2,avg_all_scales_delta,-0.0007260497049986769
+A3,1500,cross90,crossing loss,N2,avg_all_scales_base,0.5356041440494089
+A3,1500,cross90,crossing loss,N2,scale0_delta,4.495339508414631e-07
+A3,1500,cross90,crossing loss,N2,scale0_base,0.5333340327725369
+A3,1500,cross90,crossing loss,N2,scale1_delta,-0.00491748477210463
+A3,1500,cross90,crossing loss,N2,scale1_base,0.5518440889719924
+A3,1500,cross90,crossing loss,N2,scale2_delta,0.008297008987564802
+A3,1500,cross90,crossing loss,N2,scale2_base,0.6036282385041046
+A3,1500,single,diffusivity,N3,summary_delta,-0.0018108234332003814
+A3,1500,single,diffusivity,N3,summary_base,0.32517574607114264
+A3,1500,single,diffusivity,N3,avg_all_scales_delta,-0.0014331398644182869
+A3,1500,single,diffusivity,N3,avg_all_scales_base,0.4237860460160082
+A3,1500,single,diffusivity,N3,scale0_delta,2.3189228315345645e-12
+A3,1500,single,diffusivity,N3,scale0_base,0.5333319817931562
+A3,1500,single,diffusivity,N3,scale1_delta,-0.0018468862898244343
+A3,1500,single,diffusivity,N3,scale1_base,0.3250960064469519
+A3,1500,single,diffusivity,N3,scale2_delta,0.0030160978274763606
+A3,1500,single,diffusivity,N3,scale2_base,0.34047352507161344
+A3,1500,single,radial,N3,summary_delta,0.000993169017428186
+A3,1500,single,radial,N3,summary_base,0.32517574607114264
+A3,1500,single,radial,N3,avg_all_scales_delta,0.0007222379180563676
+A3,1500,single,radial,N3,avg_all_scales_base,0.4237860460160082
+A3,1500,single,radial,N3,scale0_delta,6.329381463388017e-13
+A3,1500,single,radial,N3,scale0_base,0.5333319817931562
+A3,1500,single,radial,N3,scale1_delta,0.0010073978202533862
+A3,1500,single,radial,N3,scale1_base,0.3250960064469519
+A3,1500,single,radial,N3,scale2_delta,-0.0011726527343395299
+A3,1500,single,radial,N3,scale2_base,0.34047352507161344
+A3,1500,single,axial,N3,summary_delta,0.0031720395745920005
+A3,1500,single,axial,N3,summary_base,0.32517574607114264
+A3,1500,single,axial,N3,avg_all_scales_delta,0.00222307984550818
+A3,1500,single,axial,N3,avg_all_scales_base,0.4237860460160082
+A3,1500,single,axial,N3,scale0_delta,-2.78477241266728e-12
+A3,1500,single,axial,N3,scale0_base,0.5333319817931562
+A3,1500,single,axial,N3,scale1_delta,0.0032101855730123363
+A3,1500,single,axial,N3,scale1_base,0.3250960064469519
+A3,1500,single,axial,N3,scale2_delta,-0.0030665283775895835
+A3,1500,single,axial,N3,scale2_base,0.34047352507161344
+A3,1500,single,dispersion,N3,summary_delta,0.0029453444264027073
+A3,1500,single,dispersion,N3,summary_base,0.32517574607114264
+A3,1500,single,dispersion,N3,avg_all_scales_delta,0.0021298338398592076
+A3,1500,single,dispersion,N3,avg_all_scales_base,0.4237860460160082
+A3,1500,single,dispersion,N3,scale0_delta,-1.0352430790394607e-07
+A3,1500,single,dispersion,N3,scale0_base,0.5333319817931562
+A3,1500,single,dispersion,N3,scale1_delta,0.0029885489237900797
+A3,1500,single,dispersion,N3,scale1_base,0.3250960064469519
+A3,1500,single,dispersion,N3,scale2_delta,-0.004262233574753749
+A3,1500,single,dispersion,N3,scale2_base,0.34047352507161344
+A3,1500,single,free water,N3,summary_delta,2.1141458583784356e-09
+A3,1500,single,free water,N3,summary_base,0.32517574607114264
+A3,1500,single,free water,N3,avg_all_scales_delta,9.44234468391869e-10
+A3,1500,single,free water,N3,avg_all_scales_base,0.4237860460160082
+A3,1500,single,free water,N3,scale0_delta,5.913047829153584e-13
+A3,1500,single,free water,N3,scale0_base,0.5333319817931562
+A3,1500,single,free water,N3,scale1_delta,2.048975544788334e-09
+A3,1500,single,free water,N3,scale1_base,0.3250960064469519
+A3,1500,single,free water,N3,scale2_delta,1.2893862089136121e-08
+A3,1500,single,free water,N3,scale2_base,0.34047352507161344
+A3,1500,single,crossing loss,N3,summary_delta,0.0
+A3,1500,single,crossing loss,N3,summary_base,0.32517574607114264
+A3,1500,single,crossing loss,N3,avg_all_scales_delta,0.0
+A3,1500,single,crossing loss,N3,avg_all_scales_base,0.4237860460160082
+A3,1500,single,crossing loss,N3,scale0_delta,0.0
+A3,1500,single,crossing loss,N3,scale0_base,0.5333319817931562
+A3,1500,single,crossing loss,N3,scale1_delta,0.0
+A3,1500,single,crossing loss,N3,scale1_base,0.3250960064469519
+A3,1500,single,crossing loss,N3,scale2_delta,0.0
+A3,1500,single,crossing loss,N3,scale2_base,0.34047352507161344
+A3,1500,cross60,diffusivity,N3,summary_delta,0.0017619520614038375
+A3,1500,cross60,diffusivity,N3,summary_base,0.5615001692183716
+A3,1500,cross60,diffusivity,N3,avg_all_scales_delta,0.0009801438850247646
+A3,1500,cross60,diffusivity,N3,avg_all_scales_base,0.5480507957698266
+A3,1500,cross60,diffusivity,N3,scale0_delta,1.2270251481538708e-10
+A3,1500,cross60,diffusivity,N3,scale0_base,0.5333439532089153
+A3,1500,cross60,diffusivity,N3,scale1_delta,0.0017739569653755227
+A3,1500,cross60,diffusivity,N3,scale1_base,0.5615116290152563
+A3,1500,cross60,diffusivity,N3,scale2_delta,-8.711185189091974e-05
+A3,1500,cross60,diffusivity,N3,scale2_base,0.5592787596642783
+A3,1500,cross60,radial,N3,summary_delta,-0.0007674482924685533
+A3,1500,cross60,radial,N3,summary_base,0.5615001692183716
+A3,1500,cross60,radial,N3,avg_all_scales_delta,-0.00042385723738913583
+A3,1500,cross60,radial,N3,avg_all_scales_base,0.5480507957698266
+A3,1500,cross60,radial,N3,scale0_delta,-4.9387272049727926e-11
+A3,1500,cross60,radial,N3,scale0_base,0.5333439532089153
+A3,1500,cross60,radial,N3,scale1_delta,-0.0007714733608863433
+A3,1500,cross60,radial,N3,scale1_base,0.5615116290152563
+A3,1500,cross60,radial,N3,scale2_delta,-5.981072026739476e-05
+A3,1500,cross60,radial,N3,scale2_base,0.5592787596642783
+A3,1500,cross60,axial,N3,summary_delta,-0.0021916884973434136
+A3,1500,cross60,axial,N3,summary_base,0.5615001692183716
+A3,1500,cross60,axial,N3,avg_all_scales_delta,-0.0012058118635668302
+A3,1500,cross60,axial,N3,avg_all_scales_base,0.5480507957698266
+A3,1500,cross60,axial,N3,scale0_delta,-1.3455236924642122e-10
+A3,1500,cross60,axial,N3,scale0_base,0.5333439532089153
+A3,1500,cross60,axial,N3,scale1_delta,-0.002201541051611522
+A3,1500,cross60,axial,N3,scale1_base,0.5615116290152563
+A3,1500,cross60,axial,N3,scale2_delta,-0.0003293076767096892
+A3,1500,cross60,axial,N3,scale2_base,0.5592787596642783
+A3,1500,cross60,dispersion,N3,summary_delta,-0.002180254228359102
+A3,1500,cross60,dispersion,N3,summary_base,0.5615001692183716
+A3,1500,cross60,dispersion,N3,avg_all_scales_delta,-0.0012029589846938027
+A3,1500,cross60,dispersion,N3,avg_all_scales_base,0.5480507957698266
+A3,1500,cross60,dispersion,N3,scale0_delta,-2.613349070479387e-08
+A3,1500,cross60,dispersion,N3,scale0_base,0.5333439532089153
+A3,1500,cross60,dispersion,N3,scale1_delta,-0.0021885168244478725
+A3,1500,cross60,dispersion,N3,scale1_base,0.5615116290152563
+A3,1500,cross60,dispersion,N3,scale2_delta,-0.0006898626838867106
+A3,1500,cross60,dispersion,N3,scale2_base,0.5592787596642783
+A3,1500,cross60,free water,N3,summary_delta,3.1541886880148695e-09
+A3,1500,cross60,free water,N3,summary_base,0.5615001692183716
+A3,1500,cross60,free water,N3,avg_all_scales_delta,1.6537301528174453e-09
+A3,1500,cross60,free water,N3,avg_all_scales_base,0.5480507957698266
+A3,1500,cross60,free water,N3,scale0_delta,-1.8074430840897548e-13
+A3,1500,cross60,free water,N3,scale0_base,0.5333439532089153
+A3,1500,cross60,free water,N3,scale1_delta,2.598297688116702e-09
+A3,1500,cross60,free water,N3,scale1_base,0.5615116290152563
+A3,1500,cross60,free water,N3,scale2_delta,1.1102912400584586e-07
+A3,1500,cross60,free water,N3,scale2_base,0.5592787596642783
+A3,1500,cross60,crossing loss,N3,summary_delta,-0.03336772025850121
+A3,1500,cross60,crossing loss,N3,summary_base,0.5615001692183716
+A3,1500,cross60,crossing loss,N3,avg_all_scales_delta,-0.01743065931263932
+A3,1500,cross60,crossing loss,N3,avg_all_scales_base,0.5480507957698266
+A3,1500,cross60,crossing loss,N3,scale0_delta,1.06375665931413e-06
+A3,1500,cross60,crossing loss,N3,scale0_base,0.5333439532089153
+A3,1500,cross60,crossing loss,N3,scale1_delta,-0.03337836951659312
+A3,1500,cross60,crossing loss,N3,scale1_base,0.5615116290152563
+A3,1500,cross60,crossing loss,N3,scale2_delta,-0.03130328377154923
+A3,1500,cross60,crossing loss,N3,scale2_base,0.5592787596642783
+A3,1500,cross90,diffusivity,N3,summary_delta,0.0013338455837834662
+A3,1500,cross90,diffusivity,N3,summary_base,0.6131623206711685
+A3,1500,cross90,diffusivity,N3,avg_all_scales_delta,0.0011351267139729782
+A3,1500,cross90,diffusivity,N3,avg_all_scales_base,0.5780586016705307
+A3,1500,cross90,diffusivity,N3,scale0_delta,1.5469026060088709e-10
+A3,1500,cross90,diffusivity,N3,scale0_base,0.5333340327725369
+A3,1500,cross90,diffusivity,N3,scale1_delta,0.0014756658145953505
+A3,1500,cross90,diffusivity,N3,scale1_base,0.6147938395465933
+A3,1500,cross90,diffusivity,N3,scale2_delta,0.0008418776024794461
+A3,1500,cross90,diffusivity,N3,scale2_base,0.45326345136857515
+A3,1500,cross90,radial,N3,summary_delta,-0.00065234687846627
+A3,1500,cross90,radial,N3,summary_base,0.6131623206711685
+A3,1500,cross90,radial,N3,avg_all_scales_delta,-0.0005264958621726823
+A3,1500,cross90,radial,N3,avg_all_scales_base,0.5780586016705307
+A3,1500,cross90,radial,N3,scale0_delta,-6.171829713963461e-11
+A3,1500,cross90,radial,N3,scale0_base,0.5333340327725369
+A3,1500,cross90,radial,N3,scale1_delta,-0.000714804352985432
+A3,1500,cross90,radial,N3,scale1_base,0.6147938395465933
+A3,1500,cross90,radial,N3,scale2_delta,-0.00015849356595498687
+A3,1500,cross90,radial,N3,scale2_base,0.45326345136857515
+A3,1500,cross90,axial,N3,summary_delta,-0.001981351182024804
+A3,1500,cross90,axial,N3,summary_base,0.6131623206711685
+A3,1500,cross90,axial,N3,avg_all_scales_delta,-0.001556454636498561
+A3,1500,cross90,axial,N3,avg_all_scales_base,0.5780586016705307
+A3,1500,cross90,axial,N3,scale0_delta,-1.6944734504420467e-10
+A3,1500,cross90,axial,N3,scale0_base,0.5333340327725369
+A3,1500,cross90,axial,N3,scale1_delta,-0.002160319334103211
+A3,1500,cross90,axial,N3,scale1_base,0.6147938395465933
+A3,1500,cross90,axial,N3,scale2_delta,-0.00010933512641064791
+A3,1500,cross90,axial,N3,scale2_base,0.45326345136857515
+A3,1500,cross90,dispersion,N3,summary_delta,-0.0022637717689482084
+A3,1500,cross90,dispersion,N3,summary_base,0.6131623206711685
+A3,1500,cross90,dispersion,N3,avg_all_scales_delta,-0.0017315286366818006
+A3,1500,cross90,dispersion,N3,avg_all_scales_base,0.5780586016705307
+A3,1500,cross90,dispersion,N3,scale0_delta,-2.383561725771699e-08
+A3,1500,cross90,dispersion,N3,scale0_base,0.5333340327725369
+A3,1500,cross90,dispersion,N3,scale1_delta,-0.002464246127279246
+A3,1500,cross90,dispersion,N3,scale1_base,0.6147938395465933
+A3,1500,cross90,dispersion,N3,scale2_delta,0.00025129376269561465
+A3,1500,cross90,dispersion,N3,scale2_base,0.45326345136857515
+A3,1500,cross90,free water,N3,summary_delta,-1.8896650133548576e-08
+A3,1500,cross90,free water,N3,summary_base,0.6131623206711685
+A3,1500,cross90,free water,N3,avg_all_scales_delta,-1.1560995050174938e-08
+A3,1500,cross90,free water,N3,avg_all_scales_base,0.5780586016705307
+A3,1500,cross90,free water,N3,scale0_delta,-4.563016631209393e-13
+A3,1500,cross90,free water,N3,scale0_base,0.5333340327725369
+A3,1500,cross90,free water,N3,scale1_delta,-1.957290107768017e-08
+A3,1500,cross90,free water,N3,scale1_base,0.6147938395465933
+A3,1500,cross90,free water,N3,scale2_delta,2.2216283257492364e-09
+A3,1500,cross90,free water,N3,scale2_base,0.45326345136857515
+A3,1500,cross90,crossing loss,N3,summary_delta,-0.05301635223426304
+A3,1500,cross90,crossing loss,N3,summary_base,0.6131623206711685
+A3,1500,cross90,crossing loss,N3,avg_all_scales_delta,-0.0298431596287847
+A3,1500,cross90,crossing loss,N3,avg_all_scales_base,0.5780586016705307
+A3,1500,cross90,crossing loss,N3,scale0_delta,4.495339509524854e-07
+A3,1500,cross90,crossing loss,N3,scale0_base,0.5333340327725369
+A3,1500,cross90,crossing loss,N3,scale1_delta,-0.05348661095681417
+A3,1500,cross90,crossing loss,N3,scale1_base,0.6147938395465933
+A3,1500,cross90,crossing loss,N3,scale2_delta,-0.015733731850363974
+A3,1500,cross90,crossing loss,N3,scale2_base,0.45326345136857515
+A3,1500,single,diffusivity,U,summary_delta,-0.004019044697873286
+A3,1500,single,diffusivity,U,summary_base,0.36148015677753353
+A3,1500,single,diffusivity,U,avg_all_scales_delta,-0.004019044697873286
+A3,1500,single,diffusivity,U,avg_all_scales_base,0.36148015677753353
+A3,1500,single,diffusivity,U,scale0_delta,-0.004019044697873286
+A3,1500,single,diffusivity,U,scale0_base,0.36148015677753353
+A3,1500,single,radial,U,summary_delta,0.001863951374913908
+A3,1500,single,radial,U,summary_base,0.36148015677753353
+A3,1500,single,radial,U,avg_all_scales_delta,0.001863951374913908
+A3,1500,single,radial,U,avg_all_scales_base,0.36148015677753353
+A3,1500,single,radial,U,scale0_delta,0.001863951374913908
+A3,1500,single,radial,U,scale0_base,0.36148015677753353
+A3,1500,single,axial,U,summary_delta,0.005505461872407635
+A3,1500,single,axial,U,summary_base,0.36148015677753353
+A3,1500,single,axial,U,avg_all_scales_delta,0.005505461872407635
+A3,1500,single,axial,U,avg_all_scales_base,0.36148015677753353
+A3,1500,single,axial,U,scale0_delta,0.005505461872407635
+A3,1500,single,axial,U,scale0_base,0.36148015677753353
+A3,1500,single,dispersion,U,summary_delta,0.005247308894004821
+A3,1500,single,dispersion,U,summary_base,0.36148015677753353
+A3,1500,single,dispersion,U,avg_all_scales_delta,0.005247308894004821
+A3,1500,single,dispersion,U,avg_all_scales_base,0.36148015677753353
+A3,1500,single,dispersion,U,scale0_delta,0.005247308894004821
+A3,1500,single,dispersion,U,scale0_base,0.36148015677753353
+A3,1500,single,free water,U,summary_delta,2.3868793608272654e-09
+A3,1500,single,free water,U,summary_base,0.36148015677753353
+A3,1500,single,free water,U,avg_all_scales_delta,2.3868793608272654e-09
+A3,1500,single,free water,U,avg_all_scales_base,0.36148015677753353
+A3,1500,single,free water,U,scale0_delta,2.3868793608272654e-09
+A3,1500,single,free water,U,scale0_base,0.36148015677753353
+A3,1500,single,crossing loss,U,summary_delta,0.0
+A3,1500,single,crossing loss,U,summary_base,0.36148015677753353
+A3,1500,single,crossing loss,U,avg_all_scales_delta,0.0
+A3,1500,single,crossing loss,U,avg_all_scales_base,0.36148015677753353
+A3,1500,single,crossing loss,U,scale0_delta,0.0
+A3,1500,single,crossing loss,U,scale0_base,0.36148015677753353
+A3,1500,cross60,diffusivity,U,summary_delta,0.0011339067412345916
+A3,1500,cross60,diffusivity,U,summary_base,0.5496700127357839
+A3,1500,cross60,diffusivity,U,avg_all_scales_delta,0.0011339067412345916
+A3,1500,cross60,diffusivity,U,avg_all_scales_base,0.5496700127357839
+A3,1500,cross60,diffusivity,U,scale0_delta,0.0011339067412345916
+A3,1500,cross60,diffusivity,U,scale0_base,0.5496700127357839
+A3,1500,cross60,radial,U,summary_delta,-0.0004884632608979089
+A3,1500,cross60,radial,U,summary_base,0.5496700127357839
+A3,1500,cross60,radial,U,avg_all_scales_delta,-0.0004884632608979089
+A3,1500,cross60,radial,U,avg_all_scales_base,0.5496700127357839
+A3,1500,cross60,radial,U,scale0_delta,-0.0004884632608979089
+A3,1500,cross60,radial,U,scale0_base,0.5496700127357839
+A3,1500,cross60,axial,U,summary_delta,-0.001386726061947452
+A3,1500,cross60,axial,U,summary_base,0.5496700127357839
+A3,1500,cross60,axial,U,avg_all_scales_delta,-0.001386726061947452
+A3,1500,cross60,axial,U,avg_all_scales_base,0.5496700127357839
+A3,1500,cross60,axial,U,scale0_delta,-0.001386726061947452
+A3,1500,cross60,axial,U,scale0_base,0.5496700127357839
+A3,1500,cross60,dispersion,U,summary_delta,-0.0013853904399455663
+A3,1500,cross60,dispersion,U,summary_base,0.5496700127357839
+A3,1500,cross60,dispersion,U,avg_all_scales_delta,-0.0013853904399455663
+A3,1500,cross60,dispersion,U,avg_all_scales_base,0.5496700127357839
+A3,1500,cross60,dispersion,U,scale0_delta,-0.0013853904399455663
+A3,1500,cross60,dispersion,U,scale0_base,0.5496700127357839
+A3,1500,cross60,free water,U,summary_delta,-8.203381307581026e-10
+A3,1500,cross60,free water,U,summary_base,0.5496700127357839
+A3,1500,cross60,free water,U,avg_all_scales_delta,-8.203381307581026e-10
+A3,1500,cross60,free water,U,avg_all_scales_base,0.5496700127357839
+A3,1500,cross60,free water,U,scale0_delta,-8.203381307581026e-10
+A3,1500,cross60,free water,U,scale0_base,0.5496700127357839
+A3,1500,cross60,crossing loss,U,summary_delta,-0.027850718757283954
+A3,1500,cross60,crossing loss,U,summary_base,0.5496700127357839
+A3,1500,cross60,crossing loss,U,avg_all_scales_delta,-0.027850718757283954
+A3,1500,cross60,crossing loss,U,avg_all_scales_base,0.5496700127357839
+A3,1500,cross60,crossing loss,U,scale0_delta,-0.027850718757283954
+A3,1500,cross60,crossing loss,U,scale0_base,0.5496700127357839
+A3,1500,cross90,diffusivity,U,summary_delta,0.0025795187319886947
+A3,1500,cross90,diffusivity,U,summary_base,0.6039017276004724
+A3,1500,cross90,diffusivity,U,avg_all_scales_delta,0.0025795187319886947
+A3,1500,cross90,diffusivity,U,avg_all_scales_base,0.6039017276004724
+A3,1500,cross90,diffusivity,U,scale0_delta,0.0025795187319886947
+A3,1500,cross90,diffusivity,U,scale0_base,0.6039017276004724
+A3,1500,cross90,radial,U,summary_delta,-0.0011576262451228336
+A3,1500,cross90,radial,U,summary_base,0.6039017276004724
+A3,1500,cross90,radial,U,avg_all_scales_delta,-0.0011576262451228336
+A3,1500,cross90,radial,U,avg_all_scales_base,0.6039017276004724
+A3,1500,cross90,radial,U,scale0_delta,-0.0011576262451228336
+A3,1500,cross90,radial,U,scale0_base,0.6039017276004724
+A3,1500,cross90,axial,U,summary_delta,-0.0033618813254797653
+A3,1500,cross90,axial,U,summary_base,0.6039017276004724
+A3,1500,cross90,axial,U,avg_all_scales_delta,-0.0033618813254797653
+A3,1500,cross90,axial,U,avg_all_scales_base,0.6039017276004724
+A3,1500,cross90,axial,U,scale0_delta,-0.0033618813254797653
+A3,1500,cross90,axial,U,scale0_base,0.6039017276004724
+A3,1500,cross90,dispersion,U,summary_delta,-0.0037324922899034663
+A3,1500,cross90,dispersion,U,summary_base,0.6039017276004724
+A3,1500,cross90,dispersion,U,avg_all_scales_delta,-0.0037324922899034663
+A3,1500,cross90,dispersion,U,avg_all_scales_base,0.6039017276004724
+A3,1500,cross90,dispersion,U,scale0_delta,-0.0037324922899034663
+A3,1500,cross90,dispersion,U,scale0_base,0.6039017276004724
+A3,1500,cross90,free water,U,summary_delta,-2.2831327606276375e-08
+A3,1500,cross90,free water,U,summary_base,0.6039017276004724
+A3,1500,cross90,free water,U,avg_all_scales_delta,-2.2831327606276375e-08
+A3,1500,cross90,free water,U,avg_all_scales_base,0.6039017276004724
+A3,1500,cross90,free water,U,scale0_delta,-2.2831327606276375e-08
+A3,1500,cross90,free water,U,scale0_base,0.6039017276004724
+A3,1500,cross90,crossing loss,U,summary_delta,-0.05371110612805352
+A3,1500,cross90,crossing loss,U,summary_base,0.6039017276004724
+A3,1500,cross90,crossing loss,U,avg_all_scales_delta,-0.05371110612805352
+A3,1500,cross90,crossing loss,U,avg_all_scales_base,0.6039017276004724
+A3,1500,cross90,crossing loss,U,scale0_delta,-0.05371110612805352
+A3,1500,cross90,crossing loss,U,scale0_base,0.6039017276004724
+A3,1500,region,diffusivity,D,summary_delta,-0.0005472073449137582
+A3,1500,region,diffusivity,D,summary_base,0.5203147108233843
+A3,1500,region,diffusivity,D,avg_all_scales_delta,-0.0005472073449137582
+A3,1500,region,diffusivity,D,avg_all_scales_base,0.5203147108233843
+A3,1500,region,diffusivity,D,scale0_delta,-0.0004724716463914814
+A3,1500,region,diffusivity,D,scale0_base,0.5203724786444457
+A3,1500,region,diffusivity,D,scale1_delta,0.00010829630910416687
+A3,1500,region,diffusivity,D,scale1_base,0.5229043960149652
+A3,1500,region,diffusivity,D,scale2_delta,0.000885637278053114
+A3,1500,region,diffusivity,D,scale2_base,0.4556677337844119
+A3,1500,region,radial,D,summary_delta,0.00022797247623925762
+A3,1500,region,radial,D,summary_base,0.5203147108233843
+A3,1500,region,radial,D,avg_all_scales_delta,0.00022797247623925762
+A3,1500,region,radial,D,avg_all_scales_base,0.5203147108233843
+A3,1500,region,radial,D,scale0_delta,0.00020691209517669786
+A3,1500,region,radial,D,scale0_base,0.5203724786444457
+A3,1500,region,radial,D,scale1_delta,-0.00011395308536901185
+A3,1500,region,radial,D,scale1_base,0.5229043960149652
+A3,1500,region,radial,D,scale2_delta,-0.00029442946606270115
+A3,1500,region,radial,D,scale2_base,0.4556677337844119
+A3,1500,region,axial,D,summary_delta,0.0006346323934325104
+A3,1500,region,axial,D,summary_base,0.5203147108233843
+A3,1500,region,axial,D,avg_all_scales_delta,0.0006346323934325104
+A3,1500,region,axial,D,avg_all_scales_base,0.5203147108233843
+A3,1500,region,axial,D,scale0_delta,0.0005932956336839102
+A3,1500,region,axial,D,scale0_base,0.5203724786444457
+A3,1500,region,axial,D,scale1_delta,-0.0004388646121710302
+A3,1500,region,axial,D,scale1_base,0.5229043960149652
+A3,1500,region,axial,D,scale2_delta,-0.0006758456232075328
+A3,1500,region,axial,D,scale2_base,0.4556677337844119
+A3,1500,region,dispersion,D,summary_delta,0.0006482697765318957
+A3,1500,region,dispersion,D,summary_base,0.5203147108233843
+A3,1500,region,dispersion,D,avg_all_scales_delta,0.0006482697765318957
+A3,1500,region,dispersion,D,avg_all_scales_base,0.5203147108233843
+A3,1500,region,dispersion,D,scale0_delta,0.0006175124947390197
+A3,1500,region,dispersion,D,scale0_base,0.5203724786444457
+A3,1500,region,dispersion,D,scale1_delta,-0.0005672060705790129
+A3,1500,region,dispersion,D,scale1_base,0.5229043960149652
+A3,1500,region,dispersion,D,scale2_delta,-0.000811582503422553
+A3,1500,region,dispersion,D,scale2_base,0.4556677337844119
+A3,1500,region,free water,D,summary_delta,5.59443175118801e-10
+A3,1500,region,free water,D,summary_base,0.5203147108233843
+A3,1500,region,free water,D,avg_all_scales_delta,5.59443175118801e-10
+A3,1500,region,free water,D,avg_all_scales_base,0.5203147108233843
+A3,1500,region,free water,D,scale0_delta,-1.1315891779162256e-09
+A3,1500,region,free water,D,scale0_base,0.5203724786444457
+A3,1500,region,free water,D,scale1_delta,9.115837884543508e-09
+A3,1500,region,free water,D,scale1_base,0.5229043960149652
+A3,1500,region,free water,D,scale2_delta,4.461142681932983e-08
+A3,1500,region,free water,D,scale2_base,0.4556677337844119
+A3,1500,region,crossing loss,D,summary_delta,-0.014461570000765188
+A3,1500,region,crossing loss,D,summary_base,0.5203147108233843
+A3,1500,region,crossing loss,D,avg_all_scales_delta,-0.014461570000765188
+A3,1500,region,crossing loss,D,avg_all_scales_base,0.5203147108233843
+A3,1500,region,crossing loss,D,scale0_delta,-0.01338362410018959
+A3,1500,region,crossing loss,D,scale0_base,0.5203724786444457
+A3,1500,region,crossing loss,D,scale1_delta,-0.022174843702312305
+A3,1500,region,crossing loss,D,scale1_base,0.5229043960149652
+A3,1500,region,crossing loss,D,scale2_delta,-0.016702261609458546
+A3,1500,region,crossing loss,D,scale2_base,0.4556677337844119
+A3,1500,region,diffusivity,N2,summary_delta,-0.002316057759294948
+A3,1500,region,diffusivity,N2,summary_base,0.5363912382752444
+A3,1500,region,diffusivity,N2,avg_all_scales_delta,-0.000139530156101636
+A3,1500,region,diffusivity,N2,avg_all_scales_base,0.5339061015681908
+A3,1500,region,diffusivity,N2,scale0_delta,9.77831426940412e-11
+A3,1500,region,diffusivity,N2,scale0_base,0.5333368896314551
+A3,1500,region,diffusivity,N2,scale1_delta,-0.0024576020086374936
+A3,1500,region,diffusivity,N2,scale1_base,0.5351936202235467
+A3,1500,region,diffusivity,N2,scale2_delta,1.3427915501518228e-05
+A3,1500,region,diffusivity,N2,scale2_base,0.6231084865373064
+A3,1500,region,radial,N2,summary_delta,0.0010100411359526662
+A3,1500,region,radial,N2,summary_base,0.5363912382752444
+A3,1500,region,radial,N2,avg_all_scales_delta,5.228231266233286e-05
+A3,1500,region,radial,N2,avg_all_scales_base,0.5339061015681908
+A3,1500,region,radial,N2,scale0_delta,-3.869699560787864e-11
+A3,1500,region,radial,N2,scale0_base,0.5333368896314551
+A3,1500,region,radial,N2,scale1_delta,0.0010682284770487437
+A3,1500,region,radial,N2,scale1_base,0.5351936202235467
+A3,1500,region,radial,N2,scale2_delta,-5.691563779675057e-06
+A3,1500,region,radial,N2,scale2_base,0.6231084865373064
+A3,1500,region,axial,N2,summary_delta,0.002888717453516959
+A3,1500,region,axial,N2,summary_base,0.5363912382752444
+A3,1500,region,axial,N2,avg_all_scales_delta,0.0001364249003532547
+A3,1500,region,axial,N2,avg_all_scales_base,0.5339061015681908
+A3,1500,region,axial,N2,scale0_delta,-1.072352984188285e-10
+A3,1500,region,axial,N2,scale0_base,0.5333368896314551
+A3,1500,region,axial,N2,scale1_delta,0.003049677304300946
+A3,1500,region,axial,N2,scale1_base,0.5351936202235467
+A3,1500,region,axial,N2,scale2_delta,-1.6034386030849833e-05
+A3,1500,region,axial,N2,scale2_base,0.6231084865373064
+A3,1500,region,dispersion,N2,summary_delta,0.00438350908464924
+A3,1500,region,dispersion,N2,summary_base,0.5363912382752444
+A3,1500,region,dispersion,N2,avg_all_scales_delta,0.00023063367022572168
+A3,1500,region,dispersion,N2,avg_all_scales_base,0.5339061015681908
+A3,1500,region,dispersion,N2,scale0_delta,-4.854648000818251e-08
+A3,1500,region,dispersion,N2,scale0_base,0.5333368896314551
+A3,1500,region,dispersion,N2,scale1_delta,0.004621770564327887
+A3,1500,region,dispersion,N2,scale1_base,0.5351936202235467
+A3,1500,region,dispersion,N2,scale2_delta,-3.38440149595054e-05
+A3,1500,region,dispersion,N2,scale2_base,0.6231084865373064
+A3,1500,region,free water,N2,summary_delta,1.4519388985556602e-08
+A3,1500,region,free water,N2,summary_base,0.5363912382752444
+A3,1500,region,free water,N2,avg_all_scales_delta,9.077148921399212e-10
+A3,1500,region,free water,N2,avg_all_scales_base,0.5339061015681908
+A3,1500,region,free water,N2,scale0_delta,-4.553579735500078e-14
+A3,1500,region,free water,N2,scale0_base,0.5333368896314551
+A3,1500,region,free water,N2,scale1_delta,1.445156938006953e-08
+A3,1500,region,free water,N2,scale1_base,0.5351936202235467
+A3,1500,region,free water,N2,scale2_delta,1.61584701063866e-08
+A3,1500,region,free water,N2,scale2_base,0.6231084865373064
+A3,1500,region,crossing loss,N2,summary_delta,-0.006180828766834761
+A3,1500,region,crossing loss,N2,summary_base,0.5363912382752444
+A3,1500,region,crossing loss,N2,avg_all_scales_delta,-0.00045420899860218467
+A3,1500,region,crossing loss,N2,avg_all_scales_base,0.5339061015681908
+A3,1500,region,crossing loss,N2,scale0_delta,5.296517136321731e-07
+A3,1500,region,crossing loss,N2,scale0_base,0.5333368896314551
+A3,1500,region,crossing loss,N2,scale1_delta,-0.006278392838264907
+A3,1500,region,crossing loss,N2,scale1_base,0.5351936202235467
+A3,1500,region,crossing loss,N2,scale2_delta,0.0031019210006504533
+A3,1500,region,crossing loss,N2,scale2_base,0.6231084865373064
+A3,1500,region,diffusivity,N3,summary_delta,0.0005402821458554419
+A3,1500,region,diffusivity,N3,summary_base,0.5086845952826818
+A3,1500,region,diffusivity,N3,avg_all_scales_delta,0.0003104027503237239
+A3,1500,region,diffusivity,N3,avg_all_scales_base,0.5212741029089275
+A3,1500,region,diffusivity,N3,scale0_delta,9.778314824515632e-11
+A3,1500,region,diffusivity,N3,scale0_base,0.533336889631455
+A3,1500,region,diffusivity,N3,scale1_delta,0.0005833020860424754
+A3,1500,region,diffusivity,N3,scale1_base,0.5092357159307329
+A3,1500,region,diffusivity,N3,scale2_delta,0.0011689973609488925
+A3,1500,region,diffusivity,N3,scale2_base,0.4565318313829827
+A3,1500,region,radial,N3,summary_delta,-0.00019897760459873238
+A3,1500,region,radial,N3,summary_base,0.5086845952826818
+A3,1500,region,radial,N3,avg_all_scales_delta,-0.00011595220942972603
+A3,1500,region,radial,N3,avg_all_scales_base,0.5212741029089275
+A3,1500,region,radial,N3,scale0_delta,-3.8697067772375244e-11
+A3,1500,region,radial,N3,scale0_base,0.533336889631455
+A3,1500,region,radial,N3,scale1_delta,-0.00021797785377910552
+A3,1500,region,radial,N3,scale1_base,0.5092357159307329
+A3,1500,region,radial,N3,scale2_delta,-0.0004282023204796925
+A3,1500,region,radial,N3,scale2_base,0.4565318313829827
+A3,1500,region,axial,N3,summary_delta,-0.0005089520154012761
+A3,1500,region,axial,N3,summary_base,0.5086845952826818
+A3,1500,region,axial,N3,avg_all_scales_delta,-0.00029986932137043284
+A3,1500,region,axial,N3,avg_all_scales_base,0.5212741029089275
+A3,1500,region,axial,N3,scale0_delta,-1.0723533172551925e-10
+A3,1500,region,axial,N3,scale0_base,0.533336889631455
+A3,1500,region,axial,N3,scale1_delta,-0.0005635954630964556
+A3,1500,region,axial,N3,scale1_base,0.5092357159307329
+A3,1500,region,axial,N3,scale2_delta,-0.001073483494368993
+A3,1500,region,axial,N3,scale2_base,0.4565318313829827
+A3,1500,region,dispersion,N3,summary_delta,-0.0006718057711367463
+A3,1500,region,dispersion,N3,summary_base,0.5086845952826818
+A3,1500,region,dispersion,N3,avg_all_scales_delta,-0.00038812051552369886
+A3,1500,region,dispersion,N3,avg_all_scales_base,0.5212741029089275
+A3,1500,region,dispersion,N3,scale0_delta,-4.854648015806262e-08
+A3,1500,region,dispersion,N3,scale0_base,0.533336889631455
+A3,1500,region,dispersion,N3,scale1_delta,-0.0007319023559674676
+A3,1500,region,dispersion,N3,scale1_base,0.5092357159307329
+A3,1500,region,dispersion,N3,scale2_delta,-0.0014321691948430081
+A3,1500,region,dispersion,N3,scale2_base,0.4565318313829827
+A3,1500,region,free water,N3,summary_delta,-4.875617748423266e-09
+A3,1500,region,free water,N3,summary_base,0.5086845952826818
+A3,1500,region,free water,N3,avg_all_scales_delta,-3.184272373557561e-09
+A3,1500,region,free water,N3,avg_all_scales_base,0.5212741029089275
+A3,1500,region,free water,N3,scale0_delta,-4.5574655160862676e-14
+A3,1500,region,free water,N3,scale0_base,0.533336889631455
+A3,1500,region,free water,N3,scale1_delta,-5.326418522910714e-09
+A3,1500,region,free water,N3,scale1_base,0.5092357159307329
+A3,1500,region,free water,N3,scale2_delta,4.350592194279911e-08
+A3,1500,region,free water,N3,scale2_base,0.4565318313829827
+A3,1500,region,crossing loss,N3,summary_delta,-0.03023442537246749
+A3,1500,region,crossing loss,N3,summary_base,0.5086845952826818
+A3,1500,region,crossing loss,N3,avg_all_scales_delta,-0.016545836629498406
+A3,1500,region,crossing loss,N3,avg_all_scales_base,0.5212741029089275
+A3,1500,region,crossing loss,N3,scale0_delta,5.296517135933154e-07
+A3,1500,region,crossing loss,N3,scale0_base,0.533336889631455
+A3,1500,region,crossing loss,N3,scale1_delta,-0.03040274316569255
+A3,1500,region,crossing loss,N3,scale1_base,0.5092357159307329
+A3,1500,region,crossing loss,N3,scale2_delta,-0.01646295546766962
+A3,1500,region,crossing loss,N3,scale2_base,0.4565318313829827
+A3,1500,region,diffusivity,U,summary_delta,9.398550626616429e-05
+A3,1500,region,diffusivity,U,summary_base,0.5121941561509498
+A3,1500,region,diffusivity,U,avg_all_scales_delta,9.398550626616429e-05
+A3,1500,region,diffusivity,U,avg_all_scales_base,0.5121941561509498
+A3,1500,region,diffusivity,U,scale0_delta,9.398550626616429e-05
+A3,1500,region,diffusivity,U,scale0_base,0.5121941561509498
+A3,1500,region,radial,U,summary_delta,-1.694591463308751e-05
+A3,1500,region,radial,U,summary_base,0.5121941561509498
+A3,1500,region,radial,U,avg_all_scales_delta,-1.694591463308751e-05
+A3,1500,region,radial,U,avg_all_scales_base,0.5121941561509498
+A3,1500,region,radial,U,scale0_delta,-1.694591463308751e-05
+A3,1500,region,radial,U,scale0_base,0.5121941561509498
+A3,1500,region,axial,U,summary_delta,-1.0374023877235319e-05
+A3,1500,region,axial,U,summary_base,0.5121941561509498
+A3,1500,region,axial,U,avg_all_scales_delta,-1.0374023877235319e-05
+A3,1500,region,axial,U,avg_all_scales_base,0.5121941561509498
+A3,1500,region,axial,U,scale0_delta,-1.0374023877235319e-05
+A3,1500,region,axial,U,scale0_base,0.5121941561509498
+A3,1500,region,dispersion,U,summary_delta,-0.0002170662872457152
+A3,1500,region,dispersion,U,summary_base,0.5121941561509498
+A3,1500,region,dispersion,U,avg_all_scales_delta,-0.0002170662872457152
+A3,1500,region,dispersion,U,avg_all_scales_base,0.5121941561509498
+A3,1500,region,dispersion,U,scale0_delta,-0.0002170662872457152
+A3,1500,region,dispersion,U,scale0_base,0.5121941561509498
+A3,1500,region,free water,U,summary_delta,-7.562019199713886e-09
+A3,1500,region,free water,U,summary_base,0.5121941561509498
+A3,1500,region,free water,U,avg_all_scales_delta,-7.562019199713886e-09
+A3,1500,region,free water,U,avg_all_scales_base,0.5121941561509498
+A3,1500,region,free water,U,scale0_delta,-7.562019199713886e-09
+A3,1500,region,free water,U,scale0_base,0.5121941561509498
+A3,1500,region,crossing loss,U,summary_delta,-0.028546638709868115
+A3,1500,region,crossing loss,U,summary_base,0.5121941561509498
+A3,1500,region,crossing loss,U,avg_all_scales_delta,-0.028546638709868115
+A3,1500,region,crossing loss,U,avg_all_scales_base,0.5121941561509498
+A3,1500,region,crossing loss,U,scale0_delta,-0.028546638709868115
+A3,1500,region,crossing loss,U,scale0_base,0.5121941561509498
+A3,3000,single,diffusivity,D,summary_delta,-0.003227718399324453
+A3,3000,single,diffusivity,D,summary_base,0.415301364854486
+A3,3000,single,diffusivity,D,avg_all_scales_delta,-0.003227718399324453
+A3,3000,single,diffusivity,D,avg_all_scales_base,0.415301364854486
+A3,3000,single,diffusivity,D,scale0_delta,-0.0036205724649712723
+A3,3000,single,diffusivity,D,scale0_base,0.4222569125549993
+A3,3000,single,diffusivity,D,scale1_delta,-0.0007193791987385456
+A3,3000,single,diffusivity,D,scale1_base,0.3919478666677282
+A3,3000,single,diffusivity,D,scale2_delta,0.00036278216154117526
+A3,3000,single,diffusivity,D,scale2_base,0.3794676206404064
+A3,3000,single,radial,D,summary_delta,0.001434503130517184
+A3,3000,single,radial,D,summary_base,0.415301364854486
+A3,3000,single,radial,D,avg_all_scales_delta,0.001434503130517184
+A3,3000,single,radial,D,avg_all_scales_base,0.415301364854486
+A3,3000,single,radial,D,scale0_delta,0.001606020608888259
+A3,3000,single,radial,D,scale0_base,0.4222569125549993
+A3,3000,single,radial,D,scale1_delta,0.0002773994681656289
+A3,3000,single,radial,D,scale1_base,0.3919478666677282
+A3,3000,single,radial,D,scale2_delta,-0.00032637461250017985
+A3,3000,single,radial,D,scale2_base,0.3794676206404064
+A3,3000,single,axial,D,summary_delta,0.004144427361186809
+A3,3000,single,axial,D,summary_base,0.415301364854486
+A3,3000,single,axial,D,avg_all_scales_delta,0.004144427361186809
+A3,3000,single,axial,D,avg_all_scales_base,0.415301364854486
+A3,3000,single,axial,D,scale0_delta,0.004637202501548532
+A3,3000,single,axial,D,scale0_base,0.4222569125549993
+A3,3000,single,axial,D,scale1_delta,0.0007144996143993998
+A3,3000,single,axial,D,scale1_base,0.3919478666677282
+A3,3000,single,axial,D,scale2_delta,-0.0012274167366458366
+A3,3000,single,axial,D,scale2_base,0.3794676206404064
+A3,3000,single,dispersion,D,summary_delta,0.005130237700994633
+A3,3000,single,dispersion,D,summary_base,0.415301364854486
+A3,3000,single,dispersion,D,avg_all_scales_delta,0.005130237700994633
+A3,3000,single,dispersion,D,avg_all_scales_base,0.415301364854486
+A3,3000,single,dispersion,D,scale0_delta,0.005874479153568979
+A3,3000,single,dispersion,D,scale0_base,0.4222569125549993
+A3,3000,single,dispersion,D,scale1_delta,0.00020894961640205434
+A3,3000,single,dispersion,D,scale1_base,0.3919478666677282
+A3,3000,single,dispersion,D,scale2_delta,-0.002638418796028774
+A3,3000,single,dispersion,D,scale2_base,0.3794676206404064
+A3,3000,single,free water,D,summary_delta,-1.3741645599196772e-09
+A3,3000,single,free water,D,summary_base,0.415301364854486
+A3,3000,single,free water,D,avg_all_scales_delta,-1.3741645599196772e-09
+A3,3000,single,free water,D,avg_all_scales_base,0.415301364854486
+A3,3000,single,free water,D,scale0_delta,-1.2350805933536435e-09
+A3,3000,single,free water,D,scale0_base,0.4222569125549993
+A3,3000,single,free water,D,scale1_delta,-1.7021485332335828e-09
+A3,3000,single,free water,D,scale1_base,0.3919478666677282
+A3,3000,single,free water,D,scale2_delta,-6.070930425039478e-10
+A3,3000,single,free water,D,scale2_base,0.3794676206404064
+A3,3000,single,crossing loss,D,summary_delta,0.0
+A3,3000,single,crossing loss,D,summary_base,0.415301364854486
+A3,3000,single,crossing loss,D,avg_all_scales_delta,0.0
+A3,3000,single,crossing loss,D,avg_all_scales_base,0.415301364854486
+A3,3000,single,crossing loss,D,scale0_delta,0.0
+A3,3000,single,crossing loss,D,scale0_base,0.4222569125549993
+A3,3000,single,crossing loss,D,scale1_delta,0.0
+A3,3000,single,crossing loss,D,scale1_base,0.3919478666677282
+A3,3000,single,crossing loss,D,scale2_delta,0.0
+A3,3000,single,crossing loss,D,scale2_base,0.3794676206404064
+A3,3000,cross60,diffusivity,D,summary_delta,0.00047937241268869446
+A3,3000,cross60,diffusivity,D,summary_base,0.5518108207435781
+A3,3000,cross60,diffusivity,D,avg_all_scales_delta,0.00047937241268869446
+A3,3000,cross60,diffusivity,D,avg_all_scales_base,0.5518108207435781
+A3,3000,cross60,diffusivity,D,scale0_delta,0.000378118525705351
+A3,3000,cross60,diffusivity,D,scale0_base,0.5384432454024183
+A3,3000,cross60,diffusivity,D,scale1_delta,-0.000758297355842652
+A3,3000,cross60,diffusivity,D,scale1_base,0.6132848217797459
+A3,3000,cross60,diffusivity,D,scale2_delta,-0.003133285880475456
+A3,3000,cross60,diffusivity,D,scale2_base,0.5342115141539509
+A3,3000,cross60,radial,D,summary_delta,-0.00022124803486389677
+A3,3000,cross60,radial,D,summary_base,0.5518108207435781
+A3,3000,cross60,radial,D,avg_all_scales_delta,-0.00022124803486389677
+A3,3000,cross60,radial,D,avg_all_scales_base,0.5518108207435781
+A3,3000,cross60,radial,D,scale0_delta,-0.0001629598815359179
+A3,3000,cross60,radial,D,scale0_base,0.5384432454024183
+A3,3000,cross60,radial,D,scale1_delta,0.0003158389106704407
+A3,3000,cross60,radial,D,scale1_base,0.6132848217797459
+A3,3000,cross60,radial,D,scale2_delta,0.001393140643484947
+A3,3000,cross60,radial,D,scale2_base,0.5342115141539509
+A3,3000,cross60,axial,D,summary_delta,-0.0006526160406459258
+A3,3000,cross60,axial,D,summary_base,0.5518108207435781
+A3,3000,cross60,axial,D,avg_all_scales_delta,-0.0006526160406459258
+A3,3000,cross60,axial,D,avg_all_scales_base,0.5518108207435781
+A3,3000,cross60,axial,D,scale0_delta,-0.0004627063949920185
+A3,3000,cross60,axial,D,scale0_base,0.5384432454024183
+A3,3000,cross60,axial,D,scale1_delta,0.0008715865857226168
+A3,3000,cross60,axial,D,scale1_base,0.6132848217797459
+A3,3000,cross60,axial,D,scale2_delta,0.004010824442538641
+A3,3000,cross60,axial,D,scale2_base,0.5342115141539509
+A3,3000,cross60,dispersion,D,summary_delta,-0.0007969953028557075
+A3,3000,cross60,dispersion,D,summary_base,0.5518108207435781
+A3,3000,cross60,dispersion,D,avg_all_scales_delta,-0.0007969953028557075
+A3,3000,cross60,dispersion,D,avg_all_scales_base,0.5518108207435781
+A3,3000,cross60,dispersion,D,scale0_delta,-0.0005663747090433047
+A3,3000,cross60,dispersion,D,scale0_base,0.5384432454024183
+A3,3000,cross60,dispersion,D,scale1_delta,0.0009584954489407771
+A3,3000,cross60,dispersion,D,scale1_base,0.6132848217797459
+A3,3000,cross60,dispersion,D,scale2_delta,0.0068858295139743175
+A3,3000,cross60,dispersion,D,scale2_base,0.5342115141539509
+A3,3000,cross60,free water,D,summary_delta,1.495019885666693e-09
+A3,3000,cross60,free water,D,summary_base,0.5518108207435781
+A3,3000,cross60,free water,D,avg_all_scales_delta,1.495019885666693e-09
+A3,3000,cross60,free water,D,avg_all_scales_base,0.5518108207435781
+A3,3000,cross60,free water,D,scale0_delta,3.548984439660785e-10
+A3,3000,cross60,free water,D,scale0_base,0.5384432454024183
+A3,3000,cross60,free water,D,scale1_delta,7.860922468516662e-09
+A3,3000,cross60,free water,D,scale1_base,0.6132848217797459
+A3,3000,cross60,free water,D,scale2_delta,-1.3244042529336753e-08
+A3,3000,cross60,free water,D,scale2_base,0.5342115141539509
+A3,3000,cross60,crossing loss,D,summary_delta,-0.021460301181689068
+A3,3000,cross60,crossing loss,D,summary_base,0.5518108207435781
+A3,3000,cross60,crossing loss,D,avg_all_scales_delta,-0.021460301181689068
+A3,3000,cross60,crossing loss,D,avg_all_scales_base,0.5518108207435781
+A3,3000,cross60,crossing loss,D,scale0_delta,-0.018966564164883182
+A3,3000,cross60,crossing loss,D,scale0_base,0.5384432454024183
+A3,3000,cross60,crossing loss,D,scale1_delta,-0.0331550195004463
+A3,3000,cross60,crossing loss,D,scale1_base,0.6132848217797459
+A3,3000,cross60,crossing loss,D,scale2_delta,-0.02127554216716787
+A3,3000,cross60,crossing loss,D,scale2_base,0.5342115141539509
+A3,3000,cross90,diffusivity,D,summary_delta,-0.0005059304201858739
+A3,3000,cross90,diffusivity,D,summary_base,0.5460509770904028
+A3,3000,cross90,diffusivity,D,avg_all_scales_delta,-0.0005059304201858739
+A3,3000,cross90,diffusivity,D,avg_all_scales_base,0.5460509770904028
+A3,3000,cross90,diffusivity,D,scale0_delta,0.0012985431279303183
+A3,3000,cross90,diffusivity,D,scale0_base,0.5659591318588211
+A3,3000,cross90,diffusivity,D,scale1_delta,-0.0025136764666739975
+A3,3000,cross90,diffusivity,D,scale1_base,0.5091442076477402
+A3,3000,cross90,diffusivity,D,scale2_delta,0.0067469258345183025
+A3,3000,cross90,diffusivity,D,scale2_base,0.5118986125077423
+A3,3000,cross90,radial,D,summary_delta,0.0002299229873974351
+A3,3000,cross90,radial,D,summary_base,0.5460509770904028
+A3,3000,cross90,radial,D,avg_all_scales_delta,0.0002299229873974351
+A3,3000,cross90,radial,D,avg_all_scales_base,0.5460509770904028
+A3,3000,cross90,radial,D,scale0_delta,-0.0005743872192991439
+A3,3000,cross90,radial,D,scale0_base,0.5659591318588211
+A3,3000,cross90,radial,D,scale1_delta,0.0011895337954986873
+A3,3000,cross90,radial,D,scale1_base,0.5091442076477402
+A3,3000,cross90,radial,D,scale2_delta,-0.0029980825941335887
+A3,3000,cross90,radial,D,scale2_base,0.5118986125077423
+A3,3000,cross90,axial,D,summary_delta,0.0006723330353868295
+A3,3000,cross90,axial,D,summary_base,0.5460509770904028
+A3,3000,cross90,axial,D,avg_all_scales_delta,0.0006723330353868295
+A3,3000,cross90,axial,D,avg_all_scales_base,0.5460509770904028
+A3,3000,cross90,axial,D,scale0_delta,-0.0016553802671215312
+A3,3000,cross90,axial,D,scale0_base,0.5659591318588211
+A3,3000,cross90,axial,D,scale1_delta,0.003568287877410037
+A3,3000,cross90,axial,D,scale1_base,0.5091442076477402
+A3,3000,cross90,axial,D,scale2_delta,-0.00864039257363558
+A3,3000,cross90,axial,D,scale2_base,0.5118986125077423
+A3,3000,cross90,dispersion,D,summary_delta,0.000742594518360673
+A3,3000,cross90,dispersion,D,summary_base,0.5460509770904028
+A3,3000,cross90,dispersion,D,avg_all_scales_delta,0.000742594518360673
+A3,3000,cross90,dispersion,D,avg_all_scales_base,0.5460509770904028
+A3,3000,cross90,dispersion,D,scale0_delta,-0.002095118183736311
+A3,3000,cross90,dispersion,D,scale0_base,0.5659591318588211
+A3,3000,cross90,dispersion,D,scale1_delta,0.004536062052572953
+A3,3000,cross90,dispersion,D,scale1_base,0.5091442076477402
+A3,3000,cross90,dispersion,D,scale2_delta,-0.014777013499669533
+A3,3000,cross90,dispersion,D,scale2_base,0.5118986125077423
+A3,3000,cross90,free water,D,summary_delta,-5.1819502022709685e-09
+A3,3000,cross90,free water,D,summary_base,0.5460509770904028
+A3,3000,cross90,free water,D,avg_all_scales_delta,-5.1819502022709685e-09
+A3,3000,cross90,free water,D,avg_all_scales_base,0.5460509770904028
+A3,3000,cross90,free water,D,scale0_delta,-4.770161154965535e-09
+A3,3000,cross90,free water,D,scale0_base,0.5659591318588211
+A3,3000,cross90,free water,D,scale1_delta,-6.942031394174819e-09
+A3,3000,cross90,free water,D,scale1_base,0.5091442076477402
+A3,3000,cross90,free water,D,scale2_delta,2.8337066027006586e-10
+A3,3000,cross90,free water,D,scale2_base,0.5118986125077423
+A3,3000,cross90,crossing loss,D,summary_delta,-0.03277520680168089
+A3,3000,cross90,crossing loss,D,summary_base,0.5460509770904028
+A3,3000,cross90,crossing loss,D,avg_all_scales_delta,-0.03277520680168089
+A3,3000,cross90,crossing loss,D,avg_all_scales_base,0.5460509770904028
+A3,3000,cross90,crossing loss,D,scale0_delta,-0.04137913601600107
+A3,3000,cross90,crossing loss,D,scale0_base,0.5659591318588211
+A3,3000,cross90,crossing loss,D,scale1_delta,-0.01861319299758457
+A3,3000,cross90,crossing loss,D,scale1_base,0.5091442076477402
+A3,3000,cross90,crossing loss,D,scale2_delta,-0.019361466235427005
+A3,3000,cross90,crossing loss,D,scale2_base,0.5118986125077423
+A3,3000,single,diffusivity,N2,summary_delta,-0.0053741874943690204
+A3,3000,single,diffusivity,N2,summary_base,0.430870643227102
+A3,3000,single,diffusivity,N2,avg_all_scales_delta,-0.0019033671831506505
+A3,3000,single,diffusivity,N2,avg_all_scales_base,0.5176571703433844
+A3,3000,single,diffusivity,N2,scale0_delta,5.370770495005672e-11
+A3,3000,single,diffusivity,N2,scale0_base,0.5333319820427107
+A3,3000,single,diffusivity,N2,scale1_delta,-0.00626588537488193
+A3,3000,single,diffusivity,N2,scale1_base,0.42267688592265995
+A3,3000,single,diffusivity,N2,scale2_delta,4.771337913656026e-08
+A3,3000,single,diffusivity,N2,scale2_base,0.6358890784378579
+A3,3000,single,radial,N2,summary_delta,0.002416383271015232
+A3,3000,single,radial,N2,summary_base,0.430870643227102
+A3,3000,single,radial,N2,avg_all_scales_delta,0.0008036478566305627
+A3,3000,single,radial,N2,avg_all_scales_base,0.5176571703433844
+A3,3000,single,radial,N2,scale0_delta,-2.1273871553262325e-11
+A3,3000,single,radial,N2,scale0_base,0.5333319820427107
+A3,3000,single,radial,N2,scale1_delta,0.0027899667594114552
+A3,3000,single,radial,N2,scale1_base,0.42267688592265995
+A3,3000,single,radial,N2,scale2_delta,-1.8461204343012128e-08
+A3,3000,single,radial,N2,scale2_base,0.6358890784378579
+A3,3000,single,axial,N2,summary_delta,0.007024987577208708
+A3,3000,single,axial,N2,summary_base,0.430870643227102
+A3,3000,single,axial,N2,avg_all_scales_delta,0.0022528056010820974
+A3,3000,single,axial,N2,avg_all_scales_base,0.5176571703433844
+A3,3000,single,axial,N2,scale0_delta,-5.631850541476524e-11
+A3,3000,single,axial,N2,scale0_base,0.5333319820427107
+A3,3000,single,axial,N2,scale1_delta,0.00806846449649179
+A3,3000,single,axial,N2,scale1_base,0.42267688592265995
+A3,3000,single,axial,N2,scale2_delta,-4.985339241425635e-08
+A3,3000,single,axial,N2,scale2_base,0.6358890784378579
+A3,3000,single,dispersion,N2,summary_delta,0.012102309613378881
+A3,3000,single,dispersion,N2,summary_base,0.430870643227102
+A3,3000,single,dispersion,N2,avg_all_scales_delta,0.0032900673650476664
+A3,3000,single,dispersion,N2,avg_all_scales_base,0.5176571703433844
+A3,3000,single,dispersion,N2,scale0_delta,-1.0366114544524407e-07
+A3,3000,single,dispersion,N2,scale0_base,0.5333319820427107
+A3,3000,single,dispersion,N2,scale1_delta,0.013824794357513936
+A3,3000,single,dispersion,N2,scale1_base,0.42267688592265995
+A3,3000,single,dispersion,N2,scale2_delta,-4.270262266237168e-06
+A3,3000,single,dispersion,N2,scale2_base,0.6358890784378579
+A3,3000,single,free water,N2,summary_delta,4.663338160071362e-09
+A3,3000,single,free water,N2,summary_base,0.430870643227102
+A3,3000,single,free water,N2,avg_all_scales_delta,4.691204091855639e-10
+A3,3000,single,free water,N2,avg_all_scales_base,0.5176571703433844
+A3,3000,single,free water,N2,scale0_delta,4.285460875053104e-13
+A3,3000,single,free water,N2,scale0_base,0.5333319820427107
+A3,3000,single,free water,N2,scale1_delta,5.3988777892755024e-09
+A3,3000,single,free water,N2,scale1_base,0.42267688592265995
+A3,3000,single,free water,N2,scale2_delta,-7.396749879262643e-12
+A3,3000,single,free water,N2,scale2_base,0.6358890784378579
+A3,3000,single,crossing loss,N2,summary_delta,0.0
+A3,3000,single,crossing loss,N2,summary_base,0.430870643227102
+A3,3000,single,crossing loss,N2,avg_all_scales_delta,0.0
+A3,3000,single,crossing loss,N2,avg_all_scales_base,0.5176571703433844
+A3,3000,single,crossing loss,N2,scale0_delta,0.0
+A3,3000,single,crossing loss,N2,scale0_base,0.5333319820427107
+A3,3000,single,crossing loss,N2,scale1_delta,0.0
+A3,3000,single,crossing loss,N2,scale1_base,0.42267688592265995
+A3,3000,single,crossing loss,N2,scale2_delta,0.0
+A3,3000,single,crossing loss,N2,scale2_base,0.6358890784378579
+A3,3000,cross60,diffusivity,N2,summary_delta,0.0006087640161672736
+A3,3000,cross60,diffusivity,N2,summary_base,0.5452655543231614
+A3,3000,cross60,diffusivity,N2,avg_all_scales_delta,0.00020446036713150928
+A3,3000,cross60,diffusivity,N2,avg_all_scales_base,0.5349737645855625
+A3,3000,cross60,diffusivity,N2,scale0_delta,7.589935346885568e-10
+A3,3000,cross60,diffusivity,N2,scale0_base,0.5333439580329624
+A3,3000,cross60,diffusivity,N2,scale1_delta,0.00016861162359882442
+A3,3000,cross60,diffusivity,N2,scale1_base,0.539190680986547
+A3,3000,cross60,diffusivity,N2,scale2_delta,9.419691608791858e-05
+A3,3000,cross60,diffusivity,N2,scale2_base,0.6325183999978636
+A3,3000,cross60,radial,N2,summary_delta,-0.00023404742705446235
+A3,3000,cross60,radial,N2,summary_base,0.5452655543231614
+A3,3000,cross60,radial,N2,avg_all_scales_delta,-8.060222749928236e-05
+A3,3000,cross60,radial,N2,avg_all_scales_base,0.5349737645855625
+A3,3000,cross60,radial,N2,scale0_delta,-3.1201508043920967e-10
+A3,3000,cross60,radial,N2,scale0_base,0.5333439580329624
+A3,3000,cross60,radial,N2,scale1_delta,-4.3176565903912945e-05
+A3,3000,cross60,radial,N2,scale1_base,0.539190680986547
+A3,3000,cross60,radial,N2,scale2_delta,-4.014819723208163e-05
+A3,3000,cross60,radial,N2,scale2_base,0.6325183999978636
+A3,3000,cross60,axial,N2,summary_delta,-0.0006150803327448218
+A3,3000,cross60,axial,N2,summary_base,0.5452655543231614
+A3,3000,cross60,axial,N2,avg_all_scales_delta,-0.00021740613639797957
+A3,3000,cross60,axial,N2,avg_all_scales_base,0.5349737645855625
+A3,3000,cross60,axial,N2,scale0_delta,-8.592349054481474e-10
+A3,3000,cross60,axial,N2,scale0_base,0.5333439580329624
+A3,3000,cross60,axial,N2,scale1_delta,-7.147888065528463e-05
+A3,3000,cross60,axial,N2,scale1_base,0.539190680986547
+A3,3000,cross60,axial,N2,scale2_delta,-0.00011339421349221279
+A3,3000,cross60,axial,N2,scale2_base,0.6325183999978636
+A3,3000,cross60,dispersion,N2,summary_delta,-0.0009627990921780016
+A3,3000,cross60,dispersion,N2,summary_base,0.5452655543231614
+A3,3000,cross60,dispersion,N2,avg_all_scales_delta,-0.0003000111313949949
+A3,3000,cross60,dispersion,N2,avg_all_scales_base,0.5349737645855625
+A3,3000,cross60,dispersion,N2,scale0_delta,-2.7436681149239917e-08
+A3,3000,cross60,dispersion,N2,scale0_base,0.5333439580329624
+A3,3000,cross60,dispersion,N2,scale1_delta,-4.190105395518451e-05
+A3,3000,cross60,dispersion,N2,scale1_base,0.539190680986547
+A3,3000,cross60,dispersion,N2,scale2_delta,-0.00024344680017707176
+A3,3000,cross60,dispersion,N2,scale2_base,0.6325183999978636
+A3,3000,cross60,free water,N2,summary_delta,-5.066907227124773e-09
+A3,3000,cross60,free water,N2,summary_base,0.5452655543231614
+A3,3000,cross60,free water,N2,avg_all_scales_delta,-6.783894557216286e-10
+A3,3000,cross60,free water,N2,avg_all_scales_base,0.5349737645855625
+A3,3000,cross60,free water,N2,scale0_delta,-2.419175970658216e-13
+A3,3000,cross60,free water,N2,scale0_base,0.5333439580329624
+A3,3000,cross60,free water,N2,scale1_delta,-5.915896661434772e-09
+A3,3000,cross60,free water,N2,scale1_base,0.539190680986547
+A3,3000,cross60,free water,N2,scale2_delta,1.3427224776485502e-08
+A3,3000,cross60,free water,N2,scale2_base,0.6325183999978636
+A3,3000,cross60,crossing loss,N2,summary_delta,-0.02546277400793262
+A3,3000,cross60,crossing loss,N2,summary_base,0.5452655543231614
+A3,3000,cross60,crossing loss,N2,avg_all_scales_delta,-0.0035035243692659312
+A3,3000,cross60,crossing loss,N2,avg_all_scales_base,0.5349737645855625
+A3,3000,cross60,crossing loss,N2,scale0_delta,1.059497552358124e-06
+A3,3000,cross60,crossing loss,N2,scale0_base,0.5333439580329624
+A3,3000,cross60,crossing loss,N2,scale1_delta,-0.026843782574195285
+A3,3000,cross60,crossing loss,N2,scale1_base,0.539190680986547
+A3,3000,cross60,crossing loss,N2,scale2_delta,0.0003828804897263449
+A3,3000,cross60,crossing loss,N2,scale2_base,0.6325183999978636
+A3,3000,cross90,diffusivity,N2,summary_delta,-0.002865917158185516
+A3,3000,cross90,diffusivity,N2,summary_base,0.5162919407830897
+A3,3000,cross90,diffusivity,N2,avg_all_scales_delta,-0.0011769846672715634
+A3,3000,cross90,diffusivity,N2,avg_all_scales_base,0.5281706455470412
+A3,3000,cross90,diffusivity,N2,scale0_delta,1.0748433254548218e-09
+A3,3000,cross90,diffusivity,N2,scale0_base,0.5333340391670089
+A3,3000,cross90,diffusivity,N2,scale1_delta,-0.0030911985373385242
+A3,3000,cross90,diffusivity,N2,scale1_base,0.5143918118643616
+A3,3000,cross90,diffusivity,N2,scale2_delta,3.8439506022669434e-07
+A3,3000,cross90,diffusivity,N2,scale2_base,0.6036010389965478
+A3,3000,cross90,radial,N2,summary_delta,0.0012691217270374144
+A3,3000,cross90,radial,N2,summary_base,0.5162919407830897
+A3,3000,cross90,radial,N2,avg_all_scales_delta,0.000492409210252065
+A3,3000,cross90,radial,N2,avg_all_scales_base,0.5281706455470412
+A3,3000,cross90,radial,N2,scale0_delta,-4.341810244667954e-10
+A3,3000,cross90,radial,N2,scale0_base,0.5333340391670089
+A3,3000,cross90,radial,N2,scale1_delta,0.0013625729340192017
+A3,3000,cross90,radial,N2,scale1_base,0.5143918118643616
+A3,3000,cross90,radial,N2,scale2_delta,3.6183634755104777e-08
+A3,3000,cross90,radial,N2,scale2_base,0.6036010389965478
+A3,3000,cross90,axial,N2,summary_delta,0.0036598950449220347
+A3,3000,cross90,axial,N2,summary_base,0.5162919407830897
+A3,3000,cross90,axial,N2,avg_all_scales_delta,0.0013722573834709095
+A3,3000,cross90,axial,N2,avg_all_scales_base,0.5281706455470412
+A3,3000,cross90,axial,N2,scale0_delta,-1.1902108187911153e-09
+A3,3000,cross90,axial,N2,scale0_base,0.5333340391670089
+A3,3000,cross90,axial,N2,scale1_delta,0.003919541158373008
+A3,3000,cross90,axial,N2,scale1_base,0.5143918118643616
+A3,3000,cross90,axial,N2,scale2_delta,3.845360290188893e-07
+A3,3000,cross90,axial,N2,scale2_base,0.6036010389965478
+A3,3000,cross90,dispersion,N2,summary_delta,0.006270981909583417
+A3,3000,cross90,dispersion,N2,summary_base,0.5162919407830897
+A3,3000,cross90,dispersion,N2,avg_all_scales_delta,0.0021717294629401973
+A3,3000,cross90,dispersion,N2,avg_all_scales_base,0.5281706455470412
+A3,3000,cross90,dispersion,N2,scale0_delta,-2.5699320005401205e-08
+A3,3000,cross90,dispersion,N2,scale0_base,0.5333340391670089
+A3,3000,cross90,dispersion,N2,scale1_delta,0.006698476050992719
+A3,3000,cross90,dispersion,N2,scale1_base,0.5143918118643616
+A3,3000,cross90,dispersion,N2,scale2_delta,-4.720578000938502e-06
+A3,3000,cross90,dispersion,N2,scale2_base,0.6036010389965478
+A3,3000,cross90,free water,N2,summary_delta,-2.183538683198094e-09
+A3,3000,cross90,free water,N2,summary_base,0.5162919407830897
+A3,3000,cross90,free water,N2,avg_all_scales_delta,-6.266707153201878e-10
+A3,3000,cross90,free water,N2,avg_all_scales_base,0.5281706455470412
+A3,3000,cross90,free water,N2,scale0_delta,1.0369483049998962e-13
+A3,3000,cross90,free water,N2,scale0_base,0.5333340391670089
+A3,3000,cross90,free water,N2,scale1_delta,-2.347038119410172e-09
+A3,3000,cross90,free water,N2,scale1_base,0.5143918118643616
+A3,3000,cross90,free water,N2,scale2_delta,3.9132306284273e-09
+A3,3000,cross90,free water,N2,scale2_base,0.6036010389965478
+A3,3000,cross90,crossing loss,N2,summary_delta,-0.008870116541355832
+A3,3000,cross90,crossing loss,N2,summary_base,0.5162919407830897
+A3,3000,cross90,crossing loss,N2,avg_all_scales_delta,-0.0021462723501817216
+A3,3000,cross90,crossing loss,N2,avg_all_scales_base,0.5281706455470412
+A3,3000,cross90,crossing loss,N2,scale0_delta,4.514192213367352e-07
+A3,3000,cross90,crossing loss,N2,scale0_base,0.5333340391670089
+A3,3000,cross90,crossing loss,N2,scale1_delta,-0.009381920961244683
+A3,3000,cross90,crossing loss,N2,scale1_base,0.5143918118643616
+A3,3000,cross90,crossing loss,N2,scale2_delta,0.008270057637806194
+A3,3000,cross90,crossing loss,N2,scale2_base,0.6036010389965478
+A3,3000,single,diffusivity,N3,summary_delta,0.006054469218488401
+A3,3000,single,diffusivity,N3,summary_base,0.358649750309161
+A3,3000,single,diffusivity,N3,avg_all_scales_delta,0.0026449817460464375
+A3,3000,single,diffusivity,N3,avg_all_scales_base,0.4326291186993394
+A3,3000,single,diffusivity,N3,scale0_delta,5.370770495005672e-11
+A3,3000,single,diffusivity,N3,scale0_base,0.5333319820427105
+A3,3000,single,diffusivity,N3,scale1_delta,0.006153968289802414
+A3,3000,single,diffusivity,N3,scale1_base,0.35821106750385334
+A3,3000,single,diffusivity,N3,scale2_delta,-0.00018741766864627252
+A3,3000,single,diffusivity,N3,scale2_base,0.3798374799586408
+A3,3000,single,radial,N3,summary_delta,-0.0026143683361671277
+A3,3000,single,radial,N3,summary_base,0.358649750309161
+A3,3000,single,radial,N3,avg_all_scales_delta,-0.0011226163223186925
+A3,3000,single,radial,N3,avg_all_scales_base,0.4326291186993394
+A3,3000,single,radial,N3,scale0_delta,-2.1273427464052475e-11
+A3,3000,single,radial,N3,scale0_base,0.5333319820427105
+A3,3000,single,radial,N3,scale1_delta,-0.002647097194704573
+A3,3000,single,radial,N3,scale1_base,0.35821106750385334
+A3,3000,single,radial,N3,scale2_delta,-7.769641853816456e-05
+A3,3000,single,radial,N3,scale2_base,0.3798374799586408
+A3,3000,single,axial,N3,summary_delta,-0.007406696476182306
+A3,3000,single,axial,N3,summary_base,0.358649750309161
+A3,3000,single,axial,N3,avg_all_scales_delta,-0.0031460111817144254
+A3,3000,single,axial,N3,avg_all_scales_base,0.4326291186993394
+A3,3000,single,axial,N3,scale0_delta,-5.6318172347857853e-11
+A3,3000,single,axial,N3,scale0_base,0.5333319820427105
+A3,3000,single,axial,N3,scale1_delta,-0.007484035699992453
+A3,3000,single,axial,N3,scale1_base,0.35821106750385334
+A3,3000,single,axial,N3,scale2_delta,-0.0005070694979296686
+A3,3000,single,axial,N3,scale2_base,0.3798374799586408
+A3,3000,single,dispersion,N3,summary_delta,-0.010112651524243454
+A3,3000,single,dispersion,N3,summary_base,0.358649750309161
+A3,3000,single,dispersion,N3,avg_all_scales_delta,-0.004358743737886139
+A3,3000,single,dispersion,N3,avg_all_scales_base,0.4326291186993394
+A3,3000,single,dispersion,N3,scale0_delta,-1.0366114522319947e-07
+A3,3000,single,dispersion,N3,scale0_base,0.5333319820427105
+A3,3000,single,dispersion,N3,scale1_delta,-0.010194188424489825
+A3,3000,single,dispersion,N3,scale1_base,0.35821106750385334
+A3,3000,single,dispersion,N3,scale2_delta,-0.0014097084012616445
+A3,3000,single,dispersion,N3,scale2_base,0.3798374799586408
+A3,3000,single,free water,N3,summary_delta,1.6998458196582078e-10
+A3,3000,single,free water,N3,summary_base,0.358649750309161
+A3,3000,single,free water,N3,avg_all_scales_delta,-1.1029155366770738e-10
+A3,3000,single,free water,N3,avg_all_scales_base,0.4326291186993394
+A3,3000,single,free water,N3,scale0_delta,4.284350652028479e-13
+A3,3000,single,free water,N3,scale0_base,0.5333319820427105
+A3,3000,single,free water,N3,scale1_delta,1.834238316789083e-10
+A3,3000,single,free water,N3,scale1_base,0.35821106750385334
+A3,3000,single,free water,N3,scale2_delta,-1.293615214947863e-10
+A3,3000,single,free water,N3,scale2_base,0.3798374799586408
+A3,3000,single,crossing loss,N3,summary_delta,0.0
+A3,3000,single,crossing loss,N3,summary_base,0.358649750309161
+A3,3000,single,crossing loss,N3,avg_all_scales_delta,0.0
+A3,3000,single,crossing loss,N3,avg_all_scales_base,0.4326291186993394
+A3,3000,single,crossing loss,N3,scale0_delta,0.0
+A3,3000,single,crossing loss,N3,scale0_base,0.5333319820427105
+A3,3000,single,crossing loss,N3,scale1_delta,0.0
+A3,3000,single,crossing loss,N3,scale1_base,0.35821106750385334
+A3,3000,single,crossing loss,N3,scale2_delta,0.0
+A3,3000,single,crossing loss,N3,scale2_base,0.3798374799586408
+A3,3000,cross60,diffusivity,N3,summary_delta,0.0013574660318468323
+A3,3000,cross60,diffusivity,N3,summary_base,0.5865496888597148
+A3,3000,cross60,diffusivity,N3,avg_all_scales_delta,0.0010354814937720835
+A3,3000,cross60,diffusivity,N3,avg_all_scales_base,0.563583712758251
+A3,3000,cross60,diffusivity,N3,scale0_delta,7.589935346885568e-10
+A3,3000,cross60,diffusivity,N3,scale0_base,0.5333439580329625
+A3,3000,cross60,diffusivity,N3,scale1_delta,0.00163481159930845
+A3,3000,cross60,diffusivity,N3,scale1_base,0.5879344976442696
+A3,3000,cross60,diffusivity,N3,scale2_delta,-0.0031273272799745566
+A3,3000,cross60,diffusivity,N3,scale2_base,0.5308806939241391
+A3,3000,cross60,radial,N3,summary_delta,-0.0006364067910404891
+A3,3000,cross60,radial,N3,summary_base,0.5865496888597148
+A3,3000,cross60,radial,N3,avg_all_scales_delta,-0.0004710157295666484
+A3,3000,cross60,radial,N3,avg_all_scales_base,0.563583712758251
+A3,3000,cross60,radial,N3,scale0_delta,-3.120153024838146e-10
+A3,3000,cross60,radial,N3,scale0_base,0.5333439580329625
+A3,3000,cross60,radial,N3,scale1_delta,-0.0007486575359381131
+A3,3000,cross60,radial,N3,scale1_base,0.5879344976442696
+A3,3000,cross60,radial,N3,scale2_delta,0.0014068712154070573
+A3,3000,cross60,radial,N3,scale2_base,0.5308806939241391
+A3,3000,cross60,axial,N3,summary_delta,-0.0018929842860354595
+A3,3000,cross60,axial,N3,summary_base,0.5865496888597148
+A3,3000,cross60,axial,N3,avg_all_scales_delta,-0.0013784073678824171
+A3,3000,cross60,axial,N3,avg_all_scales_base,0.563583712758251
+A3,3000,cross60,axial,N3,scale0_delta,-8.592349054481474e-10
+A3,3000,cross60,axial,N3,scale0_base,0.5333439580329625
+A3,3000,cross60,axial,N3,scale1_delta,-0.002199854616538932
+A3,3000,cross60,axial,N3,scale1_base,0.5879344976442696
+A3,3000,cross60,axial,N3,scale2_delta,0.004077997126995081
+A3,3000,cross60,axial,N3,scale2_base,0.5308806939241391
+A3,3000,cross60,dispersion,N3,summary_delta,-0.0021444328914668187
+A3,3000,cross60,dispersion,N3,summary_base,0.5865496888597148
+A3,3000,cross60,dispersion,N3,avg_all_scales_delta,-0.001611042942866181
+A3,3000,cross60,dispersion,N3,avg_all_scales_base,0.563583712758251
+A3,3000,cross60,dispersion,N3,scale0_delta,-2.743668126026222e-08
+A3,3000,cross60,dispersion,N3,scale0_base,0.5333439580329625
+A3,3000,cross60,dispersion,N3,scale1_delta,-0.002585479364814347
+A3,3000,cross60,dispersion,N3,scale1_base,0.5879344976442696
+A3,3000,cross60,dispersion,N3,scale2_delta,0.007051378844308287
+A3,3000,cross60,dispersion,N3,scale2_base,0.5308806939241391
+A3,3000,cross60,free water,N3,summary_delta,3.007913140784524e-09
+A3,3000,cross60,free water,N3,summary_base,0.5865496888597148
+A3,3000,cross60,free water,N3,avg_all_scales_delta,1.7418357867171608e-09
+A3,3000,cross60,free water,N3,avg_all_scales_base,0.563583712758251
+A3,3000,cross60,free water,N3,scale0_delta,-2.4213964167074664e-13
+A3,3000,cross60,free water,N3,scale0_base,0.5333439580329625
+A3,3000,cross60,free water,N3,scale1_delta,3.3578729796701623e-09
+A3,3000,cross60,free water,N3,scale1_base,0.5879344976442696
+A3,3000,cross60,free water,N3,scale2_delta,-1.289215600941418e-08
+A3,3000,cross60,free water,N3,scale2_base,0.5308806939241391
+A3,3000,cross60,crossing loss,N3,summary_delta,-0.03275980655040289
+A3,3000,cross60,crossing loss,N3,summary_base,0.5865496888597148
+A3,3000,cross60,crossing loss,N3,avg_all_scales_delta,-0.018601077937299815
+A3,3000,cross60,crossing loss,N3,avg_all_scales_base,0.563583712758251
+A3,3000,cross60,crossing loss,N3,scale0_delta,1.0594975522471017e-06
+A3,3000,cross60,crossing loss,N3,scale0_base,0.5333439580329625
+A3,3000,cross60,crossing loss,N3,scale1_delta,-0.03307698182286345
+A3,3000,cross60,crossing loss,N3,scale1_base,0.5879344976442696
+A3,3000,cross60,crossing loss,N3,scale2_delta,-0.020849143923455937
+A3,3000,cross60,crossing loss,N3,scale2_base,0.5308806939241391
+A3,3000,cross90,diffusivity,N3,summary_delta,-0.0015424207292987768
+A3,3000,cross90,diffusivity,N3,summary_base,0.6119814618336322
+A3,3000,cross90,diffusivity,N3,avg_all_scales_delta,-0.0004071155980298613
+A3,3000,cross90,diffusivity,N3,avg_all_scales_base,0.5845720715799623
+A3,3000,cross90,diffusivity,N3,scale0_delta,1.0748435474994267e-09
+A3,3000,cross90,diffusivity,N3,scale0_base,0.5333340391670087
+A3,3000,cross90,diffusivity,N3,scale1_delta,-0.0016171415628798425
+A3,3000,cross90,diffusivity,N3,scale1_base,0.6146768222503654
+A3,3000,cross90,diffusivity,N3,scale2_delta,0.006769464632632394
+A3,3000,cross90,diffusivity,N3,scale2_base,0.5192236095578346
+A3,3000,cross90,radial,N3,summary_delta,0.0006417288861151338
+A3,3000,cross90,radial,N3,summary_base,0.6119814618336322
+A3,3000,cross90,radial,N3,avg_all_scales_delta,0.00014689719962790448
+A3,3000,cross90,radial,N3,avg_all_scales_base,0.5845720715799623
+A3,3000,cross90,radial,N3,scale0_delta,-4.34180691399888e-10
+A3,3000,cross90,radial,N3,scale0_base,0.5333340391670087
+A3,3000,cross90,radial,N3,scale1_delta,0.0006669238280371248
+A3,3000,cross90,radial,N3,scale1_base,0.6146768222503654
+A3,3000,cross90,radial,N3,scale2_delta,-0.003032331151699541
+A3,3000,cross90,radial,N3,scale2_base,0.5192236095578346
+A3,3000,cross90,axial,N3,summary_delta,0.0017755007396599298
+A3,3000,cross90,axial,N3,summary_base,0.6119814618336322
+A3,3000,cross90,axial,N3,avg_all_scales_delta,0.0003652805312918117
+A3,3000,cross90,axial,N3,avg_all_scales_base,0.5845720715799623
+A3,3000,cross90,axial,N3,scale0_delta,-1.1902105967465104e-09
+A3,3000,cross90,axial,N3,scale0_base,0.5333340391670087
+A3,3000,cross90,axial,N3,scale1_delta,0.001834916945923748
+A3,3000,cross90,axial,N3,scale1_base,0.6146768222503654
+A3,3000,cross90,axial,N3,scale2_delta,-0.00878212875972273
+A3,3000,cross90,axial,N3,scale2_base,0.5192236095578346
+A3,3000,cross90,dispersion,N3,summary_delta,0.0017597205156695273
+A3,3000,cross90,dispersion,N3,summary_base,0.6119814618336322
+A3,3000,cross90,dispersion,N3,avg_all_scales_delta,0.00013202682531865406
+A3,3000,cross90,dispersion,N3,avg_all_scales_base,0.5845720715799623
+A3,3000,cross90,dispersion,N3,scale0_delta,-2.5699319672334298e-08
+A3,3000,cross90,dispersion,N3,scale0_base,0.5333340391670087
+A3,3000,cross90,dispersion,N3,scale1_delta,0.0018775244958502135
+A3,3000,cross90,dispersion,N3,scale1_base,0.6146768222503654
+A3,3000,cross90,dispersion,N3,scale2_delta,-0.01510407503642508
+A3,3000,cross90,dispersion,N3,scale2_base,0.5192236095578346
+A3,3000,cross90,free water,N3,summary_delta,-6.648270267639589e-09
+A3,3000,cross90,free water,N3,summary_base,0.6119814618336322
+A3,3000,cross90,free water,N3,avg_all_scales_delta,-4.411569776152646e-09
+A3,3000,cross90,free water,N3,avg_all_scales_base,0.5845720715799623
+A3,3000,cross90,free water,N3,scale0_delta,1.0380585280245214e-13
+A3,3000,cross90,free water,N3,scale0_base,0.5333340391670087
+A3,3000,cross90,free water,N3,scale1_delta,-6.859564916084082e-09
+A3,3000,cross90,free water,N3,scale1_base,0.6146768222503654
+A3,3000,cross90,free water,N3,scale2_delta,6.179120548566175e-10
+A3,3000,cross90,free water,N3,scale2_base,0.5192236095578346
+A3,3000,cross90,crossing loss,N3,summary_delta,-0.036976458199508344
+A3,3000,cross90,crossing loss,N3,summary_base,0.6119814618336322
+A3,3000,cross90,crossing loss,N3,avg_all_scales_delta,-0.024524532511919883
+A3,3000,cross90,crossing loss,N3,avg_all_scales_base,0.5845720715799623
+A3,3000,cross90,crossing loss,N3,scale0_delta,4.514192214477575e-07
+A3,3000,cross90,crossing loss,N3,scale0_base,0.5333340391670087
+A3,3000,cross90,crossing loss,N3,scale1_delta,-0.03754664210250347
+A3,3000,cross90,crossing loss,N3,scale1_base,0.6146768222503654
+A3,3000,cross90,crossing loss,N3,scale2_delta,-0.02012872699673951
+A3,3000,cross90,crossing loss,N3,scale2_base,0.5192236095578346
+A3,3000,single,diffusivity,U,summary_delta,0.003310811757109011
+A3,3000,single,diffusivity,U,summary_base,0.34676559657200157
+A3,3000,single,diffusivity,U,avg_all_scales_delta,0.003310811757109011
+A3,3000,single,diffusivity,U,avg_all_scales_base,0.34676559657200157
+A3,3000,single,diffusivity,U,scale0_delta,0.003310811757109011
+A3,3000,single,diffusivity,U,scale0_base,0.34676559657200157
+A3,3000,single,radial,U,summary_delta,-0.0012824413784191524
+A3,3000,single,radial,U,summary_base,0.34676559657200157
+A3,3000,single,radial,U,avg_all_scales_delta,-0.0012824413784191524
+A3,3000,single,radial,U,avg_all_scales_base,0.34676559657200157
+A3,3000,single,radial,U,scale0_delta,-0.0012824413784191524
+A3,3000,single,radial,U,scale0_base,0.34676559657200157
+A3,3000,single,axial,U,summary_delta,-0.003382573118457688
+A3,3000,single,axial,U,summary_base,0.34676559657200157
+A3,3000,single,axial,U,avg_all_scales_delta,-0.003382573118457688
+A3,3000,single,axial,U,avg_all_scales_base,0.34676559657200157
+A3,3000,single,axial,U,scale0_delta,-0.003382573118457688
+A3,3000,single,axial,U,scale0_base,0.34676559657200157
+A3,3000,single,dispersion,U,summary_delta,-0.005242222430523857
+A3,3000,single,dispersion,U,summary_base,0.34676559657200157
+A3,3000,single,dispersion,U,avg_all_scales_delta,-0.005242222430523857
+A3,3000,single,dispersion,U,avg_all_scales_base,0.34676559657200157
+A3,3000,single,dispersion,U,scale0_delta,-0.005242222430523857
+A3,3000,single,dispersion,U,scale0_base,0.34676559657200157
+A3,3000,single,free water,U,summary_delta,-1.5881241877124808e-09
+A3,3000,single,free water,U,summary_base,0.34676559657200157
+A3,3000,single,free water,U,avg_all_scales_delta,-1.5881241877124808e-09
+A3,3000,single,free water,U,avg_all_scales_base,0.34676559657200157
+A3,3000,single,free water,U,scale0_delta,-1.5881241877124808e-09
+A3,3000,single,free water,U,scale0_base,0.34676559657200157
+A3,3000,single,crossing loss,U,summary_delta,0.0
+A3,3000,single,crossing loss,U,summary_base,0.34676559657200157
+A3,3000,single,crossing loss,U,avg_all_scales_delta,0.0
+A3,3000,single,crossing loss,U,avg_all_scales_base,0.34676559657200157
+A3,3000,single,crossing loss,U,scale0_delta,0.0
+A3,3000,single,crossing loss,U,scale0_base,0.34676559657200157
+A3,3000,cross60,diffusivity,U,summary_delta,0.0013985344028042412
+A3,3000,cross60,diffusivity,U,summary_base,0.5687185249110467
+A3,3000,cross60,diffusivity,U,avg_all_scales_delta,0.0013985344028042412
+A3,3000,cross60,diffusivity,U,avg_all_scales_base,0.5687185249110467
+A3,3000,cross60,diffusivity,U,scale0_delta,0.0013985344028042412
+A3,3000,cross60,diffusivity,U,scale0_base,0.5687185249110467
+A3,3000,cross60,radial,U,summary_delta,-0.0006278382053541698
+A3,3000,cross60,radial,U,summary_base,0.5687185249110467
+A3,3000,cross60,radial,U,avg_all_scales_delta,-0.0006278382053541698
+A3,3000,cross60,radial,U,avg_all_scales_base,0.5687185249110467
+A3,3000,cross60,radial,U,scale0_delta,-0.0006278382053541698
+A3,3000,cross60,radial,U,scale0_base,0.5687185249110467
+A3,3000,cross60,axial,U,summary_delta,-0.0018240455680045287
+A3,3000,cross60,axial,U,summary_base,0.5687185249110467
+A3,3000,cross60,axial,U,avg_all_scales_delta,-0.0018240455680045287
+A3,3000,cross60,axial,U,avg_all_scales_base,0.5687185249110467
+A3,3000,cross60,axial,U,scale0_delta,-0.0018240455680045287
+A3,3000,cross60,axial,U,scale0_base,0.5687185249110467
+A3,3000,cross60,dispersion,U,summary_delta,-0.002148353638470546
+A3,3000,cross60,dispersion,U,summary_base,0.5687185249110467
+A3,3000,cross60,dispersion,U,avg_all_scales_delta,-0.002148353638470546
+A3,3000,cross60,dispersion,U,avg_all_scales_base,0.5687185249110467
+A3,3000,cross60,dispersion,U,scale0_delta,-0.002148353638470546
+A3,3000,cross60,dispersion,U,scale0_base,0.5687185249110467
+A3,3000,cross60,free water,U,summary_delta,7.336498075716236e-11
+A3,3000,cross60,free water,U,summary_base,0.5687185249110467
+A3,3000,cross60,free water,U,avg_all_scales_delta,7.336498075716236e-11
+A3,3000,cross60,free water,U,avg_all_scales_base,0.5687185249110467
+A3,3000,cross60,free water,U,scale0_delta,7.336498075716236e-11
+A3,3000,cross60,free water,U,scale0_base,0.5687185249110467
+A3,3000,cross60,crossing loss,U,summary_delta,-0.03150794754311281
+A3,3000,cross60,crossing loss,U,summary_base,0.5687185249110467
+A3,3000,cross60,crossing loss,U,avg_all_scales_delta,-0.03150794754311281
+A3,3000,cross60,crossing loss,U,avg_all_scales_base,0.5687185249110467
+A3,3000,cross60,crossing loss,U,scale0_delta,-0.03150794754311281
+A3,3000,cross60,crossing loss,U,scale0_base,0.5687185249110467
+A3,3000,cross90,diffusivity,U,summary_delta,0.0007015089165247623
+A3,3000,cross90,diffusivity,U,summary_base,0.6304852814421869
+A3,3000,cross90,diffusivity,U,avg_all_scales_delta,0.0007015089165247623
+A3,3000,cross90,diffusivity,U,avg_all_scales_base,0.6304852814421869
+A3,3000,cross90,diffusivity,U,scale0_delta,0.0007015089165247623
+A3,3000,cross90,diffusivity,U,scale0_base,0.6304852814421869
+A3,3000,cross90,radial,U,summary_delta,-0.00036744404487198956
+A3,3000,cross90,radial,U,summary_base,0.6304852814421869
+A3,3000,cross90,radial,U,avg_all_scales_delta,-0.00036744404487198956
+A3,3000,cross90,radial,U,avg_all_scales_base,0.6304852814421869
+A3,3000,cross90,radial,U,scale0_delta,-0.00036744404487198956
+A3,3000,cross90,radial,U,scale0_base,0.6304852814421869
+A3,3000,cross90,axial,U,summary_delta,-0.0011573190585056903
+A3,3000,cross90,axial,U,summary_base,0.6304852814421869
+A3,3000,cross90,axial,U,avg_all_scales_delta,-0.0011573190585056903
+A3,3000,cross90,axial,U,avg_all_scales_base,0.6304852814421869
+A3,3000,cross90,axial,U,scale0_delta,-0.0011573190585056903
+A3,3000,cross90,axial,U,scale0_base,0.6304852814421869
+A3,3000,cross90,dispersion,U,summary_delta,-0.0019353058479675278
+A3,3000,cross90,dispersion,U,summary_base,0.6304852814421869
+A3,3000,cross90,dispersion,U,avg_all_scales_delta,-0.0019353058479675278
+A3,3000,cross90,dispersion,U,avg_all_scales_base,0.6304852814421869
+A3,3000,cross90,dispersion,U,scale0_delta,-0.0019353058479675278
+A3,3000,cross90,dispersion,U,scale0_base,0.6304852814421869
+A3,3000,cross90,free water,U,summary_delta,-7.357468523316868e-09
+A3,3000,cross90,free water,U,summary_base,0.6304852814421869
+A3,3000,cross90,free water,U,avg_all_scales_delta,-7.357468523316868e-09
+A3,3000,cross90,free water,U,avg_all_scales_base,0.6304852814421869
+A3,3000,cross90,free water,U,scale0_delta,-7.357468523316868e-09
+A3,3000,cross90,free water,U,scale0_base,0.6304852814421869
+A3,3000,cross90,crossing loss,U,summary_delta,-0.04734599779534232
+A3,3000,cross90,crossing loss,U,summary_base,0.6304852814421869
+A3,3000,cross90,crossing loss,U,avg_all_scales_delta,-0.04734599779534232
+A3,3000,cross90,crossing loss,U,avg_all_scales_base,0.6304852814421869
+A3,3000,cross90,crossing loss,U,scale0_delta,-0.04734599779534232
+A3,3000,cross90,crossing loss,U,scale0_base,0.6304852814421869
+A3,3000,region,diffusivity,D,summary_delta,-0.0009776108224213485
+A3,3000,region,diffusivity,D,summary_base,0.5088420386982391
+A3,3000,region,diffusivity,D,avg_all_scales_delta,-0.0009776108224213485
+A3,3000,region,diffusivity,D,avg_all_scales_base,0.5088420386982391
+A3,3000,region,diffusivity,D,scale0_delta,-0.0004993401607188974
+A3,3000,region,diffusivity,D,scale0_base,0.5132179058079336
+A3,3000,region,diffusivity,D,scale1_delta,-0.001361004597502391
+A3,3000,region,diffusivity,D,scale1_base,0.5104345202999385
+A3,3000,region,diffusivity,D,scale2_delta,0.0013736086323773487
+A3,3000,region,diffusivity,D,scale2_base,0.4799788305237145
+A3,3000,region,radial,D,summary_delta,0.0004333871725418936
+A3,3000,region,radial,D,summary_base,0.5088420386982391
+A3,3000,region,radial,D,avg_all_scales_delta,0.0004333871725418936
+A3,3000,region,radial,D,avg_all_scales_base,0.5088420386982391
+A3,3000,region,radial,D,scale0_delta,0.00022373469737420603
+A3,3000,region,radial,D,scale0_base,0.5132179058079336
+A3,3000,region,radial,D,scale1_delta,0.0006101002876088835
+A3,3000,region,radial,D,scale1_base,0.5104345202999385
+A3,3000,region,radial,D,scale2_delta,-0.0006596420664770785
+A3,3000,region,radial,D,scale2_base,0.4799788305237145
+A3,3000,region,axial,D,summary_delta,0.0012502291565153589
+A3,3000,region,axial,D,summary_base,0.5088420386982391
+A3,3000,region,axial,D,avg_all_scales_delta,0.0012502291565153589
+A3,3000,region,axial,D,avg_all_scales_base,0.5088420386982391
+A3,3000,region,axial,D,scale0_delta,0.0006498304187248171
+A3,3000,region,axial,D,scale0_base,0.5132179058079336
+A3,3000,region,axial,D,scale1_delta,0.0017683059464162485
+A3,3000,region,axial,D,scale1_base,0.5104345202999385
+A3,3000,region,axial,D,scale2_delta,-0.00198857386687768
+A3,3000,region,axial,D,scale2_base,0.4799788305237145
+A3,3000,region,dispersion,D,summary_delta,0.001520031035725128
+A3,3000,region,dispersion,D,summary_base,0.5088420386982391
+A3,3000,region,dispersion,D,avg_all_scales_delta,0.001520031035725128
+A3,3000,region,dispersion,D,avg_all_scales_base,0.5088420386982391
+A3,3000,region,dispersion,D,scale0_delta,0.0008308212335978281
+A3,3000,region,dispersion,D,scale0_base,0.5132179058079336
+A3,3000,region,dispersion,D,scale1_delta,0.0019857800104504217
+A3,3000,region,dispersion,D,scale1_base,0.5104345202999385
+A3,3000,region,dispersion,D,scale2_delta,-0.0035534400338019575
+A3,3000,region,dispersion,D,scale2_base,0.4799788305237145
+A3,3000,region,free water,D,summary_delta,-1.7026749787873995e-09
+A3,3000,region,free water,D,summary_base,0.5088420386982391
+A3,3000,region,free water,D,avg_all_scales_delta,-1.7026749787873995e-09
+A3,3000,region,free water,D,avg_all_scales_base,0.5088420386982391
+A3,3000,region,free water,D,scale0_delta,-1.915866126855903e-09
+A3,3000,region,free water,D,scale0_base,0.5132179058079336
+A3,3000,region,free water,D,scale1_delta,-1.890326839504298e-10
+A3,3000,region,free water,D,scale1_base,0.5104345202999385
+A3,3000,region,free water,D,scale2_delta,-4.718363066924524e-09
+A3,3000,region,free water,D,scale2_base,0.4799788305237145
+A3,3000,region,crossing loss,D,summary_delta,-0.018982427794179482
+A3,3000,region,crossing loss,D,summary_base,0.5088420386982391
+A3,3000,region,crossing loss,D,avg_all_scales_delta,-0.018982427794179482
+A3,3000,region,crossing loss,D,avg_all_scales_base,0.5088420386982391
+A3,3000,region,crossing loss,D,scale0_delta,-0.021120995063309486
+A3,3000,region,crossing loss,D,scale0_base,0.5132179058079336
+A3,3000,region,crossing loss,D,scale1_delta,-0.018118874374310805
+A3,3000,region,crossing loss,D,scale1_base,0.5104345202999385
+A3,3000,region,crossing loss,D,scale2_delta,-0.014222952940908206
+A3,3000,region,crossing loss,D,scale2_base,0.4799788305237145
+A3,3000,region,diffusivity,N2,summary_delta,-0.002402259848017091
+A3,3000,region,diffusivity,N2,summary_base,0.5008063162553185
+A3,3000,region,diffusivity,N2,avg_all_scales_delta,-0.000911393659994214
+A3,3000,region,diffusivity,N2,avg_all_scales_base,0.5273976946494265
+A3,3000,region,diffusivity,N2,scale0_delta,6.579552125351994e-10
+A3,3000,region,diffusivity,N2,scale0_base,0.5333368936328031
+A3,3000,region,diffusivity,N2,scale1_delta,-0.0029026710322734737
+A3,3000,region,diffusivity,N2,scale1_base,0.49555693827461594
+A3,3000,region,diffusivity,N2,scale2_delta,3.3117772915591814e-05
+A3,3000,region,diffusivity,N2,scale2_base,0.6234085271794013
+A3,3000,region,radial,N2,summary_delta,0.0010871909862986027
+A3,3000,region,radial,N2,summary_base,0.5008063162553185
+A3,3000,region,radial,N2,avg_all_scales_delta,0.0003852268009526427
+A3,3000,region,radial,N2,avg_all_scales_base,0.5273976946494265
+A3,3000,region,radial,N2,scale0_delta,-2.675507981830805e-10
+A3,3000,region,radial,N2,scale0_base,0.5333368936328031
+A3,3000,region,radial,N2,scale1_delta,0.0012987787566637876
+A3,3000,region,radial,N2,scale1_base,0.49555693827461594
+A3,3000,region,radial,N2,scale2_delta,-1.4044743120367186e-05
+A3,3000,region,radial,N2,scale2_base,0.6234085271794013
+A3,3000,region,axial,N2,summary_delta,0.0031731814224246367
+A3,3000,region,axial,N2,summary_base,0.5008063162553185
+A3,3000,region,axial,N2,avg_all_scales_delta,0.0010800396168001547
+A3,3000,region,axial,N2,avg_all_scales_base,0.5273976946494265
+A3,3000,region,axial,N2,scale0_delta,-7.342015551081715e-10
+A3,3000,region,axial,N2,scale0_base,0.5333368936328031
+A3,3000,region,axial,N2,scale1_delta,0.0037673611461487397
+A3,3000,region,axial,N2,scale1_base,0.49555693827461594
+A3,3000,region,axial,N2,scale2_delta,-3.956834312984214e-05
+A3,3000,region,axial,N2,scale2_base,0.6234085271794013
+A3,3000,region,dispersion,N2,summary_delta,0.005488556870105559
+A3,3000,region,dispersion,N2,summary_base,0.5008063162553185
+A3,3000,region,dispersion,N2,avg_all_scales_delta,0.0016421216255551206
+A3,3000,region,dispersion,N2,avg_all_scales_base,0.5273976946494265
+A3,3000,region,dispersion,N2,scale0_delta,-4.9695944037697604e-08
+A3,3000,region,dispersion,N2,scale0_base,0.5333368936328031
+A3,3000,region,dispersion,N2,scale1_delta,0.006477239556217318
+A3,3000,region,dispersion,N2,scale1_base,0.49555693827461594
+A3,3000,region,dispersion,N2,scale2_delta,-8.813966104217472e-05
+A3,3000,region,dispersion,N2,scale2_base,0.6234085271794013
+A3,3000,region,free water,N2,summary_delta,-1.138654620591595e-09
+A3,3000,region,free water,N2,summary_base,0.5008063162553185
+A3,3000,region,free water,N2,avg_all_scales_delta,-3.160349371089665e-10
+A3,3000,region,free water,N2,avg_all_scales_base,0.5273976946494265
+A3,3000,region,free water,N2,scale0_delta,8.018585795355193e-14
+A3,3000,region,free water,N2,scale0_base,0.5333368936328031
+A3,3000,region,free water,N2,scale1_delta,-1.2723638365130794e-09
+A3,3000,region,free water,N2,scale1_base,0.49555693827461594
+A3,3000,region,free water,N2,scale2_delta,6.066940366755701e-09
+A3,3000,region,free water,N2,scale2_base,0.6234085271794013
+A3,3000,region,crossing loss,N2,summary_delta,-0.012016511692250957
+A3,3000,region,crossing loss,N2,summary_base,0.5008063162553185
+A3,3000,region,crossing loss,N2,avg_all_scales_delta,-0.0019774288518066784
+A3,3000,region,crossing loss,N2,avg_all_scales_base,0.5273976946494265
+A3,3000,region,crossing loss,N2,scale0_delta,5.288208707932006e-07
+A3,3000,region,crossing loss,N2,scale0_base,0.5333368936328031
+A3,3000,region,crossing loss,N2,scale1_delta,-0.012678996237403988
+A3,3000,region,crossing loss,N2,scale1_base,0.49555693827461594
+A3,3000,region,crossing loss,N2,scale2_delta,0.0030285283446363884
+A3,3000,region,crossing loss,N2,scale2_base,0.6234085271794013
+A3,3000,region,diffusivity,N3,summary_delta,0.0017516066214383398
+A3,3000,region,diffusivity,N3,summary_base,0.5270808278354198
+A3,3000,region,diffusivity,N3,avg_all_scales_delta,0.0010134225873237091
+A3,3000,region,diffusivity,N3,avg_all_scales_base,0.5316432601281764
+A3,3000,region,diffusivity,N3,scale0_delta,6.579552902508112e-10
+A3,3000,region,diffusivity,N3,scale0_base,0.533336893632803
+A3,3000,region,diffusivity,N3,scale1_delta,0.0018523749996907368
+A3,3000,region,diffusivity,N3,scale1_base,0.5283772822142783
+A3,3000,region,diffusivity,N3,scale2_delta,0.0012185227728363612
+A3,3000,region,diffusivity,N3,scale2_base,0.48148775020628304
+A3,3000,region,radial,N3,summary_delta,-0.0007824477675740126
+A3,3000,region,radial,N3,summary_base,0.5270808278354198
+A3,3000,region,radial,N3,avg_all_scales_delta,-0.00045022638217416804
+A3,3000,region,radial,N3,avg_all_scales_base,0.5316432601281764
+A3,3000,region,radial,N3,scale0_delta,-2.6755062609851164e-10
+A3,3000,region,radial,N3,scale0_base,0.533336893632803
+A3,3000,region,radial,N3,scale1_delta,-0.0008227359561767179
+A3,3000,region,radial,N3,scale1_base,0.5283772822142783
+A3,3000,region,radial,N3,scale2_delta,-0.0005922199032638187
+A3,3000,region,radial,N3,scale2_base,0.48148775020628304
+A3,3000,region,axial,N3,summary_delta,-0.002263128184086127
+A3,3000,region,axial,N3,summary_base,0.5270808278354198
+A3,3000,region,axial,N3,avg_all_scales_delta,-0.0012983977473210394
+A3,3000,region,axial,N3,avg_all_scales_base,0.5316432601281764
+A3,3000,region,axial,N3,scale0_delta,-7.342013774724876e-10
+A3,3000,region,axial,N3,scale0_base,0.533336893632803
+A3,3000,region,axial,N3,scale1_delta,-0.00237293889471305
+A3,3000,region,axial,N3,scale1_base,0.5283772822142783
+A3,3000,region,axial,N3,scale2_delta,-0.0017985669208335773
+A3,3000,region,axial,N3,scale2_base,0.48148775020628304
+A3,3000,region,dispersion,N3,summary_delta,-0.003168444788802088
+A3,3000,region,dispersion,N3,summary_base,0.5270808278354198
+A3,3000,region,dispersion,N3,avg_all_scales_delta,-0.0018252787625074763
+A3,3000,region,dispersion,N3,avg_all_scales_base,0.5316432601281764
+A3,3000,region,dispersion,N3,scale0_delta,-4.969594389336862e-08
+A3,3000,region,dispersion,N3,scale0_base,0.533336893632803
+A3,3000,region,dispersion,N3,scale1_delta,-0.0033060407314843944
+A3,3000,region,dispersion,N3,scale1_base,0.5283772822142783
+A3,3000,region,dispersion,N3,scale2_delta,-0.003241356187619371
+A3,3000,region,dispersion,N3,scale2_base,0.48148775020628304
+A3,3000,region,free water,N3,summary_delta,-1.2231296198095266e-09
+A3,3000,region,free water,N3,summary_base,0.5270808278354198
+A3,3000,region,free water,N3,avg_all_scales_delta,-9.674943624027321e-10
+A3,3000,region,free water,N3,avg_all_scales_base,0.5316432601281764
+A3,3000,region,free water,N3,scale0_delta,8.011369345695131e-14
+A3,3000,region,free water,N3,scale0_base,0.533336893632803
+A3,3000,region,free water,N3,scale1_delta,-1.1705650282411992e-09
+A3,3000,region,free water,N3,scale1_base,0.5283772822142783
+A3,3000,region,free water,N3,scale2_delta,-4.334793840543582e-09
+A3,3000,region,free water,N3,scale2_base,0.48148775020628304
+A3,3000,region,crossing loss,N3,summary_delta,-0.024407692662468932
+A3,3000,region,crossing loss,N3,summary_base,0.5270808278354198
+A3,3000,region,crossing loss,N3,avg_all_scales_delta,-0.015093963657226893
+A3,3000,region,crossing loss,N3,avg_all_scales_base,0.5316432601281764
+A3,3000,region,crossing loss,N3,scale0_delta,5.288208707932006e-07
+A3,3000,region,crossing loss,N3,scale0_base,0.533336893632803
+A3,3000,region,crossing loss,N3,scale1_delta,-0.02471826837387842
+A3,3000,region,crossing loss,N3,scale1_base,0.5283772822142783
+A3,3000,region,crossing loss,N3,scale2_delta,-0.014342254822068405
+A3,3000,region,crossing loss,N3,scale2_base,0.48148775020628304
+A3,3000,region,diffusivity,U,summary_delta,0.0017282586888978547
+A3,3000,region,diffusivity,U,summary_base,0.5237510111952322
+A3,3000,region,diffusivity,U,avg_all_scales_delta,0.0017282586888978547
+A3,3000,region,diffusivity,U,avg_all_scales_base,0.5237510111952322
+A3,3000,region,diffusivity,U,scale0_delta,0.0017282586888978547
+A3,3000,region,diffusivity,U,scale0_base,0.5237510111952322
+A3,3000,region,radial,U,summary_delta,-0.0007330812011049014
+A3,3000,region,radial,U,summary_base,0.5237510111952322
+A3,3000,region,radial,U,avg_all_scales_delta,-0.0007330812011049014
+A3,3000,region,radial,U,avg_all_scales_base,0.5237510111952322
+A3,3000,region,radial,U,scale0_delta,-0.0007330812011049014
+A3,3000,region,radial,U,scale0_base,0.5237510111952322
+A3,3000,region,axial,U,summary_delta,-0.0020582495548158827
+A3,3000,region,axial,U,summary_base,0.5237510111952322
+A3,3000,region,axial,U,avg_all_scales_delta,-0.0020582495548158827
+A3,3000,region,axial,U,avg_all_scales_base,0.5237510111952322
+A3,3000,region,axial,U,scale0_delta,-0.0020582495548158827
+A3,3000,region,axial,U,scale0_base,0.5237510111952322
+A3,3000,region,dispersion,U,summary_delta,-0.003001947549410483
+A3,3000,region,dispersion,U,summary_base,0.5237510111952322
+A3,3000,region,dispersion,U,avg_all_scales_delta,-0.003001947549410483
+A3,3000,region,dispersion,U,avg_all_scales_base,0.5237510111952322
+A3,3000,region,dispersion,U,scale0_delta,-0.003001947549410483
+A3,3000,region,dispersion,U,scale0_base,0.5237510111952322
+A3,3000,region,free water,U,summary_delta,-3.025873496209641e-09
+A3,3000,region,free water,U,summary_base,0.5237510111952322
+A3,3000,region,free water,U,avg_all_scales_delta,-3.025873496209641e-09
+A3,3000,region,free water,U,avg_all_scales_base,0.5237510111952322
+A3,3000,region,free water,U,scale0_delta,-3.025873496209641e-09
+A3,3000,region,free water,U,scale0_base,0.5237510111952322
+A3,3000,region,crossing loss,U,summary_delta,-0.027598880868459297
+A3,3000,region,crossing loss,U,summary_base,0.5237510111952322
+A3,3000,region,crossing loss,U,avg_all_scales_delta,-0.027598880868459297
+A3,3000,region,crossing loss,U,avg_all_scales_base,0.5237510111952322
+A3,3000,region,crossing loss,U,scale0_delta,-0.027598880868459297
+A3,3000,region,crossing loss,U,scale0_base,0.5237510111952322

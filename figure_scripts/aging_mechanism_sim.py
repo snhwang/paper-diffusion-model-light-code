@@ -33,6 +33,12 @@ fixed at the cohort's observed b0 SNR trend, not fitted), and refitted
 leaving each change out, to see which changes the observed decline of gamma requires. The fitted
 combination is also simulated directly, to check the linear approximation.
 
+K mode (MODELLIGHT_MEASURE=K, PLAN_kurtosis_v1): the needlet kurtosis NK = 1/(1 - gamma) is reported in place of
+gamma. Every average (noise repeats, region mixtures) is taken over gamma, as now, and the mean is then converted, so a
+simulated value is the harmonic mean of the voxel NK, as the cohort's region values are. Slopes, Jacobian deltas and
+relative changes are computed on the converted values. The standard error of a Jacobian delta moves by the delta
+method at the midpoint of the two means (dNK/dgamma = NK^2).
+
 Writes analysis/reference_outputs/aging_sim_{diffusivity,slopes,jacobian,fit,combined_check}.csv.
 Usage: python figure_scripts/aging_mechanism_sim.py
 """
@@ -51,6 +57,7 @@ sys.path.insert(0, str(REPO / "sh_needlet_computation"))
 sys.path.insert(0, str(BASE))
 import sh_needlet_core as core  # noqa: E402
 import invariant_needlet as inv  # noqa: E402
+import paper_setting as PS  # noqa: E402  (Stage C step C4: gamma windows and file names)
 from rotation_invariance_sim import fibonacci_sphere  # noqa: E402
 from dipy.core.gradients import gradient_table  # noqa: E402
 from dipy.reconst.dti import TensorModel  # noqa: E402
@@ -73,9 +80,37 @@ MIX = {"region": {"single": 0.30, "cross60": 0.35, "cross90": 0.35},
        "crossing-heavy": {"single": 0.10, "cross60": 0.45, "cross90": 0.45}}
 CHANGES = {"diffusivity": dict(scale=1.05), "radial": dict(rad=1.10), "axial": dict(ax=0.95),
            "dispersion": dict(disp=1.0), "free water": dict(free=0.05), "crossing loss": dict(dshare=1.0)}
-DESC = ["FA", "MD", "R_aniso", "H_SH", "gamma_avg", "gamma_0", "gamma_1", "gamma_2", "Ege4_frac"]
+DESC = ["FA", "MD", "R_aniso", "H_SH", "gamma_avg"] + [f"gamma_{j}" for j in PS.SCALES] + ["Ege4_frac"]
 TARGETS = ["FA", "MD", "R_aniso", "H_SH", "gamma_avg"]
 GRID_COL = {"FA": "FA", "R_aniso": "R_aniso", "H_SH": "H_SH_bp", "gamma_avg": "gamma_inv"}
+GDESC = ["gamma_avg"] + [f"gamma_{j}" for j in PS.SCALES]      # the columns K mode converts
+
+
+def means_to_measure(df):
+    """K mode: gamma means (over noise repeats or a region mixture) become NK = 1/(1 - mean gamma). Unchanged in
+    gamma mode."""
+    if PS.MEASURE != "K":
+        return df
+    df = df.copy()
+    for c in GDESC:
+        if c in df.columns:
+            df[c] = PS.to_measure(df[c])
+    return df
+
+
+def jacobian_to_measure(J):
+    """K mode: the base and delta of each gamma descriptor move to NK through the gamma means, and the standard error
+    by the delta method at the midpoint of the two means. Unchanged in gamma mode."""
+    if PS.MEASURE != "K":
+        return J
+    J = J.copy()
+    g = J.desc.isin(GDESC)
+    b0 = J.loc[g, "base"]
+    b1 = b0 + J.loc[g, "delta"]
+    J.loc[g, "se"] = J.loc[g, "se"] / (1.0 - (b0 + b1) / 2.0) ** 2
+    J.loc[g, "delta"] = PS.to_measure(b1) - PS.to_measure(b0)
+    J.loc[g, "base"] = PS.to_measure(b0)
+    return J
 
 
 def population(axis, lpar, lperp, b, kappa):
@@ -107,14 +142,14 @@ def measure(S, b, snr=None, noise=None):
     m = np.ones((n, 1, 1), bool)
     sh, _ = core.compute_spherical_harmonics_decomposition(dwi.astype(np.float32), bvals, bvecs, m, ORDER)
     bp = inv.sh_bandpower_invariants(sh, mask=m)
-    ni = inv.invariant_needlet_descriptors(sh, mask=m)
+    ni = PS.gamma_maps(sh, m)
     fit = TensorModel(gradient_table(bvals, bvecs=bvecs.T)).fit(dwi)
     c2 = sh.reshape(n, -1).astype(np.float64) ** 2
     E = np.stack([c2[:, 0], c2[:, 1:6].sum(1), c2[:, 6:15].sum(1), c2[:, 15:28].sum(1)], 1)
     return pd.DataFrame(dict(
         FA=np.nan_to_num(fit.fa.ravel()), MD=1e3 * fit.md.ravel(), R_aniso=bp["R_aniso"].ravel(),
-        H_SH=bp["H_SH_bp"].ravel(), gamma_avg=ni["gamma_inv"].ravel(), gamma_0=ni["gamma_inv_scale0"].ravel(),
-        gamma_1=ni["gamma_inv_scale1"].ravel(), gamma_2=ni["gamma_inv_scale2"].ravel(),
+        H_SH=bp["H_SH_bp"].ravel(), gamma_avg=ni["gamma_inv"].ravel(),
+        **{f"gamma_{j}": ni[f"gamma_inv_scale{j}"].ravel() for j in PS.SCALES},
         Ege4_frac=(E[:, 2] + E[:, 3]) / np.maximum(E[:, 1:].sum(1), 1e-30)))
 
 
@@ -141,7 +176,8 @@ def part_a():
         m = sum(A[A.arch == a].reset_index(drop=True)[DESC + ["MD_true"]] * wt for a, wt in w.items())
         keys = A[A.arch == "single"].reset_index(drop=True)[["b", "snr", "c"]]
         A = pd.concat([A, pd.concat([keys, m], axis=1).assign(arch=mix)], ignore_index=True)
-    A.to_csv(REF / "aging_sim_diffusivity.csv", index=False)
+    A = means_to_measure(A)                        # K mode: NK from the gamma means, before any slope
+    A.to_csv(REF / PS.name("aging_sim_diffusivity.csv"), index=False)
     sl = []
     for (b, arch, snr), g in A.groupby(["b", "arch", "snr"], sort=False):
         sl.append(dict(b=b, arch=arch, snr=snr, **{f"slope_{d}": np.polyfit(g.MD_true, g[d], 1)[0]
@@ -182,7 +218,8 @@ def part_b():
                               delta=sum(g.loc[a, "delta"] * wt for a, wt in w.items()),
                               se=np.sqrt(sum((g.loc[a, "se"] * wt) ** 2 for a, wt in w.items()))))
     J = pd.concat([J, pd.DataFrame(mixed)], ignore_index=True)
-    J.to_csv(REF / "aging_sim_jacobian.csv", index=False)
+    J = jacobian_to_measure(J)                     # K mode: after the region mixtures, which average gamma
+    J.to_csv(REF / PS.name("aging_sim_jacobian.csv"), index=False)
     return J
 
 
@@ -206,7 +243,7 @@ def magnitude_fit(J):
     """Fit the cohort's per-decade relative age changes of FA, MD, R_aniso, H_SH, gamma_avg (v1_age_slopes.csv)
     with non-negative amounts of the elementary changes (linear response from the Jacobian). Refit leaving
     each change out to see how much of gamma's decline the rest can reach."""
-    sl = pd.read_csv(REF / "v1_age_slopes.csv")
+    sl = pd.read_csv(REF / PS.name("v1_age_slopes.csv"))
     out = []
     for b in (1500, 3000):
         for roi in ("CR_all", "SCR", "PCR", "ACR"):
@@ -235,7 +272,7 @@ def magnitude_fit(J):
                                     rms_rel_error=float(np.sqrt(np.mean(((fit - y) / y) ** 2))),
                                     **{f"w_{c}": wv for c, wv in zip(changes, w)}, **{"w_SNR rise (fixed)": w_snr}))
     F = pd.DataFrame(out)
-    F.to_csv(REF / "aging_sim_fit.csv", index=False)
+    F.to_csv(REF / PS.name("aging_sim_fit.csv"), index=False)
     return F
 
 
@@ -255,16 +292,18 @@ def combined_check(F):
                 res.setdefault(t, [0.0, 0.0])
                 res[t][0] += wt * d0[t]; res[t][1] += wt * d1[t]
         for t, (v0, v1) in res.items():
+            if t in GDESC:                         # K mode: NK of the region's mean gamma (identity in gamma mode)
+                v0, v1 = PS.to_measure(v0), PS.to_measure(v1)
             lin = f.get(f"fit_{t}", np.nan)
             rows.append(dict(b=b, desc=t, direct_rel_change_pct=100 * (v1 - v0) / v0, linear_fit_pct=lin))
     C = pd.DataFrame(rows)
-    C.to_csv(REF / "aging_sim_combined_check.csv", index=False)
+    C.to_csv(REF / PS.name("aging_sim_combined_check.csv"), index=False)
     return C
 
 
 def main():
     A, SL = part_a()
-    cond = pd.read_csv(REF / "v1_condition.csv")
+    cond = pd.read_csv(REF / PS.name("v1_condition.csv"))
     for roi in ("CR_all", "SCR"):
         for col, name in (("gamma_inv", "gamma_avg"), ("gamma_inv_scale1", "gamma_1"),
                           ("gamma_inv_scale2", "gamma_2"), ("R_aniso", "R_aniso")):
@@ -275,7 +314,7 @@ def main():
                                 pd.DataFrame([dict(b=b, arch=f"cohort {roi}, fixed age", snr="data",
                                                    **{f"slope_{name}": x.beta_MD_given_FA_age})])], ignore_index=True)
     SL = SL.groupby(["b", "arch", "snr"], sort=False).first().reset_index()
-    SL.to_csv(REF / "aging_sim_slopes.csv", index=False)
+    SL.to_csv(REF / PS.name("aging_sim_slopes.csv"), index=False)
     pd.set_option("display.width", 230, "display.max_rows", 300)
     print("\nPart A: slope per 1e-3 mm^2/s of MD at fixed FA (simulated mean response; cohort rows from v1_condition.csv)")
     print(SL[SL.arch.isin(["region", "single", "cross90"]) | SL.arch.str.startswith("cohort")].round(3).to_string(index=False))

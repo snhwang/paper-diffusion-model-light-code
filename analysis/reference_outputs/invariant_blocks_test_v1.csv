@@ -1,0 +1,27 @@
+check,quantity,value,threshold,stop_rule,passed
+c,real basis: max |Bq^T W Bq - I|,5.10702591327572e-15,1e-12,True,True
+c,complex basis: max |Y^H W Y - I|,1.9984014443252818e-15,1e-12,True,True
+c,real basis at exact angles vs inv._real_sh_basis: max |difference|,2.191935521977939e-11,1e-09,True,True
+a,kept set size,25.0,,False,True
+a,kept set size short of 25,0.0,0.0,True,True
+a,points (seed 0) with rank below 25,0.0,0.0,True,True
+a,min rank at the seed 0 points,25.0,,False,True
+a,"points (seed 1, fresh) with rank below 25",0.0,,False,True
+a,smallest sigma_25 / sigma_1 over the seed 0 points (rank tolerance 1e-08),1.2138927934852987e-05,,False,True
+a,smallest sigma_25 / sigma_1 over the seed 1 points (rank tolerance 1e-08),4.6740195319875314e-06,,False,True
+b,Z: max relative change under rotation,7.426906670816773e-14,1e-09,True,True
+b,S: max relative change under rotation,4.001990209637447e-14,1e-09,True,True
+b,NK grid (paper code): max relative change under rotation,0.0011583983438693069,,False,True
+b,NK exact (identity): max relative change under rotation,3.506617965792648e-15,,False,True
+c,"I_(2,2) vs sum_m c_lm^2: max relative difference",1.0113951367223227e-15,1e-12,True,True
+c,"I_(4,4) vs sum_m c_lm^2: max relative difference",1.0641452675348913e-15,1e-12,True,True
+c,"I_(6,6) vs sum_m c_lm^2: max relative difference",9.6939965160571e-16,1e-12,True,True
+c,mean eigenvalue vs sphere mean of f: max difference / root mean square,3.400233330441779e-15,1e-12,True,True
+c,batched T_6 features vs eigen_features' form (20 vectors): max difference / root mean square,8.45247932207909e-15,1e-10,True,True
+c,"NK_0: identity vs beta on the quadrature, max relative difference",1.6579330501069014e-15,1e-10,True,True
+c,"NK_0: exact vs grid (paper code), max relative difference",7.290242127953783e-05,,False,True
+c,NK_0 (l = 2 alone): max |NK - 15/7|,2.6645352591003757e-15,1e-10,True,True
+c,"NK_1: identity vs beta on the quadrature, max relative difference",2.290872709795375e-15,1e-10,True,True
+c,"NK_1: exact vs grid (paper code), max relative difference",0.00015997014297221133,,False,True
+c,"NK_2: identity vs beta on the quadrature, max relative difference",2.168326638403743e-15,1e-10,True,True
+c,"NK_2: exact vs grid (paper code), max relative difference",0.0005323330206576103,,False,True

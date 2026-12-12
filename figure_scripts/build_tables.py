@@ -15,6 +15,13 @@ manuscript row, ignoring whitespace, and the script exits non-zero on any differ
 Usage:
     MODELLIGHT_DATA=<dir holding HCP/> python figure_scripts/build_tables.py
     python figure_scripts/build_tables.py --reference    # the committed aggregate outputs
+Stage C (7 Dec 2026, PLAN_stage_c_needlets_v1 05ebd32b, step C4): input names and the gamma scales come from
+paper_setting.py. MODELLIGHT_COHORT=v2 (default) reads the v2_ files (standard needlets at B = 2.5, gamma_1 and
+gamma_2 only, since scale 0 holds l = 2 alone) and writes the table bodies to tables/v2/. MODELLIGHT_COHORT=v1 reads
+the v1 files and writes to tables/, as before.
+K mode (MODELLIGHT_MEASURE=K, PLAN_kurtosis_v1.md step 8, sha256 908ffa32, approved by Scott 2026-12-10, D1 = NK):
+the inputs are the v2k_ files, whose gamma columns hold the needlet kurtosis, the row labels are NK, NK_1 and NK_2,
+and the bodies go to tables/v2k/. Table 1's last column (n_lobes_eff = 1/(1 - gamma_avg)) is already NK.
 """
 import argparse
 import os
@@ -26,17 +33,25 @@ import numpy as np
 import pandas as pd
 
 REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO / "sh_needlet_computation"))
+import paper_setting as PS  # noqa: E402  (Stage C step C4: file names and gamma scales)
 REF = REPO / "analysis" / "reference_outputs"
 TEX = Path(os.environ.get("MODELLIGHT_TEX", REPO.parent / "paper-diffusion-model-light" / "nmrbiomed_submission" / "main.tex"))
 SI = Path(os.environ.get("MODELLIGHT_SI", TEX.with_name("supporting_information.tex")))
-OUTDIR = Path(os.environ.get("MODELLIGHT_TABLES", REPO / "tables"))
+OUTDIR = Path(os.environ.get("MODELLIGHT_TABLES", REPO / "tables" if PS.TAG == "v1" else
+                             REPO / "tables" / ("v2k" if PS.MEASURE == "K" else "v2")))
+KMODE = PS.MEASURE == "K"
+G_SUM = r"$\mathrm{NK}$" if KMODE else r"$\gamma_{\mathrm{avg}}$"
+
+
+def g_scale(j):
+    return rf"$\mathrm{{NK}}_{{{j}}}$" if KMODE else rf"$\gamma_{j}$"
 ROIS = ["CR_all", "ACR", "SCR", "PCR", "Genu", "Body", "Splenium"]
 ROI_TEX = {r: ("CR" if r == "CR_all" else r) for r in ROIS}   # CR = whole corona radiata
 SCREEN_NAME = {"Genu": "GCC", "Body": "BCC", "Splenium": "SCC"}
 METRIC_TEX = {"FA": "FA", "R_aniso": r"$R_{\mathrm{aniso}}$", "H_SH": r"$H_{\mathrm{SH}}$",
               "H_aniso": r"$H_{\mathrm{aniso}}$", "CDCI": r"$\CDCISH$", "PR_aniso": r"$\mathrm{PR}_{\mathrm{aniso}}$",
-              "gamma_avg": r"$\gamma_{\mathrm{avg}}$", "gamma_0": r"$\gamma_0$", "gamma_1": r"$\gamma_1$",
-              "gamma_2": r"$\gamma_2$"}
+              "gamma_avg": G_SUM, "gamma_0": g_scale(0), "gamma_1": g_scale(1), "gamma_2": g_scale(2)}
 SYNTH = [("isotropic", "isotropic"), ("single fiber, weak", "single fiber (weak)"),
          ("single fiber, strong", "single fiber (strong)"), ("dispersed fiber", "dispersed fiber"),
          ("planar (oblate)", "planar (oblate)"),
@@ -53,7 +68,7 @@ def r2(x):
 
 
 def table_synthvox():
-    s = pd.read_csv(REF / "synthetic_needlet.csv").set_index(["b", "case"])
+    s = pd.read_csv(REF / PS.name("synthetic_needlet.csv")).set_index(["b", "case"])
     out = []
     for case, label in SYNTH:
         a, b = s.loc[(1500, case)], s.loc[(3000, case)]
@@ -66,7 +81,7 @@ def table_synthvox():
 
 
 def table_reliability(H):
-    s = pd.read_csv(H / "v1_screen.csv").set_index("tract")
+    s = pd.read_csv(H / PS.name("v1_screen.csv")).set_index("tract")
     out = []
     for roi in ROIS:
         x = s.loc[SCREEN_NAME.get(roi, roi)]
@@ -76,10 +91,10 @@ def table_reliability(H):
 
 
 def table_beyondspread(H):
-    g = pd.read_csv(H / "v1_grid.csv"); c = pd.read_csv(H / "v1_condition.csv"); i = pd.read_csv(H / "v1_incremental.csv")
+    g = pd.read_csv(H / PS.name("v1_grid.csv")); c = pd.read_csv(H / PS.name("v1_condition.csv")); i = pd.read_csv(H / PS.name("v1_incremental.csv"))
     # r_BP: three band-power summaries to second order (analysis/review_checks_v1.py, PLAN_review_checks_v1, 2026-11-28).
     # It replaced r_RISH (R_aniso and H_SH only). The output is aggregate, so it is read from reference_outputs in both modes.
-    b = pd.read_csv(REF / "review_spectral_baseline_v1.csv")
+    b = pd.read_csv(REF / PS.name("review_spectral_baseline_v1.csv"))
     out = []
     for roi in ROIS:
         cells = [ROI_TEX[roi]]
@@ -95,14 +110,14 @@ def table_beyondspread(H):
 
 COND_ORDER = [("R_aniso", r"$R_{\mathrm{aniso}}$"), ("H_SH_bp", r"$H_{\mathrm{SH}}$"),
               ("H_aniso_bp", r"$H_{\mathrm{aniso}}$"), ("CDCI_bp", r"$\CDCISH$"),
-              ("PR_aniso_bp", r"$\mathrm{PR}_{\mathrm{aniso}}$"), ("gamma_inv", r"$\gamma_{\mathrm{avg}}$"),
-              ("gamma_inv_scale0", r"$\gamma_0$"), ("gamma_inv_scale1", r"$\gamma_1$"),
-              ("gamma_inv_scale2", r"$\gamma_2$"), ("Ege4_frac", r"$E_{\ell\geq4}/E_{\mathrm{aniso}}$")]
+              ("PR_aniso_bp", r"$\mathrm{PR}_{\mathrm{aniso}}$"), ("gamma_inv", G_SUM),
+              ] + [(f"gamma_inv_scale{j}", g_scale(j)) for j in PS.SCALES] + [
+              ("Ege4_frac", r"$E_{\ell\geq4}/E_{\mathrm{aniso}}$")]
 
 
 def table_condgrid(H, shell):
     """Table S1: every descriptor's age partial r after adjusting for the second-order tensor. * BH-FDR q < 0.05."""
-    c = pd.read_csv(H / "v1_condition.csv")
+    c = pd.read_csv(H / PS.name("v1_condition.csv"))
     c = c[c.shell == shell]
     out = []
     for col, label in COND_ORDER:
@@ -121,7 +136,7 @@ def f3(x):
 
 def table_partition(H, shell):
     """Table S2: symmetric comparison for age (cross-validated R^2 gained over the covariates)."""
-    p = pd.read_csv(H / "v1_partition.csv")
+    p = pd.read_csv(H / PS.name("v1_partition.csv"))
     p = p[p.shell == shell].set_index("ROI")
     cols = ["alone_FA", "alone_MD", "alone_gamma_avg", "marginal_tensor", "marginal_gamma", "shared",
             "unique_tensor", "unique_gamma"]
