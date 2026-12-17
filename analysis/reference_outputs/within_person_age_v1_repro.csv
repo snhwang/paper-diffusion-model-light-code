@@ -1,0 +1,227 @@
+metric,model,age,quantity,stored,new,rel_diff,ok,source,check,site,field
+NK,A,,rate,-0.004479047245753885,-0.004479047245753885,0.0,True,rates,,,
+NK,A,,ci_lo,-0.004738055039991801,-0.004738055039991801,0.0,True,rates,,,
+NK,A,,ci_hi,-0.004220039451515969,-0.004220039451515969,0.0,True,rates,,,
+NK,A,,p,8.20727728932593e-252,8.20727728932593e-252,0.0,True,rates,,,
+NK,A,,first_mean,2.1022456106435223,2.1022456106435223,0.0,True,rates,,,
+NK,B,45.0,rate,-0.002427633333557232,-0.002427633333557232,0.0,True,rates,,,
+NK,B,45.0,ci_lo,-0.0027711802529535945,-0.0027711802529535945,0.0,True,rates,,,
+NK,B,45.0,ci_hi,-0.0020840864141608694,-0.0020840864141608694,0.0,True,rates,,,
+NK,B,45.0,p_interaction,7.285563663995916e-59,7.285563663995916e-59,0.0,True,rates,,,
+NK,B,60.0,rate,-0.004459223013450576,-0.004459223013450576,0.0,True,rates,,,
+NK,B,60.0,ci_lo,-0.00469615062130631,-0.00469615062130631,0.0,True,rates,,,
+NK,B,60.0,ci_hi,-0.004222295405594842,-0.004222295405594842,0.0,True,rates,,,
+NK,B,60.0,p_interaction,7.285563663995916e-59,7.285563663995916e-59,0.0,True,rates,,,
+NK,B,75.0,rate,-0.006490812693343919,-0.006490812693343919,0.0,True,rates,,,
+NK,B,75.0,ci_lo,-0.006830535423429519,-0.006830535423429519,0.0,True,rates,,,
+NK,B,75.0,ci_hi,-0.006151089963258319,-0.006151089963258319,0.0,True,rates,,,
+NK,B,75.0,p_interaction,7.285563663995916e-59,7.285563663995916e-59,0.0,True,rates,,,
+FA,A,,rate,-0.0005836347639058713,-0.0005836347639058713,0.0,True,rates,,,
+FA,A,,ci_lo,-0.0006815828380937346,-0.0006815828380937346,0.0,True,rates,,,
+FA,A,,ci_hi,-0.00048568668971800795,-0.00048568668971800795,0.0,True,rates,,,
+FA,A,,p,1.6384129551260287e-31,1.6384129551260287e-31,0.0,True,rates,,,
+FA,A,,first_mean,0.4637493640000754,0.4637493640000754,0.0,True,rates,,,
+FA,B,45.0,rate,-0.0003821082035678747,-0.0003821082035678747,0.0,True,rates,,,
+FA,B,45.0,ci_lo,-0.000523459927875436,-0.000523459927875436,0.0,True,rates,,,
+FA,B,45.0,ci_hi,-0.0002407564792603135,-0.0002407564792603135,0.0,True,rates,,,
+FA,B,45.0,p_interaction,0.000114441017933853,0.000114441017933853,0.0,True,rates,,,
+FA,B,60.0,rate,-0.0005814350248881301,-0.0005814350248881301,0.0,True,rates,,,
+FA,B,60.0,ci_lo,-0.0006789036095304608,-0.0006789036095304608,0.0,True,rates,,,
+FA,B,60.0,ci_hi,-0.0004839664402457994,-0.0004839664402457994,0.0,True,rates,,,
+FA,B,60.0,p_interaction,0.000114441017933853,0.000114441017933853,0.0,True,rates,,,
+FA,B,75.0,rate,-0.0007807618462083855,-0.0007807618462083855,0.0,True,rates,,,
+FA,B,75.0,ci_lo,-0.0009205158770868745,-0.0009205158770868745,0.0,True,rates,,,
+FA,B,75.0,ci_hi,-0.0006410078153298966,-0.0006410078153298966,0.0,True,rates,,,
+FA,B,75.0,p_interaction,0.000114441017933853,0.000114441017933853,0.0,True,rates,,,
+NK,,,,850.0,850.0,0.0,True,checks,1 era,,n_participants
+NK,,,,2193.0,2193.0,0.0,True,checks,1 era,,n_sessions
+NK,,,,-0.004738616193613543,-0.004738616193613543,0.0,True,checks,1 era,,rate
+NK,,,,-0.0053846331156519565,-0.0053846331156519565,0.0,True,checks,1 era,,ci_lo
+NK,,,,-0.004092599271575129,-0.004092599271575129,0.0,True,checks,1 era,,ci_hi
+NK,,,,7.258916226157506e-47,7.258916226157506e-47,0.0,True,checks,1 era,,p
+NK,,,,-0.2254073534330271,-0.2254073534330271,0.0,True,checks,1 era,,rate_pct
+NK,,,,-0.25613720339763996,-0.25613720339763996,0.0,True,checks,1 era,,ci_lo_pct
+NK,,,,-0.19467750346841423,-0.19467750346841423,0.0,True,checks,1 era,,ci_hi_pct
+NK,,,,0.07240200097725974,0.07240200097725974,0.0,True,checks,1 era,,step_pct
+NK,,,,0.38998111975909366,0.38998111975909366,0.0,True,checks,1 era,,p_step
+NK,,,,,,0.0,True,checks,1 era,,p_sites_equal
+NK,,,,571.0,571.0,0.0,True,checks,2 HCP-A only,,n_participants
+NK,,,,1142.0,1142.0,0.0,True,checks,2 HCP-A only,,n_sessions
+NK,,,,-0.005271896347355212,-0.005271896347355212,0.0,True,checks,2 HCP-A only,,rate
+NK,,,,-0.005808389049670189,-0.005808389049670189,0.0,True,checks,2 HCP-A only,,ci_lo
+NK,,,,-0.004735403645040236,-0.004735403645040236,0.0,True,checks,2 HCP-A only,,ci_hi
+NK,,,,1.1689274454031158e-82,1.1689274454031158e-82,0.0,True,checks,2 HCP-A only,,p
+NK,,,,-0.25077452038258374,-0.25077452038258374,0.0,True,checks,2 HCP-A only,,rate_pct
+NK,,,,-0.27629450242458453,-0.27629450242458453,0.0,True,checks,2 HCP-A only,,ci_lo_pct
+NK,,,,-0.22525453834058298,-0.22525453834058298,0.0,True,checks,2 HCP-A only,,ci_hi_pct
+NK,,,,,,0.0,True,checks,2 HCP-A only,,step_pct
+NK,,,,,,0.0,True,checks,2 HCP-A only,,p_step
+NK,,,,,,0.0,True,checks,2 HCP-A only,,p_sites_equal
+NK,,,,210.0,210.0,0.0,True,checks,3 site,MGH,n_participants
+NK,,,,,,0.0,True,checks,3 site,MGH,n_sessions
+NK,,,,-0.004274503644435449,-0.004274503644435449,0.0,True,checks,3 site,MGH,rate
+NK,,,,-0.0047711495537162895,-0.0047711495537162895,0.0,True,checks,3 site,MGH,ci_lo
+NK,,,,-0.003777857735154609,-0.003777857735154609,0.0,True,checks,3 site,MGH,ci_hi
+NK,,,,7.619438386070136e-64,7.619438386070136e-64,0.0,True,checks,3 site,MGH,p
+NK,,,,-0.20333036362611184,-0.20333036362611184,0.0,True,checks,3 site,MGH,rate_pct
+NK,,,,-0.22695490619936573,-0.22695490619936573,0.0,True,checks,3 site,MGH,ci_lo_pct
+NK,,,,-0.17970582105285793,-0.17970582105285793,0.0,True,checks,3 site,MGH,ci_hi_pct
+NK,,,,,,0.0,True,checks,3 site,MGH,step_pct
+NK,,,,,,0.0,True,checks,3 site,MGH,p_step
+NK,,,,0.5962095563223029,0.5962095563223029,0.0,True,checks,3 site,MGH,p_sites_equal
+NK,,,,192.0,192.0,0.0,True,checks,3 site,UCLA,n_participants
+NK,,,,,,0.0,True,checks,3 site,UCLA,n_sessions
+NK,,,,-0.004356781322224863,-0.004356781322224863,0.0,True,checks,3 site,UCLA,rate
+NK,,,,-0.004928475006336248,-0.004928475006336248,0.0,True,checks,3 site,UCLA,ci_lo
+NK,,,,-0.003785087638113477,-0.003785087638113477,0.0,True,checks,3 site,UCLA,ci_hi
+NK,,,,1.9057439560105746e-50,1.9057439560105746e-50,0.0,True,checks,3 site,UCLA,p
+NK,,,,-0.20724416310666957,-0.20724416310666957,0.0,True,checks,3 site,UCLA,rate_pct
+NK,,,,-0.23443859182693613,-0.23443859182693613,0.0,True,checks,3 site,UCLA,ci_lo_pct
+NK,,,,-0.18004973438640295,-0.18004973438640295,0.0,True,checks,3 site,UCLA,ci_hi_pct
+NK,,,,,,0.0,True,checks,3 site,UCLA,step_pct
+NK,,,,,,0.0,True,checks,3 site,UCLA,p_step
+NK,,,,0.5962095563223029,0.5962095563223029,0.0,True,checks,3 site,UCLA,p_sites_equal
+NK,,,,226.0,226.0,0.0,True,checks,3 site,UMinn,n_participants
+NK,,,,,,0.0,True,checks,3 site,UMinn,n_sessions
+NK,,,,-0.0045200781820682896,-0.0045200781820682896,0.0,True,checks,3 site,UMinn,rate
+NK,,,,-0.005003877971985552,-0.005003877971985552,0.0,True,checks,3 site,UMinn,ci_lo
+NK,,,,-0.004036278392151027,-0.004036278392151027,0.0,True,checks,3 site,UMinn,ci_hi
+NK,,,,6.676846751374644e-75,6.676846751374644e-75,0.0,True,checks,3 site,UMinn,p
+NK,,,,-0.21501189771468424,-0.21501189771468424,0.0,True,checks,3 site,UMinn,rate_pct
+NK,,,,-0.23802537375515345,-0.23802537375515345,0.0,True,checks,3 site,UMinn,ci_lo_pct
+NK,,,,-0.19199842167421505,-0.19199842167421505,0.0,True,checks,3 site,UMinn,ci_hi_pct
+NK,,,,,,0.0,True,checks,3 site,UMinn,step_pct
+NK,,,,,,0.0,True,checks,3 site,UMinn,p_step
+NK,,,,0.5962095563223029,0.5962095563223029,0.0,True,checks,3 site,UMinn,p_sites_equal
+NK,,,,222.0,222.0,0.0,True,checks,3 site,WashU,n_participants
+NK,,,,,,0.0,True,checks,3 site,WashU,n_sessions
+NK,,,,-0.004742738233135785,-0.004742738233135785,0.0,True,checks,3 site,WashU,rate
+NK,,,,-0.005252855444402649,-0.005252855444402649,0.0,True,checks,3 site,WashU,ci_lo
+NK,,,,-0.0042326210218689205,-0.0042326210218689205,0.0,True,checks,3 site,WashU,ci_hi
+NK,,,,3.423402308979733e-74,3.423402308979733e-74,0.0,True,checks,3 site,WashU,p
+NK,,,,-0.2256034313556719,-0.2256034313556719,0.0,True,checks,3 site,WashU,rate_pct
+NK,,,,-0.24986877926193826,-0.24986877926193826,0.0,True,checks,3 site,WashU,ci_lo_pct
+NK,,,,-0.20133808344940554,-0.20133808344940554,0.0,True,checks,3 site,WashU,ci_hi_pct
+NK,,,,,,0.0,True,checks,3 site,WashU,step_pct
+NK,,,,,,0.0,True,checks,3 site,WashU,p_step
+NK,,,,0.5962095563223029,0.5962095563223029,0.0,True,checks,3 site,WashU,p_sites_equal
+NK,,,,850.0,850.0,0.0,True,checks,4 noise,,n_participants
+NK,,,,2193.0,2193.0,0.0,True,checks,4 noise,,n_sessions
+NK,,,,-0.0043794783259924345,-0.0043794783259924345,0.0,True,checks,4 noise,,rate
+NK,,,,-0.004635977164733824,-0.004635977164733824,0.0,True,checks,4 noise,,ci_lo
+NK,,,,-0.004122979487251045,-0.004122979487251045,0.0,True,checks,4 noise,,ci_hi
+NK,,,,1.5807819631830114e-245,1.5807819631830114e-245,0.0,True,checks,4 noise,,p
+NK,,,,-0.20832381829313582,-0.20832381829313582,0.0,True,checks,4 noise,,rate_pct
+NK,,,,-0.22052500151562673,-0.22052500151562673,0.0,True,checks,4 noise,,ci_lo_pct
+NK,,,,-0.19612263507064487,-0.19612263507064487,0.0,True,checks,4 noise,,ci_hi_pct
+NK,,,,,,0.0,True,checks,4 noise,,step_pct
+NK,,,,,,0.0,True,checks,4 noise,,p_step
+NK,,,,,,0.0,True,checks,4 noise,,p_sites_equal
+NK,,,,820.0,820.0,0.0,True,checks,5 scanner unchanged,,n_participants
+NK,,,,2111.0,2111.0,0.0,True,checks,5 scanner unchanged,,n_sessions
+NK,,,,-0.0045189721219237936,-0.0045189721219237936,0.0,True,checks,5 scanner unchanged,,rate
+NK,,,,-0.0047868709200074916,-0.0047868709200074916,0.0,True,checks,5 scanner unchanged,,ci_lo
+NK,,,,-0.0042510733238400955,-0.0042510733238400955,0.0,True,checks,5 scanner unchanged,,ci_hi
+NK,,,,1.078307973660288e-239,1.078307973660288e-239,0.0,True,checks,5 scanner unchanged,,p
+NK,,,,-0.21495928444538326,-0.21495928444538326,0.0,True,checks,5 scanner unchanged,,rate_pct
+NK,,,,-0.22770274299881513,-0.22770274299881513,0.0,True,checks,5 scanner unchanged,,ci_lo_pct
+NK,,,,-0.2022158258919514,-0.2022158258919514,0.0,True,checks,5 scanner unchanged,,ci_hi_pct
+NK,,,,,,0.0,True,checks,5 scanner unchanged,,step_pct
+NK,,,,,,0.0,True,checks,5 scanner unchanged,,p_step
+NK,,,,,,0.0,True,checks,5 scanner unchanged,,p_sites_equal
+FA,,,,850.0,850.0,0.0,True,checks,1 era,,n_participants
+FA,,,,2193.0,2193.0,0.0,True,checks,1 era,,n_sessions
+FA,,,,-0.00035760161058526457,-0.00035760161058526457,0.0,True,checks,1 era,,rate
+FA,,,,-0.0006015227605782299,-0.0006015227605782299,0.0,True,checks,1 era,,ci_lo
+FA,,,,-0.0001136804605922992,-0.0001136804605922992,0.0,True,checks,1 era,,ci_hi
+FA,,,,0.004060625093651379,0.004060625093651379,0.0,True,checks,1 era,,p
+FA,,,,-0.07711096517756226,-0.07711096517756226,0.0,True,checks,1 era,,rate_pct
+FA,,,,-0.129708589870569,-0.129708589870569,0.0,True,checks,1 era,,ci_lo_pct
+FA,,,,-0.024513340484555515,-0.024513340484555515,0.0,True,checks,1 era,,ci_hi_pct
+FA,,,,-0.28577928691214993,-0.28577928691214993,0.0,True,checks,1 era,,step_pct
+FA,,,,0.04740540098875745,0.04740540098875745,0.0,True,checks,1 era,,p_step
+FA,,,,,,0.0,True,checks,1 era,,p_sites_equal
+FA,,,,571.0,571.0,0.0,True,checks,2 HCP-A only,,n_participants
+FA,,,,1142.0,1142.0,0.0,True,checks,2 HCP-A only,,n_sessions
+FA,,,,-0.0005890162543459593,-0.0005890162543459593,0.0,True,checks,2 HCP-A only,,rate
+FA,,,,-0.0008244221255762673,-0.0008244221255762673,0.0,True,checks,2 HCP-A only,,ci_lo
+FA,,,,-0.00035361038311565126,-0.00035361038311565126,0.0,True,checks,2 HCP-A only,,ci_hi
+FA,,,,9.386334703144376e-07,9.386334703144376e-07,0.0,True,checks,2 HCP-A only,,p
+FA,,,,-0.1270117654211734,-0.1270117654211734,0.0,True,checks,2 HCP-A only,,rate_pct
+FA,,,,-0.17777320888706022,-0.17777320888706022,0.0,True,checks,2 HCP-A only,,ci_lo_pct
+FA,,,,-0.07625032195528655,-0.07625032195528655,0.0,True,checks,2 HCP-A only,,ci_hi_pct
+FA,,,,,,0.0,True,checks,2 HCP-A only,,step_pct
+FA,,,,,,0.0,True,checks,2 HCP-A only,,p_step
+FA,,,,,,0.0,True,checks,2 HCP-A only,,p_sites_equal
+FA,,,,210.0,210.0,0.0,True,checks,3 site,MGH,n_participants
+FA,,,,,,0.0,True,checks,3 site,MGH,n_sessions
+FA,,,,-0.0009198836043559968,-0.0009198836043559968,0.0,True,checks,3 site,MGH,rate
+FA,,,,-0.0011055178950640497,-0.0011055178950640497,0.0,True,checks,3 site,MGH,ci_lo
+FA,,,,-0.000734249313647944,-0.000734249313647944,0.0,True,checks,3 site,MGH,ci_hi
+FA,,,,2.671978732013642e-22,2.671978732013642e-22,0.0,True,checks,3 site,MGH,p
+FA,,,,-0.198357922568676,-0.198357922568676,0.0,True,checks,3 site,MGH,rate_pct
+FA,,,,-0.23838693503067965,-0.23838693503067965,0.0,True,checks,3 site,MGH,ci_lo_pct
+FA,,,,-0.15832891010667233,-0.15832891010667233,0.0,True,checks,3 site,MGH,ci_hi_pct
+FA,,,,,,0.0,True,checks,3 site,MGH,step_pct
+FA,,,,,,0.0,True,checks,3 site,MGH,p_step
+FA,,,,1.6826156696583153e-07,1.6826156696583153e-07,0.0,True,checks,3 site,MGH,p_sites_equal
+FA,,,,192.0,192.0,0.0,True,checks,3 site,UCLA,n_participants
+FA,,,,,,0.0,True,checks,3 site,UCLA,n_sessions
+FA,,,,-8.993588833343842e-05,-8.993588833343842e-05,0.0,True,checks,3 site,UCLA,rate
+FA,,,,-0.0003036105963685339,-0.0003036105963685339,0.0,True,checks,3 site,UCLA,ci_lo
+FA,,,,0.000123738819701657,0.000123738819701657,0.0,True,checks,3 site,UCLA,ci_hi
+FA,,,,0.40939957496499335,0.40939957496499335,0.0,True,checks,3 site,UCLA,p
+FA,,,,-0.019393210064526104,-0.019393210064526104,0.0,True,checks,3 site,UCLA,rate_pct
+FA,,,,-0.06546868199445866,-0.06546868199445866,0.0,True,checks,3 site,UCLA,ci_lo_pct
+FA,,,,0.02668226186540644,0.02668226186540644,0.0,True,checks,3 site,UCLA,ci_hi_pct
+FA,,,,,,0.0,True,checks,3 site,UCLA,step_pct
+FA,,,,,,0.0,True,checks,3 site,UCLA,p_step
+FA,,,,1.6826156696583153e-07,1.6826156696583153e-07,0.0,True,checks,3 site,UCLA,p_sites_equal
+FA,,,,226.0,226.0,0.0,True,checks,3 site,UMinn,n_participants
+FA,,,,,,0.0,True,checks,3 site,UMinn,n_sessions
+FA,,,,-0.0005427454598017348,-0.0005427454598017348,0.0,True,checks,3 site,UMinn,rate
+FA,,,,-0.0007235816129371904,-0.0007235816129371904,0.0,True,checks,3 site,UMinn,ci_lo
+FA,,,,-0.00036190930666627933,-0.00036190930666627933,0.0,True,checks,3 site,UMinn,ci_hi
+FA,,,,4.042114707579358e-09,4.042114707579358e-09,0.0,True,checks,3 site,UMinn,p
+FA,,,,-0.11703422191682976,-0.11703422191682976,0.0,True,checks,3 site,UMinn,rate_pct
+FA,,,,-0.1560285941302278,-0.1560285941302278,0.0,True,checks,3 site,UMinn,ci_lo_pct
+FA,,,,-0.07803984970343172,-0.07803984970343172,0.0,True,checks,3 site,UMinn,ci_hi_pct
+FA,,,,,,0.0,True,checks,3 site,UMinn,step_pct
+FA,,,,,,0.0,True,checks,3 site,UMinn,p_step
+FA,,,,1.6826156696583153e-07,1.6826156696583153e-07,0.0,True,checks,3 site,UMinn,p_sites_equal
+FA,,,,222.0,222.0,0.0,True,checks,3 site,WashU,n_participants
+FA,,,,,,0.0,True,checks,3 site,WashU,n_sessions
+FA,,,,-0.000660685775946391,-0.000660685775946391,0.0,True,checks,3 site,WashU,rate
+FA,,,,-0.0008513457834112126,-0.0008513457834112126,0.0,True,checks,3 site,WashU,ci_lo
+FA,,,,-0.0004700257684815693,-0.0004700257684815693,0.0,True,checks,3 site,WashU,ci_hi
+FA,,,,1.107603758286661e-11,1.107603758286661e-11,0.0,True,checks,3 site,WashU,p
+FA,,,,-0.14246613089614577,-0.14246613089614577,0.0,True,checks,3 site,WashU,rate_pct
+FA,,,,-0.18357885735258372,-0.18357885735258372,0.0,True,checks,3 site,WashU,ci_lo_pct
+FA,,,,-0.10135340443970785,-0.10135340443970785,0.0,True,checks,3 site,WashU,ci_hi_pct
+FA,,,,,,0.0,True,checks,3 site,WashU,step_pct
+FA,,,,,,0.0,True,checks,3 site,WashU,p_step
+FA,,,,1.6826156696583153e-07,1.6826156696583153e-07,0.0,True,checks,3 site,WashU,p_sites_equal
+FA,,,,850.0,850.0,0.0,True,checks,4 noise,,n_participants
+FA,,,,2193.0,2193.0,0.0,True,checks,4 noise,,n_sessions
+FA,,,,-0.0005651759314673319,-0.0005651759314673319,0.0,True,checks,4 noise,,rate
+FA,,,,-0.0006632605331629898,-0.0006632605331629898,0.0,True,checks,4 noise,,ci_lo
+FA,,,,-0.0004670913297716739,-0.0004670913297716739,0.0,True,checks,4 noise,,ci_hi
+FA,,,,1.4119712659203205e-29,1.4119712659203205e-29,0.0,True,checks,4 noise,,p
+FA,,,,-0.12187098793891607,-0.12187098793891607,0.0,True,checks,4 noise,,rate_pct
+FA,,,,-0.1430213353700431,-0.1430213353700431,0.0,True,checks,4 noise,,ci_lo_pct
+FA,,,,-0.10072064050778902,-0.10072064050778902,0.0,True,checks,4 noise,,ci_hi_pct
+FA,,,,,,0.0,True,checks,4 noise,,step_pct
+FA,,,,,,0.0,True,checks,4 noise,,p_step
+FA,,,,,,0.0,True,checks,4 noise,,p_sites_equal
+FA,,,,820.0,820.0,0.0,True,checks,5 scanner unchanged,,n_participants
+FA,,,,2111.0,2111.0,0.0,True,checks,5 scanner unchanged,,n_sessions
+FA,,,,-0.0005872604042785121,-0.0005872604042785121,0.0,True,checks,5 scanner unchanged,,rate
+FA,,,,-0.0006885407992761008,-0.0006885407992761008,0.0,True,checks,5 scanner unchanged,,ci_lo
+FA,,,,-0.00048598000928092337,-0.00048598000928092337,0.0,True,checks,5 scanner unchanged,,ci_hi
+FA,,,,6.276497746843055e-30,6.276497746843055e-30,0.0,True,checks,5 scanner unchanged,,p
+FA,,,,-0.126633144941287,-0.126633144941287,0.0,True,checks,5 scanner unchanged,,rate_pct
+FA,,,,-0.14847261316696683,-0.14847261316696683,0.0,True,checks,5 scanner unchanged,,ci_lo_pct
+FA,,,,-0.10479367671560717,-0.10479367671560717,0.0,True,checks,5 scanner unchanged,,ci_hi_pct
+FA,,,,,,0.0,True,checks,5 scanner unchanged,,step_pct
+FA,,,,,,0.0,True,checks,5 scanner unchanged,,p_step
+FA,,,,,,0.0,True,checks,5 scanner unchanged,,p_sites_equal

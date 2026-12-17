@@ -9,10 +9,23 @@ Final version (reproduce_stats_nk_final.py, made by c5-work/scripts/make_nk_fina
 version 5086fe50): the quoted strings are the NK values, the spectrum-matched null reads the v2k_ files, and the
 SI B-sweep table and tie-break are checked (MODELLIGHT_SI_TEX names the SI source).
 Code-repo version (2026-12-12): reproduce_stats_nk_final.py (b58cab51) moved here as analysis/reproduce_stats.py, with
-the checks for the text fixes of 2026-12-12. The abstract's tensor-adjusted range is now the b = 1500 range. Methods give
-the partial r of the pre-specified form 1 - 1/NK (v2_grid.csv) beside NK's. FA falls more steeply in ACR than in SCR and
+the checks for the text fixes of 2026-12-12. The abstract's tensor-adjusted range is now the b = 1500 range. FA falls more steeply in ACR than in SCR and
 PCR. The Discussion sentence and SI Table S4 on the invariant comparison read invariant_compare_v1.csv, and every row of
 Table S4 (invariant_compare_table_v1.rows) must appear in the SI source.
+2026-12-15: checks for the within-person section (PLAN_longitudinal_nk_v1 59bcff47, jobs 2088 and 2161; Methods,
+Results, Discussion, Limitations, read from analysis/reference_outputs/longitudinal_nk_v1_*.csv), the regional contrast
+of FA, NK and MD, the Discussion's NK/FA differences on the synthetic voxels and simulations, and the Theory paragraph
+on diffusional kurtosis. The five-scan parity of job 2088 is checked with the participant-level tables when present.
+2026-12-15, later: the within-person result in the abstract and Conclusion, and the Discussion paragraph on the shape
+of the age trends (spline slopes at 45 and 75 from age_shape_v4_cells.csv with exact t intervals, and the rates by
+age of NK, FA and MD from longitudinal_nk_v1_rates.csv).
+2026-12-16: Figure 8 and SI Table S6 (PLAN_within_person_age_v1, a83a95ae, job 2253). The rates by age in the Results
+and Discussion now come from the spline (within_person_age_v1_shape.csv), the checks on the age term from
+within_person_age_v1_checks.csv. The Discussion's model-B rates of FA and MD left the text.
+2026-12-17: PLAN_within_person_age_v2 (1702169c, job 2269). The Results name only the differences of the spline's
+rate between 45, 60 and 75 whose simultaneous intervals exclude zero (within_person_age_v2_contrasts.csv), and the
+claims that they hold under every check and knot count. FA's rates by age, the NK age-term range and its site p left
+the Results text. They stay in SI Table S6, which build_tables.py checks.
 
 Each value is read (or recomputed) from the analysis outputs, formatted at the precision the paper
 quotes, and compared with the quoted string. Every check prints [ OK ] or [FAIL], and the script
@@ -51,6 +64,7 @@ figure_scripts/build_tables.py.
 """
 import argparse
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -154,6 +168,11 @@ def simulations():
         num("dispersed fiber l>=4 share", S(1500, "dispersed fiber", "Ege4_frac"), "0.00")
         num("90-degree crossing l>=4 share", S(1500, "crossing 90 deg", "Ege4_frac"), "0.14")
         num("gamma, dispersed fiber", S(1500, "dispersed fiber", "gamma_inv"), "1.90")
+        # 2026-12-15: the same values quoted again in the Discussion (NK/FA differences) and the Theory (DKI paragraph)
+        num("Discussion: FA shared by the dispersed fiber and the 90-degree crossing", S(1500, "crossing 90 deg", "FA"), "0.41")
+        num("Discussion: NK of the dispersed fiber", S(1500, "dispersed fiber", "gamma_inv"), "1.90")
+        num("Discussion: NK of the 90-degree crossing", S(1500, "crossing 90 deg", "gamma_inv"), "2.74")
+        num("Theory (diffusional kurtosis): NK of the strong single fiber", S(1500, "single fiber, strong", "gamma_inv"), "1.53")
         for b in (1500, 3000):
             st = S(b, "single fiber, strong", "Ege4_frac"); lt = S(b, "single fiber, strong", "n_lobes_eff")
             claim(f"b{b}: l>=4 share and lobe count exceed the strong single fiber's on the 90-degree and three-way crossings",
@@ -178,6 +197,8 @@ def simulations():
             num(f"{k}: gamma at the start of the sweep", d.gamma_inv.iloc[0], "1.54")
             num(f"{k}: gamma at the end of the sweep", d.gamma_inv.iloc[-1], g_end)
             claim(f"{k}: gamma ends above its start (rises over the sweep)", d.gamma_inv.iloc[-1] > d.gamma_inv.iloc[0])
+        claim("Discussion: dispersion, anisotropy loss, and a second fiber each lower FA while raising NK",
+              all(d.FA.iloc[-1] < d.FA.iloc[0] and d.gamma_inv.iloc[-1] > d.gamma_inv.iloc[0] for d in sw.values()))
     except FileNotFoundError as e:  # C4-PENDING
         print(f"\n(SKIPPED, input missing: {Path(e.filename).name})")
         FAILS.append('skipped block')
@@ -238,6 +259,9 @@ def simulations():
 
     section("Simulated aging mechanisms (Results, Figure 8, Discussion, Limitations)")
     J = pd.read_csv(REF / PS.name("aging_sim_jacobian.csv"))
+    Jf = J[J.change == "free water"]
+    claim("free water lowers FA and raises MD in every simulated voxel set, shell, and noise level (Discussion)",
+          bool((Jf[Jf.desc == "FA"].delta < 0).all() and (Jf[Jf.desc == "MD"].delta > 0).all()) and len(Jf) > 0)
     J = J[(J.arch == "region") & (J.desc == "gamma_avg")]
     rel = lambda b, c, n="SNR30": float(100 * J[(J.b == b) & (J.change == c) & (J.noise == n)].eval("delta / base").iloc[0])  # noqa: E731
     num("gamma per unit secondary-fiber loss, b1500 (%)", rel(1500, "crossing loss"), "-5.2", 1)
@@ -379,18 +403,6 @@ def main():
     prim = [G(1500, r, c).p for c, r in [("R_aniso", "CR_all"), ("H_SH_bp", "CR_all"),
                                           ("gamma_inv", "CR_all"), ("gamma_inv", "SCR")]]
     claim("all four primaries p < 1e-10", max(prim) < 1e-10, f"max p {max(prim):.1e}")
-    if PS.MEASURE == "K":
-        # Methods: tests (3) and (4) were specified on 1 - 1/NK (the gamma-mode grid), and the paper reports NK's r
-        gm = pd.read_csv(H / "v2_grid.csv")
-
-        def GM(roi):
-            return _first(gm[(gm.shell == 1500) & (gm.ROI == roi) & (gm.col == "gamma_inv")])
-        for roi, qn, qg in (("CR_all", "-0.450", "-0.452"), ("SCR", "-0.492", "-0.493")):
-            num(f"NK {roi} r (Methods)", G(1500, roi, "gamma_inv").r, qn, 3)
-            num(f"1 - 1/NK {roi} r (Methods)", GM(roi).r, qg, 3)
-            claim(f"same Bonferroni decision for NK and 1 - 1/NK in {roi}",
-                  (4 * G(1500, roi, "gamma_inv").p < 0.05) == (4 * GM(roi).p < 0.05))
-
     section("FA dissociation in SCR (Results, Figure 6, Discussion)")
     x = G(1500, "SCR", "FA"); num("FA SCR r", x.r, "-0.265", 3); pval("FA SCR p", x.p, "2.1e-23")
     num("gamma_1 SCR r", G(1500, "SCR", "gamma_inv_scale1").r, "-0.492", 3)
@@ -409,6 +421,209 @@ def main():
     num("Discussion FA SCR", G(1500, "SCR", "FA").r, "-0.27")
     cc = max(abs(G(1500, r, c).r) for r in ("Genu", "Body", "Splenium") for c in ("R_aniso", "H_SH_bp"))
     num("Discussion: R_aniso and H_SH in the callosum at b1500, max |r|", cc, "0.11")
+
+    section("Figure 6 and the comparison with FA in SCR (Results, Methods)")
+    # PLAN_age_shape_v4 (paper repo e380936c), job 2080 on ws, Scott 2026-12-13 "yes. use the new fig.". Aggregates only,
+    # always read from analysis/reference_outputs/.
+    a4c = pd.read_csv(BASE / "reference_outputs" / "age_shape_v4_cells.csv")
+    a4v = pd.read_csv(BASE / "reference_outputs" / "age_shape_v4_vsFA.csv")
+
+    def A4C(col, f):
+        return float(a4c[(a4c.shell == 1500) & (a4c.roi == "SCR") & (a4c.metric == col)][f].iloc[0])
+
+    def A4V(col, f):
+        return float(a4v[(a4v.shell == 1500) & (a4v.roi == "SCR") & (a4v.metric == col) & (a4v.model == "L")][f].iloc[0])
+    six = ["gamma_inv", "gamma_inv_scale1", "gamma_inv_scale2", "R_aniso", "H_SH_bp", "FA"]
+    claim("Figure 6 n is 1,370 in every panel", all(int(A4C(c, "n")) == 1370 for c in six))
+    claim("Figure 6 panel r equal the grid r to 1e-6", all(abs(A4C(c, "r_lin") - G(1500, "SCR", c).r) < 1e-6 for c in six))
+    for col, q in [("gamma_inv", ("0.17", "0.12", "0.22")), ("gamma_inv_scale1", ("0.17", "0.12", "0.22")),
+                   ("gamma_inv_scale2", ("0.03", "-0.02", "0.07"))]:
+        num(f"Results SCR {col} partial R2 minus FA's", A4V(col, "diff_pr2"), q[0])
+        num(f"Results SCR {col} partial R2 minus FA's, 95% interval low", A4V(col, "lo"), q[1])
+        num(f"Results SCR {col} partial R2 minus FA's, 95% interval high", A4V(col, "hi"), q[2])
+    claim("NK and NK_1 stronger than FA in SCR (interval above zero), NK_2 not clearly (interval includes zero)",
+          A4V("gamma_inv", "lo") > 0 and A4V("gamma_inv_scale1", "lo") > 0
+          and A4V("gamma_inv_scale2", "lo") < 0 < A4V("gamma_inv_scale2", "hi"))
+    curved = max(A4C(c, "p_nonlin_S") for c in six[:5])
+    claim("Results: curvature p < 1e-7 for NK, NK_1, NK_2, R_aniso and H_SH in SCR", curved < 1e-7, f"max {curved:.1e}")
+    num("Results: FA curvature p in SCR", A4C("FA", "p_nonlin_S"), "0.98")
+    # Discussion, shape (Scott 2026-12-15 "The discussion on curvature should be added."). Slopes of S in SD of the
+    # metric per decade with exact t intervals (Methods). Declines are quoted as magnitudes.
+    num("Discussion NK SCR spline decline at 45 (SD/decade)", -A4C("gamma_inv", "S_slope45"), "0.15")
+    num("Discussion NK SCR spline decline at 75 (SD/decade)", -A4C("gamma_inv", "S_slope75"), "0.50")
+    num("Discussion NK SCR steepening, 75 minus 45", -A4C("gamma_inv", "S_slopediff"), "0.35")
+    num("Discussion NK SCR steepening, 95% t interval low", -A4C("gamma_inv", "S_slopediff_t_hi"), "0.21")
+    num("Discussion NK SCR steepening, 95% t interval high", -A4C("gamma_inv", "S_slopediff_t_lo"), "0.50")
+    num("Discussion FA SCR spline decline at 45 (SD/decade)", -A4C("FA", "S_slope45"), "0.14")
+    num("Discussion FA SCR spline decline at 75 (SD/decade)", -A4C("FA", "S_slope75"), "0.17")
+    num("Discussion FA SCR steepening, 75 minus 45", -A4C("FA", "S_slopediff"), "0.03")
+    num("Discussion FA SCR steepening, 95% t interval low", -A4C("FA", "S_slopediff_t_hi"), "-0.14")
+    num("Discussion FA SCR steepening, 95% t interval high", -A4C("FA", "S_slopediff_t_lo"), "0.20")
+    claim("NK's decline steepens (interval below zero), FA's does not clearly (interval spans zero)",
+          A4C("gamma_inv", "S_slopediff_t_hi") < 0 and A4C("FA", "S_slopediff_t_lo") < 0 < A4C("FA", "S_slopediff_t_hi"))
+    claim("R_aniso and H_SH rise at 75 (interval above zero), not clearly at 45 (interval spans zero)",
+          all(A4C(m, "S_slope75_t_lo") > 0 and A4C(m, "S_slope45_t_lo") < 0 < A4C(m, "S_slope45_t_hi")
+              for m in ("R_aniso", "H_SH_bp")))
+
+    section("Regional contrast of FA, NK and MD (Results, Discussion)")
+    for roi, col, q in [("ACR", "FA", "-0.613"), ("SCR", "FA", "-0.265"), ("PCR", "FA", "-0.305"),
+                        ("SCR", "gamma_inv", "-0.492"), ("PCR", "gamma_inv", "-0.539")]:
+        num(f"Results {roi} {col} r", G(1500, roi, col).r, q, 3)
+    num("Results ACR gamma_inv r", G(1500, "ACR", "gamma_inv").r, "+0.067", 3, sign=True)
+    parts = ("ACR", "SCR", "PCR")
+    fa_order = sorted(parts, key=lambda r: G(1500, r, "FA").r)
+    nk_order = sorted(parts, key=lambda r: G(1500, r, "gamma_inv").r)
+    claim("FA falls most in ACR, NK falls least there and does not decline",
+          fa_order[0] == "ACR" and nk_order[-1] == "ACR" and G(1500, "ACR", "gamma_inv").r > 0)
+    claim("FA falls least in SCR and PCR, where NK falls most", set(fa_order[1:]) == set(nk_order[:2]) == {"SCR", "PCR"})
+    slp = pd.read_csv(H / PS.name("v1_age_slopes.csv"))
+    md = slp[(slp.shell == 1500) & (slp.metric == "MD") & slp.ROI.isin(["CR_all", *parts])]
+    mdp = 100 * md.slope_per_decade / md["mean"]
+    claim("MD rises in CR and each of its parts", len(md) == 4 and bool((mdp > 0).all()))
+    num("Results MD per decade, smallest over CR and its parts (%)", mdp.min(), "3.5", 1)
+    num("Results MD per decade, largest over CR and its parts (%)", mdp.max(), "4.7", 1)
+
+    section("Within-person change (Methods, Results, Discussion, Limitations, SI Table S5)")
+    # PLAN_longitudinal_nk_v1 (paper repo, 59bcff47), jobs 2088 and 2161 on ws. Aggregates only, always read from
+    # analysis/reference_outputs/. Rates are percent of the first-visit mean per year. Declines are quoted as magnitudes.
+    RO = BASE / "reference_outputs"
+    lr = pd.read_csv(RO / "longitudinal_nk_v1_rates.csv")
+    lk = pd.read_csv(RO / "longitudinal_nk_v1_checks.csv")
+    la = pd.read_csv(RO / "longitudinal_nk_v1_attrition.csv")
+    lc = pd.read_csv(RO / "longitudinal_nk_v1_cohort.csv")
+
+    def LR(shell, roi, m, model, f, age=None):
+        q = lr[(lr.shell == shell) & (lr.ROI == roi) & (lr.metric == m) & (lr.model == model)]
+        if age is not None:
+            q = q[q.age == age]
+        return float(q[f].iloc[0])
+
+    def LK(roi, m, check, f):
+        return float(lk[(lk.shell == 1500) & (lk.ROI == roi) & (lk.metric == m) & (lk.check == check)][f].iloc[0])
+
+    claim("one cohort for both shells and regions", len(lc.drop(columns=["shell", "ROI"]).drop_duplicates()) == 1)
+    c0 = lc.iloc[0]
+    claim("1,370 first-visit participants", int(G(1500, "SCR", "gamma_inv").n) == 1370)
+    claim("850 participants with later scans, 2,193 scans", (int(c0.n_participants), int(c0.n_sessions)) == (850, 2193))
+    claim("two, three, and four visits for 435, 337, and 78 participants",
+          (int(c0.with_2), int(c0.with_3), int(c0.with_4)) == (435, 337, 78))
+    claim("one to three later visits for all 850 (Limitations)", int(c0.with_2 + c0.with_3 + c0.with_4) == 850)
+    num("median follow-up (years)", c0.median_followup_y, "5.5", 1)
+    num("longest follow-up (years)", c0.max_followup_y, "8.1", 1)
+    claim("30 participants changed scanner", round(c0.scanner_changed_share * c0.n_participants) == 30)
+    claim("rates by age at 45, 60, and 75 years", set(lr[lr.model == "B"].age.unique()) == {45.0, 60.0, 75.0})
+    claim("2,000 bootstrap resamples for every ratio", bool((lr[lr.model == "A"].n_boot_ok == 2000).all()))
+    for sh, roi, q in [(1500, "SCR", "0.213"), (1500, "CR_all", "0.137"), (3000, "SCR", "0.295"), (3000, "CR_all", "0.191")]:
+        num(f"NK {roi} b{sh} within-person decline", -LR(sh, roi, "NK", "A", "rate_pct"), q, 3)
+    num("NK SCR b1500 decline, 95% interval low", -LR(1500, "SCR", "NK", "A", "ci_hi_pct"), "0.201", 3)
+    num("NK SCR b1500 decline, 95% interval high", -LR(1500, "SCR", "NK", "A", "ci_lo_pct"), "0.225", 3)
+    for roi, q in [("SCR", ("1.58", "1.36", "1.84")), ("CR_all", ("1.64", "1.40", "1.97"))]:
+        num(f"NK {roi} b1500 ratio to the cross-sectional slope", LR(1500, roi, "NK", "A", "ratio"), q[0])
+        num(f"NK {roi} b1500 ratio, 95% interval low", LR(1500, roi, "NK", "A", "ratio_lo"), q[1])
+        num(f"NK {roi} b1500 ratio, 95% interval high", LR(1500, roi, "NK", "A", "ratio_hi"), q[2])
+    # PLAN_within_person_age_v1 (paper repo, a83a95ae), job 2253 on ws: the rate along a restricted cubic spline of
+    # age at the first visit (model S) and the straight-line age term (model B) under each check. SCR at b = 1500 only.
+    wc = pd.read_csv(RO / "within_person_age_v1_checks.csv", float_precision="round_trip")
+    ws = pd.read_csv(RO / "within_person_age_v1_shape.csv", float_precision="round_trip")
+
+    def WS(m, age, f="rate_pct"):
+        return float(ws[(ws.metric == m) & (ws.model == "S") & (ws.age == age)][f].iloc[0])
+
+    def WC(m, check, f):
+        return float(wc[(wc.metric == m) & (wc.check == check)][f].iloc[0])
+    WCHECKS = ("0 model B", "1 era", "2 HCP-A only", "3 site", "4 noise", "5 scanner unchanged")
+    claim("Figure 8 and Table S6 cell is SCR at b=1500 with 850 participants and 2,193 scans",
+          set(ws.shell) == {1500} and set(ws.ROI) == {"SCR"} and set(ws.n_participants) == {850}
+          and set(ws.n_sessions) == {2193})
+    claim("four knots at 38, 53, 69, and 87 years", set(ws.knots) == {"38.0000 53.0000 69.0000 87.0000"})
+    claim("the spline is drawn for NK and FA (curvature p < 0.05)",
+          bool(ws[ws.model == "S"].drawn.all()) and bool((ws.p_nonlin < 0.05).all()))
+    for age, q in [(45.0, "0.088"), (60.0, "0.218"), (75.0, "0.347")]:
+        num(f"NK SCR b1500 decline at {age:.0f}, spline", -WS("NK", age), q, 3)
+    pval("NK spline against a straight line, p", WS("NK", 45.0, "p_nonlin"), "1.5e-13")
+    claim("NK age term interval below zero in every check (Results, Limitations)",
+          all(WC("NK", k, "age_hi_pct") < 0 for k in WCHECKS))
+    # PLAN_within_person_age_v2 (paper repo, 1702169c), job 2269 on ws: differences of the spline's rate between 45,
+    # 60 and 75 with single-step max-|z| intervals that hold jointly for the three, under each check and knot count.
+    # Reading rule: a difference is named only if its interval excludes zero in the main fit, and it holds if it
+    # excludes zero with the same sign in all five checks and with three and five knots.
+    wd = pd.read_csv(RO / "within_person_age_v2_contrasts.csv", float_precision="round_trip")
+
+    def WD(m, fit, f):
+        return float(wd[(wd.metric == m) & (wd.fit == fit)][f].iloc[0])
+    WFITS = ("main", "1 era", "2 HCP-A only", "3 site", "4 noise", "5 scanner unchanged", "3 knots", "5 knots")
+    claim("v2 contrasts cover NK and FA in SCR at b=1500, 8 fits each", set(wd.shell) == {1500}
+          and set(wd.ROI) == {"SCR"} and len(wd) == 16 and set(wd.fit) == set(WFITS))
+    dev = max(abs(WD(m, "main", f"rate{a}_pct") - WS(m, float(a))) for m in ("NK", "FA") for a in (45, 60, 75))
+    claim("v2 main fit gives v1's spline rates at 45, 60 and 75", dev < 1e-9, f"max difference {dev:.1e}")
+    claim("three knots at 40, 61, and 84 years, five at 38, 50, 61, 73, and 87 (SI Table S6)",
+          set(wd[wd.fit == "3 knots"].knots) == {"40.0000 61.0000 84.0000"}
+          and set(wd[wd.fit == "5 knots"].knots) == {"38.0000 50.0000 61.0000 73.0000 87.0000"})
+    v2src = (BASE / "within_person_age_v2.py").read_text(encoding="utf-8")
+    claim("200,000 normal draws for the simultaneous intervals (Methods)",
+          re.search(r"^NDRAW = 200_000\b", v2src, re.M) is not None)
+    num("NK faster at 60 than at 45 (points per year)", -WD("NK", "main", "d60_45_pct"), "0.130", 3)
+    num("NK faster at 75 than at 60 (points per year)", -WD("NK", "main", "d75_60_pct"), "0.129", 3)
+    num("NK 60 minus 45, simultaneous interval low end of the speed-up", -WD("NK", "main", "d60_45_hi_pct"), "0.107", 3)
+    num("NK 60 minus 45, simultaneous interval high end of the speed-up", -WD("NK", "main", "d60_45_lo_pct"), "0.152", 3)
+    num("NK 75 minus 60, simultaneous interval low end of the speed-up", -WD("NK", "main", "d75_60_hi_pct"), "0.103", 3)
+    num("NK 75 minus 60, simultaneous interval high end of the speed-up", -WD("NK", "main", "d75_60_lo_pct"), "0.154", 3)
+    claim("NK's three differences exclude zero, below it, in every check and knot count (Results, Discussion)",
+          all(WD("NK", f, f"{d}_hi_pct") < 0 for f in WFITS for d in ("d60_45", "d75_60", "d75_45")))
+    num("NK spline against a straight line on the HCP-Aging visits alone, p", WD("NK", "2 HCP-A only", "p_nonlin"),
+        "0.29", 2)
+    claim("FA slower at 60 than at 45 and faster at 75 than at 60 in the main fit (simultaneous intervals)",
+          WD("FA", "main", "d60_45_lo_pct") > 0 and WD("FA", "main", "d75_60_hi_pct") < 0)
+    claim("FA's adjusted p values are not at the simulation bound",
+          not wd[(wd.metric == "FA") & (wd.fit == "main")][["d60_45_p_adj_bound", "d75_60_p_adj_bound"]].any(axis=None))
+    num("FA 60 minus 45, adjusted p", WD("FA", "main", "d60_45_p_adj"), "0.023", 3)
+    num("FA 75 minus 60, adjusted p", WD("FA", "main", "d75_60_p_adj"), "0.0021", 4)
+    claim("FA's two differences span zero on the HCP-Aging visits alone (Results, Discussion)",
+          all(WD("FA", "2 HCP-A only", f"{d}_lo_pct") < 0 < WD("FA", "2 HCP-A only", f"{d}_hi_pct")
+              for d in ("d60_45", "d75_60")))
+    claim("FA's two differences hold in every other check and knot count",
+          all(WD("FA", f, "d60_45_lo_pct") > 0 and WD("FA", f, "d75_60_hi_pct") < 0 for f in WFITS
+              if f != "2 HCP-A only"))
+    # Abstract and Conclusion (Scott 2026-12-15 "The within-person results should be mentioned in the abstract and
+    # conclusion."). The tensor-adjusted decline is the claim on model T above.
+    claim("abstract and Conclusion: 850 participants, median follow-up 5.5 years",
+          int(c0.n_participants) == 850 and f"{c0.median_followup_y:.1f}" == "5.5")
+    num("Conclusion NK SCR b1500 within-person decline", -LR(1500, "SCR", "NK", "A", "rate_pct"), "0.21", 2)
+    bc = max(abs(LR(sh, r, m, "B", "rate_pct", a) - LR(sh, r, m, "C", "rate_pct", a))
+             for sh in (1500, 3000) for r in ("SCR", "CR_all") for m in ("NK", "NK1", "NK2") for a in (45.0, 60.0, 75.0))
+    claim("participants' own slopes give NK rates within 0.004 points per year of the model's", bc < 0.004, f"max {bc:.4f}")
+    num("NK SCR b1500 decline with the tensor", -LR(1500, "SCR", "NK", "T", "rate_pct"), "0.090", 3)
+    num("NK SCR b1500 decline with the tensor, low", -LR(1500, "SCR", "NK", "T", "ci_hi_pct"), "0.082", 3)
+    num("NK SCR b1500 decline with the tensor, high", -LR(1500, "SCR", "NK", "T", "ci_lo_pct"), "0.098", 3)
+    num("NK CR b1500 decline with the tensor", -LR(1500, "CR_all", "NK", "T", "rate_pct"), "0.080", 3)
+    claim("with the tensor, NK keeps a decline with its interval below zero in SCR and CR at both shells (Discussion)",
+          all(LR(sh, r, "NK", "T", "ci_hi_pct") < 0 for sh in (1500, 3000) for r in ("SCR", "CR_all")))
+    num("FA SCR b1500 ratio", LR(1500, "SCR", "FA", "A", "ratio"), "1.40")
+    num("MD SCR b1500 ratio", LR(1500, "SCR", "MD", "A", "ratio"), "1.19")
+    claim("FA and MD also faster within individuals in SCR b1500 (ratio intervals above 1)",
+          LR(1500, "SCR", "FA", "A", "ratio_lo") > 1 and LR(1500, "SCR", "MD", "A", "ratio_lo") > 1)
+    claim("the NK ratio is not clearly larger (its interval overlaps those of FA and MD)",
+          LR(1500, "SCR", "NK", "A", "ratio_lo") < min(LR(1500, "SCR", m, "A", "ratio_hi") for m in ("FA", "MD")))
+    num("protocol step of NK in SCR (%)", LK("SCR", "NK", "1 era", "step_pct"), "+0.07", 2, sign=True)
+    num("protocol step of NK in SCR, p", LK("SCR", "NK", "1 era", "p_step"), "0.39")
+    num("NK SCR decline on the HCP-Aging visits alone", -LK("SCR", "NK", "2 HCP-A only", "rate_pct"), "0.251", 3)
+    num("NK SCR rates equal across sites, p", LK("SCR", "NK", "3 site", "p_sites_equal"), "0.60")
+    num("NK SCR decline with the noise power", -LK("SCR", "NK", "4 noise", "rate_pct"), "0.208", 3)
+    num("NK SCR decline without scanner changes", -LK("SCR", "NK", "5 scanner unchanged", "rate_pct"), "0.215", 3)
+    claim("without scanner changes 820 = 850 - 30", int(LK("SCR", "NK", "5 scanner unchanged", "n_participants")) == 820)
+    held = lk[(lk.shell == 1500) & (lk.ROI == "SCR") & (lk.metric == "NK") & (lk.check != "4 noise drift")]
+    claim("NK SCR decline holds in every check (every interval below zero)", len(held) == 8 and bool((held.ci_hi_pct < 0).all()))
+    at = la[(la.shell == 1500) & (la.ROI == "SCR")].set_index("metric")
+    num("returners vs others, NK at the first visit, p", at.loc["NK", "p_level"], "0.96")
+    num("returners vs others, FA (SD)", at.loc["FA", "level_diff_sd"], "+0.16", 2, sign=True)
+    num("returners vs others, MD (SD)", at.loc["MD", "level_diff_sd"], "-0.16", 2, sign=True)
+    claim("returners differ in FA and MD (p < 0.05)", at.loc["FA", "p_level"] < 0.05 and at.loc["MD", "p_level"] < 0.05)
+    num("protocol step of R_aniso in CR (%)", LK("CR_all", "R_aniso", "1 era", "step_pct"), "-0.69")
+    num("protocol step of H_SH in CR (%)", LK("CR_all", "H_SH", "1 era", "step_pct"), "-0.51")
+    claim("R_aniso and H_SH rates differ between sites in CR (p < 0.05)",
+          max(LK("CR_all", m, "3 site", "p_sites_equal") for m in ("R_aniso", "H_SH")) < 0.05)
+    num("H_SH CR within-person rate", LR(1500, "CR_all", "H_SH", "A", "rate_pct"), "-0.001", 3, sign=True)
+    num("H_SH CR within-person rate, p", LR(1500, "CR_all", "H_SH", "A", "p"), "0.94")
 
     section("Covariate sensitivity (Methods)")
     d = (g.r - g.r_sexonly).abs().max()
@@ -460,7 +675,7 @@ def main():
                       rv_rc[(rv_rc.shell == 1500) & (rv_rc.ROI.isin(["CR_all", "SCR"]))][f"r_{c}_standard"]).max()
                   for c in ("gamma_inv", "R_aniso", "H_SH_bp"))
         rv_cond = (rv_rc.rT_gamma_all - rv_rc.rT_gamma_standard).abs().max()
-        claim("shortened scans: pre-specified tests and conditioned gamma in CR change by <= 0.006",
+        claim("shortened scans: primary tests and conditioned gamma in CR change by <= 0.006",
               round(max(rv_pri, rv_cond), 3) <= 0.006, f"max {max(rv_pri, rv_cond):.4f}")
         claim("shortened scans: every age correlation changes by <= 0.03", round(rv_rc.max_dr_grid_standard.iloc[0], 2) <= 0.03,
               f"max {rv_rc.max_dr_grid_standard.iloc[0]:.4f}")
@@ -801,6 +1016,27 @@ def main():
         else:
             for row in ICT.rows(ic):
                 claim("Table S4 row in the SI", row in si4_txt, row)
+        # invariant_split_v1.py (PLAN_invariant_split_v2 67817463, choice B), always read from analysis/reference_outputs/
+        sp = pd.read_csv(BASE / "reference_outputs" / "invariant_split_v1.csv")
+
+        def SP(roi, test, col="gain", shell=1500):
+            return float(sp[(sp.shell == shell) & (sp.ROI == roi) & (sp.test == test)][col].iloc[0])
+
+        def adds(roi, test):
+            return SP(roi, test, "p") < 0.0125 and SP(roi, test) > 0
+        num("NK added to the 21 arrangement invariants (H), CR", SP("CR_all", "K | base+H"), "0.014", 3)
+        num("NK added to H, SCR", SP("SCR", "K | base+H"), "0.003", 3)
+        num("H added to NK, CR", SP("CR_all", "H | base+K"), "0.064", 3)
+        num("H added to NK, SCR", SP("SCR", "H | base+K"), "0.079", 3)
+        num("NK added to the band powers (P), SCR", SP("SCR", "K | base+P"), "-0.001", 3)
+        num("NK added to P, SCR p", SP("SCR", "K | base+P", "p"), "0.89", 2)
+        for t in ("K | base+H", "H | base+K", "P | base+K"):
+            claim(f"{t} adds in both primary cells (p < 0.0125, gain > 0)", all(adds(r, t) for r in ("CR_all", "SCR")))
+        claim("K | base+P adds in CR but not in SCR", adds("CR_all", "K | base+P") and not adds("SCR", "K | base+P"))
+        import invariant_split_table_v1 as IST
+        if si4_txt is not None:
+            for row in IST.rows(sp):
+                claim("Table S4 split row in the SI", row in si4_txt, row)
 
     try:  # C4-PENDING
         simulations()
@@ -876,6 +1112,24 @@ def main():
         E = pd.read_csv(reg)
         num("region-mean gamma across the cohort, min over 7 regions", E.gamma_inv.min(), "1.61")
         num("region-mean gamma across the cohort, max over 7 regions", E.gamma_inv.max(), "2.34")
+        par, coh = H / "v2_followup_parity.csv", H / "v2_cohort.csv"
+        if par.exists() and coh.exists():   # job 2088's rerun of five first visits, as v2_followup.parity_compare
+            new, ref = pd.read_csv(par), pd.read_csv(coh)
+            keys = ["Subject_ID", "reg", "shell", "label"]
+            skip = {"Subject_ID", "visit", "age", "sexn", "reg", "reg_method", "shell", "label", "scan_sec"}
+            ref = ref[ref.Subject_ID.astype(str).isin(set(new.Subject_ID.astype(str))) & (ref.reg == "nonlin")]
+            m = ref.merge(new, on=keys, how="left", suffixes=("", "_new"), indicator=True)
+            worst = 0.0
+            for col in [c for c in ref.columns if c not in skip and c in new.columns]:
+                x = pd.to_numeric(m[col + "_new"], errors="coerce").to_numpy(float)
+                y = pd.to_numeric(m[col], errors="coerce").to_numpy(float)
+                rel = np.where(np.isnan(x) & np.isnan(y), 0.0, np.abs(x - y) / np.maximum(np.abs(y), 1e-300))
+                worst = max(worst, float(np.nan_to_num(rel, nan=np.inf).max()) if rel.size else 0.0)
+            claim("rerun of five first visits reproduces every value (Methods)",
+                  new.Subject_ID.nunique() == 5 and int((m._merge == "both").sum()) == len(ref) > 0 and worst <= 1e-10,
+                  f"{len(ref)} rows, largest relative difference {worst:.1e}")
+        else:
+            print("  (parity files not present: five-scan rerun check skipped)")
     else:
         print(f"\n(participant-level tables not in {H}: cohort checks skipped)")
 

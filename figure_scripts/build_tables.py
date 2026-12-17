@@ -22,7 +22,15 @@ the v1 files and writes to tables/, as before.
 K mode (MODELLIGHT_MEASURE=K, PLAN_kurtosis_v1.md step 8, sha256 908ffa32, approved by Scott 2026-12-10, D1 = NK):
 the inputs are the v2k_ files, whose gamma columns hold the needlet kurtosis, the row labels are NK, NK_1 and NK_2,
 and the bodies go to tables/v2k/. Table 1's last column (n_lobes_eff = 1/(1 - gamma_avg)) is already NK.
-"""
+2026-12-15: SI Table S5 (tab:S5_b1500, tab:S5_b3000), the within-person rates of PLAN_longitudinal_nk_v1 (59bcff47,
+jobs 2088 and 2161), read from analysis/reference_outputs/longitudinal_nk_v1_rates.csv (aggregates).
+2026-12-16: SI Table S6 (tab:S6_age, tab:S6_spline), the checks on the age term of the within-person rate and the
+spline rates of PLAN_within_person_age_v1 (a83a95ae, job 2253), read from
+analysis/reference_outputs/within_person_age_v1_checks.csv and within_person_age_v1_shape.csv (aggregates).
+2026-12-17: SI Table S6 part (c) (tab:S6_diff), the differences of the spline's yearly rate between 45, 60 and 75
+with simultaneous 95% intervals, and the curvature p, under each check and with three and five knots, from
+PLAN_within_person_age_v2 (1702169c, job 2269), read from analysis/reference_outputs/within_person_age_v2_contrasts.csv
+(aggregates). Parts (a) and (b) are unchanged: the v2 main fit reproduces v1's spline exactly (job 2269, check 6)."""
 import argparse
 import os
 import re
@@ -143,6 +151,85 @@ def table_partition(H, shell):
     return [row(ROI_TEX[r], *[f"${f3(p.loc[r, c])}$" for c in cols]) for r in ROIS]
 
 
+WP_ORDER = [("NK", G_SUM), ("NK1", g_scale(1)), ("NK2", g_scale(2)), ("FA", "FA"), ("MD", "MD"),
+            ("R_aniso", METRIC_TEX["R_aniso"]), ("H_SH", METRIC_TEX["H_SH"])]
+
+
+def table_within(shell):
+    """SI Table S5: within-person rate (model A), cross-sectional slope, their ratio, and the rate with each visit's
+    tensor terms (model T, NK measures only), in percent of the first-visit mean per year."""
+    L = pd.read_csv(REF / "longitudinal_nk_v1_rates.csv")
+    L = L[L.shell == shell]
+
+    def ci(a, lo, hi, f):
+        return f"${a:{f}}$ [${lo:{f}}$, ${hi:{f}}$]"
+    out = []
+    for roi in ("SCR", "CR_all"):
+        for m, lab in WP_ORDER:
+            a = L[(L.ROI == roi) & (L.metric == m) & (L.model == "A")].iloc[0]
+            t = L[(L.ROI == roi) & (L.metric == m) & (L.model == "T")]
+            tcell = ci(t.rate_pct.iloc[0], t.ci_lo_pct.iloc[0], t.ci_hi_pct.iloc[0], "+.3f") if len(t) else "--"
+            out.append(row(ROI_TEX[roi], lab, ci(a.rate_pct, a.ci_lo_pct, a.ci_hi_pct, "+.3f"), f"${a.cross_pct:+.3f}$",
+                           ci(a.ratio, a.ratio_lo, a.ratio_hi, ".2f"), tcell))
+    return out
+
+
+WA_CHECKS = [("0 model B", "All visits"), ("1 era", "Protocol indicator"), ("2 HCP-A only", "HCP-Aging visits only"),
+             ("3 site", "Time by site"), ("4 noise", "Noise power"), ("5 scanner unchanged", "Scanner unchanged")]
+
+
+def ptex(p):
+    """A p value as the paper writes it, two significant figures, with a power of ten below 0.001."""
+    if p < 1e-3:
+        m, e = f"{p:.1e}".split("e")
+        return rf"${m}\times10^{{{int(e)}}}$"
+    return f"${p:.2g}$"
+
+
+def ci3(a, lo, hi):
+    return f"${a:+.3f}$ [${lo:+.3f}$, ${hi:+.3f}$]"
+
+
+def table_within_age():
+    """SI Table S6, SCR at b = 1500. (a) The straight-line age term of the within-person rate (percent of the
+    first-visit mean per year, per decade of age at the first visit) under each check. (b) The rates at 45, 60 and 75
+    along the spline (model S) and the Wald p of the spline against the straight line."""
+    C = pd.read_csv(REF / "within_person_age_v1_checks.csv", float_precision="round_trip")
+    S = pd.read_csv(REF / "within_person_age_v1_shape.csv", float_precision="round_trip")
+    assert set(C.shell) == {1500} and set(C.ROI) == {"SCR"} and set(S.shell) == {1500} and set(S.ROI) == {"SCR"}
+    a, b = [], []
+    for m, lab in (("NK", G_SUM), ("FA", "FA")):
+        for key, name in WA_CHECKS:
+            r = C[(C.metric == m) & (C.check == key)].iloc[0]
+            a.append(row(lab, name, str(int(r.n_participants)), ci3(r.age_term_pct, r.age_lo_pct, r.age_hi_pct),
+                         ptex(r.age_p), ptex(r.p_sites_differ) if key == "3 site" else "--"))
+        s = S[(S.metric == m) & (S.model == "S")].set_index("age")
+        b.append(row(lab, *[ci3(s.loc[x, "rate_pct"], s.loc[x, "ci_lo_pct"], s.loc[x, "ci_hi_pct"])
+                            for x in (45.0, 60.0, 75.0)], ptex(s.p_nonlin.iloc[0])))
+    return a, b
+
+
+WD_FITS = [("main", "All visits"), ("1 era", "Protocol indicator"), ("2 HCP-A only", "HCP-Aging visits only"),
+           ("3 site", "Time by site"), ("4 noise", "Noise power"), ("5 scanner unchanged", "Scanner unchanged"),
+           ("3 knots", "Three knots"), ("5 knots", "Five knots")]
+
+
+def table_within_age_diff():
+    """SI Table S6 (c), SCR at b = 1500. The spline's yearly rate at 60 minus 45, 75 minus 60 and 75 minus 45
+    (percent of the first-visit mean per year), with 95% intervals that hold jointly for the three (single-step
+    max-|z|), and the Wald p of the spline against the straight line, under each check and knot count."""
+    D = pd.read_csv(REF / "within_person_age_v2_contrasts.csv", float_precision="round_trip")
+    assert set(D.shell) == {1500} and set(D.ROI) == {"SCR"} and len(D) == 16
+    out = []
+    for m, lab in (("NK", G_SUM), ("FA", "FA")):
+        for key, name in WD_FITS:
+            r = D[(D.metric == m) & (D.fit == key)].iloc[0]
+            out.append(row(lab, name, str(int(r.n_participants)),
+                           *[ci3(r[f"{d}_pct"], r[f"{d}_lo_pct"], r[f"{d}_hi_pct"]) for d in ("d60_45", "d75_60", "d75_45")],
+                           ptex(r.p_nonlin)))
+    return out
+
+
 def manuscript_rows(tex, label):
     i = tex.index(f"\\label{{{label}}}")
     a = tex.index("\\midrule", i) + len("\\midrule"); b = tex.index("\\bottomrule", a)
@@ -162,7 +249,10 @@ def main():
     tables = {"tab:synthvox": table_synthvox(), "tab:reliability": table_reliability(H),
               "tab:beyondspread": table_beyondspread(H),
               "tab:S1_b1500": table_condgrid(H, 1500), "tab:S1_b3000": table_condgrid(H, 3000),
-              "tab:S2_b1500": table_partition(H, 1500), "tab:S2_b3000": table_partition(H, 3000)}
+              "tab:S2_b1500": table_partition(H, 1500), "tab:S2_b3000": table_partition(H, 3000),
+              "tab:S5_b1500": table_within(1500), "tab:S5_b3000": table_within(3000)}
+    tables["tab:S6_age"], tables["tab:S6_spline"] = table_within_age()
+    tables["tab:S6_diff"] = table_within_age_diff()
     OUTDIR.mkdir(parents=True, exist_ok=True)
     for label, rows in tables.items():
         (OUTDIR / f"{label.split(':')[1]}.tex").write_text("\n".join(rows) + "\n", encoding="utf-8")

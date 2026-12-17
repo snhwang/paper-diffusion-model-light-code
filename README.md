@@ -1,8 +1,8 @@
-# Code for "Needlet Kurtosis of the Diffusion Signal"
+# Code for "Needlet Kurtosis"
 
-Computation, figure, and statistics code for *Needlet Kurtosis of the Diffusion
-Signal: A Rotation-Invariant Measure of Angular Energy Concentration, Tested in
-White Matter Aging* (Hwang, Maffie, Kanekar).
+Computation, figure, and statistics code for *Needlet Kurtosis: A Rotation-Invariant
+Measure of Angular Energy Concentration from the Spherical-Harmonic Coefficients of the
+Diffusion Signal, Tested in White Matter Aging* (Hwang, Maffie, Kanekar).
 
 The measure is the needlet kurtosis NK. An order-6 spherical harmonic (SH) fit of
 the diffusion signal is split into needlet scales. For scale j, NK_j is the
@@ -333,7 +333,7 @@ and the participant-level region tables `HCP/v2k_regions_b{1500,3000}.csv`. Sect
   (Table 2). A non-core tract would join the analysis if FA and `R_aniso` both
   reproduce at r >= 0.9. None does.
 - **grid**: age partial correlations for 10 descriptors x 7 regions x 2 shells,
-  the four pre-specified primaries (Bonferroni), and BH-FDR over the grid.
+  the four primary tests (Bonferroni), and BH-FDR over the grid.
 - **condition and incremental**: NK conditioned on the tensor modeled to second
   order (FA, AD, and RD with their squares and pairwise products, since MD is a
   linear function of AD and RD), or on `R_aniso` and `H_SH`, and the cross-validated
@@ -371,16 +371,45 @@ information (`MODELLIGHT_SI_TEX`), it also checks the Table S1 tie-break and eve
 row of Table S4 there. Expected last line:
 `ALL CHECKS PASSED`.
 
-### Within-person change (not in the paper)
+### Within-person change (Results, Table S5, abstract and Conclusion)
 ```bash
-python analysis/followup_cohort.py all 4    # -> HCP/followup_cohort.csv (participant-level)
-python analysis/longitudinal.py             # -> HCP/longitudinal.csv (aggregate)
-python analysis/longitudinal_checks.py      # -> HCP/longitudinal_checks.csv (aggregate)
+python analysis/v2_followup.py parity 5 4   # reruns 5 first-visit scans, stops with exit 3 unless they match v2_cohort.csv
+python analysis/v2_followup.py run all 4    # -> HCP/v2_followup.csv (participant-level, every V2 to V4 visit)
+python analysis/test_longitudinal_nk_v1.py  # made-up-data test of the models
+python analysis/longitudinal_nk_v1.py 4     # -> longitudinal_nk_v1_{cohort,rates,checks,attrition}.csv (aggregate)
 ```
-These run the per-scan code of `v1_cohort.py` on every later visit (V2 to V4) of
-the first-visit cohort and fit a linear mixed-effects model of within-person
-change. They use the hand-set windows and are not reported in the manuscript.
-Aggregate copies of the outputs are in `analysis/reference_outputs/`.
+`v2_followup.py` runs the per-scan code of `v2_cohort.py` (the paper's first-visit
+cohort, with the nonlinear registration) on every later visit of the same
+participants. `longitudinal_nk_v1.py` fits the mixed models of within-person change
+(random intercept, age at the first visit and time since it) and the checks for the
+protocol change, HCP-A visits alone, site, noise power and scanner change. It first
+checks that the first-visit region values reproduce the paper's. Aggregate copies of
+the outputs are in `analysis/reference_outputs/`. Plan PLAN_longitudinal_nk_v1 (paper
+repo, sha256 59bcff47), jobs 2088 and 2161.
+
+The earlier scripts `followup_cohort.py`, `longitudinal.py` and
+`longitudinal_checks.py` (October 2026) use the hand-set windows and the earlier
+cohort. They are kept for the record and are not reported in the manuscript.
+
+### Within-person change by age at the first visit (Figure 8, Table S6)
+```bash
+python analysis/test_within_person_age_v1.py   # made-up-data test
+python analysis/within_person_age_v1.py        # -> within_person_age_v1_{checks,shape,repro}.csv (aggregate)
+python analysis/test_within_person_age_v2.py   # made-up-data test
+python analysis/within_person_age_v2.py        # -> within_person_age_v2_{contrasts,shape,repro}.csv (aggregate) and Figure 8
+```
+`within_person_age_v1.py` fits the within-person rate as a straight line in age at the
+first visit (model B) and as a restricted cubic spline with four knots (model S), each
+under the checks of `longitudinal_nk_v1.py`. `within_person_age_v2.py` adds a
+simultaneous 95% band for the spline's rate (Hothorn, Bretz and Westfall 2008), the
+differences of the rate between first-visit ages 45, 60 and 75 with simultaneous
+intervals and adjusted p values (Table S6), and refits under each check and with three
+and five knots. Each script first reproduces the stored outputs of the earlier jobs
+and stops with exit 3 if they differ. `within_person_fig_v1.py` holds the drawing code
+both use. `within_person_age_v2.py` writes Figure 8 as `within_person_fig_v3.png`.
+Plans PLAN_within_person_fig_v1 (sha256 8153ac7a), PLAN_within_person_age_v1
+(a83a95ae) and PLAN_within_person_age_v2 (1702169c) in the paper repo, jobs 2252,
+2253 and 2269.
 
 ## Where each result comes from
 All outputs below are from the NK run (`MODELLIGHT_MEASURE=K`). Aggregate copies
@@ -397,7 +426,9 @@ are in `analysis/reference_outputs/` under their `v2k_` names.
 | Figure 4 | `figure_scripts/build_invariant_param_maps.py` | `param_maps.png` |
 | Cohort description, primaries, grid, conditioning, high-b, sex, Tables 2 and 3 | `analysis/v2_cohort.py`, then `analysis/v1_analysis.py` | `v2k_*.csv` |
 | Figures 5 to 7 and S3 | `figure_scripts/build_invariant_figs.py` | `hcpaging_fig1.png` to `hcpaging_fig4.png` |
-| Figure 8, aging mechanisms | `figure_scripts/aging_mechanism_sim.py`, then `build_mechanism_figs.py` | `aging_mechanisms.png`, `v2k_aging_sim_*.csv` |
+| Figure 6 and the shape of the age trend (Methods, Results, Discussion) | `analysis/age_shape_v2.py`, `age_shape_v3.py`, `age_shape_v4.py`, then `figure_scripts/build_invariant_figs.py` | `age_shape_v4_cells.csv`, `age_shape_v4_curves.csv`, `age_shape_v4_vsFA.csv`, `hcpaging_fig3.png` |
+| Figure 8 and Table S6, within-person change by age at the first visit | `analysis/within_person_age_v1.py`, then `analysis/within_person_age_v2.py` (drawing code in `analysis/within_person_fig_v1.py`) | `within_person_age_v1_checks.csv`, `within_person_age_v1_shape.csv`, `within_person_age_v2_contrasts.csv`, `within_person_age_v2_shape.csv`, `within_person_fig_v3.png` |
+| Figure 9, aging mechanisms | `figure_scripts/aging_mechanism_sim.py`, then `build_mechanism_figs.py` | `aging_mechanisms.png`, `v2k_aging_sim_*.csv` |
 | Figure S2, crossing count | `figure_scripts/crossing_count_sim.py`, then `build_mechanism_figs.py` | `crossing_count.png`, `v2k_crossing_count_sim.csv` |
 | Rotation sweep (Methods, no figure) | `figure_scripts/rotation_invariance_sim.py` | `v2k_rotation_invariance_sim.csv` |
 | Noise bias | `analysis/noise_injection.py`, then `analysis/noise_injection_summary.py` | `v2k_noise_injection_summary.csv` |
@@ -406,6 +437,8 @@ are in `analysis/reference_outputs/` under their `v2k_` names.
 | Table S2, every descriptor after adjusting for the tensor | `analysis/v1_analysis.py` | `v2k_condition.csv` |
 | Table S3, symmetric comparison | `analysis/v1_analysis.py` | `v2k_partition.csv` |
 | Table S4, NK against Zucchelli's and Schwab's invariants | `analysis/invariant_cohort_v1.py`, `analysis/invariant_compare_v1.py`, `analysis/invariant_compare_table_v1.py` | `invariant_compare_v1.csv` |
+| Split of Zucchelli's invariants into band powers and arrangement (Results, Discussion, Table S4) | `analysis/invariant_split_v1.py` | `invariant_split_v1.csv` |
+| Within-person change (Results, Table S5, abstract, Conclusion, Discussion) | `analysis/v2_followup.py`, then `analysis/longitudinal_nk_v1.py` | `longitudinal_nk_v1_rates.csv`, `longitudinal_nk_v1_checks.csv`, `longitudinal_nk_v1_cohort.csv`, `longitudinal_nk_v1_attrition.csv` |
 | Graphical abstract | `figure_scripts/build_graphical_abstract.py` | `graphical_abstract.png` |
 | Typeset tables | `figure_scripts/build_tables.py` | `tables/v2k/*.tex` |
 | Every quoted number | `analysis/reproduce_stats.py` | pass/fail report |
@@ -436,7 +469,7 @@ Nothing imports from another repository.
 - Age associations are partial correlations adjusted for sex, imaging site, head
   motion, and eddy-outlier fraction. Head motion is the mean of
   `eddy_restricted_movement_rms` relative to the previous volume.
-- The four pre-specified primaries are Bonferroni-corrected (0.05/4). The
+- The four primary tests are Bonferroni-corrected (0.05/4). The
   exploratory descriptor x region grid uses BH-FDR (q < 0.05).
 - "After adjusting for the tensor" means after the tensor modeled to second order.
   Age is not linear in the tensor metrics, so a linear tensor model is
@@ -445,7 +478,7 @@ Nothing imports from another repository.
   z-scored. Squared terms such as the centered MD^2 are about 1e-8 in raw units,
   and least-squares solvers can silently drop a column at that scale, which
   inflates the cross-validated increment.
-- The pre-specified tests lie in CR_all and SCR, whose region means reproduce
+- The primary tests lie in CR_all and SCR, whose region means reproduce
   well across registrations. The other five regions are exploratory.
 
 ## Notes
