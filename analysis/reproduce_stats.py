@@ -26,6 +26,10 @@ within_person_age_v1_checks.csv. The Discussion's model-B rates of FA and MD lef
 rate between 45, 60 and 75 whose simultaneous intervals exclude zero (within_person_age_v2_contrasts.csv), and the
 claims that they hold under every check and knot count. FA's rates by age, the NK age-term range and its site p left
 the Results text. They stay in SI Table S6, which build_tables.py checks.
+2026-12-18: PLAN_within_person_fig_v2 (ce9cc192, job 2280). Figure 8 draws the straight-line model with banded
+segments. The Results and Discussion now quote model B's rates at 45, 60 and 75 (longitudinal_nk_v1_rates.csv) and
+its age term for NK and FA (within_person_age_v1_checks.csv). The spline's numbers left the main text except its
+curvature p values, and stay checked here because SI Table S6 holds them.
 
 Each value is read (or recomputed) from the analysis outputs, formatted at the precision the paper
 quotes, and compared with the quoted string. Every check prints [ OK ] or [FAIL], and the script
@@ -584,6 +588,23 @@ def main():
     claim("FA's two differences hold in every other check and knot count",
           all(WD("FA", f, "d60_45_lo_pct") > 0 and WD("FA", f, "d75_60_hi_pct") < 0 for f in WFITS
               if f != "2 HCP-A only"))
+    # PLAN_within_person_fig_v2 (paper repo, ce9cc192), job 2280 on ws: Figure 8 draws model B, the straight-line age
+    # term, with banded segments. The Results and Discussion quote model B's rates at 45, 60 and 75 and its age term.
+    for age, q in [(45.0, "0.115"), (60.0, "0.212"), (75.0, "0.309")]:
+        num(f"NK SCR b1500 decline at {age:.0f}, straight-line model", -LR(1500, "SCR", "NK", "B", "rate_pct", age), q, 3)
+    num("NK speed-up per decade of first-visit age", -WC("NK", "0 model B", "age_term_pct"), "0.064", 3)
+    num("NK speed-up per decade, 95% interval low", -WC("NK", "0 model B", "age_hi_pct"), "0.057", 3)
+    num("NK speed-up per decade, 95% interval high", -WC("NK", "0 model B", "age_lo_pct"), "0.072", 3)
+    num("FA speed-up per decade of first-visit age", -WC("FA", "0 model B", "age_term_pct"), "0.029", 3)
+    pval("FA age term, p", WC("FA", "0 model B", "age_p"), "1.1e-4")
+    num("FA age term on the HCP-Aging visits alone, p", WC("FA", "2 HCP-A only", "age_p"), "0.067", 3)
+    claim("FA age term interval spans zero on the HCP-Aging visits alone (Results, Discussion)",
+          WC("FA", "2 HCP-A only", "age_lo_pct") < 0 < WC("FA", "2 HCP-A only", "age_hi_pct"))
+    gap = max(abs(WC(m, "0 model B", "age_p") / LR(1500, "SCR", m, "B", "p_interaction", 45.0) - 1) for m in ("NK", "FA"))
+    claim("the age term's p is the stored interaction p of model B (NK, FA)", gap < 1e-9, f"max relative {gap:.1e}")
+    dev_b = max(abs(WC(m, "0 model B", f"rate{a}_pct") - LR(1500, "SCR", m, "B", "rate_pct", float(a)))
+                for m in ("NK", "FA") for a in (45, 60, 75))
+    claim("job 2253's model B rates equal the stored rates at 45, 60 and 75", dev_b < 1e-9, f"max {dev_b:.1e}")
     # Abstract and Conclusion (Scott 2026-12-15 "The within-person results should be mentioned in the abstract and
     # conclusion."). The tensor-adjusted decline is the claim on model T above.
     claim("abstract and Conclusion: 850 participants, median follow-up 5.5 years",

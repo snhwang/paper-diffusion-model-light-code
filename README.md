@@ -396,7 +396,10 @@ cohort. They are kept for the record and are not reported in the manuscript.
 python analysis/test_within_person_age_v1.py   # made-up-data test
 python analysis/within_person_age_v1.py        # -> within_person_age_v1_{checks,shape,repro}.csv (aggregate)
 python analysis/test_within_person_age_v2.py   # made-up-data test
-python analysis/within_person_age_v2.py        # -> within_person_age_v2_{contrasts,shape,repro}.csv (aggregate) and Figure 8
+python analysis/within_person_age_v2.py        # -> within_person_age_v2_{contrasts,shape,repro}.csv (aggregate)
+python analysis/test_within_person_fig_v2.py   # made-up-data test
+WPF2_V1_CURVES=analysis/reference_outputs/within_person_fig_v1_curves.csv \
+python analysis/within_person_fig_v2.py        # -> within_person_fig_v2_{paths,repro}.csv (aggregate) and Figure 8
 ```
 `within_person_age_v1.py` fits the within-person rate as a straight line in age at the
 first visit (model B) and as a restricted cubic spline with four knots (model S), each
@@ -406,10 +409,16 @@ differences of the rate between first-visit ages 45, 60 and 75 with simultaneous
 intervals and adjusted p values (Table S6), and refits under each check and with three
 and five knots. Each script first reproduces the stored outputs of the earlier jobs
 and stops with exit 3 if they differ. `within_person_fig_v1.py` holds the drawing code
-both use. `within_person_age_v2.py` writes Figure 8 as `within_person_fig_v3.png`.
+both use. `within_person_age_v2.py` also writes a four-panel figure with the spline,
+`within_person_fig_v3.png`, which is not in the paper. Its numbers are in Table S6.
+`within_person_fig_v2.py` draws Figure 8 as `within_person_fig_v4.png`. Each black
+segment is model B's mean path over 10 years from a first visit at 45, 60 or 75, with
+its pointwise 95% interval. It fits no new model. It first reproduces the region values,
+the stored rates and the curves of job 2252 (`within_person_fig_v1_curves.csv`) and stops
+with exit 3 if they differ.
 Plans PLAN_within_person_fig_v1 (sha256 8153ac7a), PLAN_within_person_age_v1
-(a83a95ae) and PLAN_within_person_age_v2 (1702169c) in the paper repo, jobs 2252,
-2253 and 2269.
+(a83a95ae), PLAN_within_person_age_v2 (1702169c) and PLAN_within_person_fig_v2
+(ce9cc192) in the paper repo, jobs 2252, 2253, 2269 and 2280.
 
 ## Where each result comes from
 All outputs below are from the NK run (`MODELLIGHT_MEASURE=K`). Aggregate copies
@@ -427,7 +436,8 @@ are in `analysis/reference_outputs/` under their `v2k_` names.
 | Cohort description, primaries, grid, conditioning, high-b, sex, Tables 2 and 3 | `analysis/v2_cohort.py`, then `analysis/v1_analysis.py` | `v2k_*.csv` |
 | Figures 5 to 7 and S3 | `figure_scripts/build_invariant_figs.py` | `hcpaging_fig1.png` to `hcpaging_fig4.png` |
 | Figure 6 and the shape of the age trend (Methods, Results, Discussion) | `analysis/age_shape_v2.py`, `age_shape_v3.py`, `age_shape_v4.py`, then `figure_scripts/build_invariant_figs.py` | `age_shape_v4_cells.csv`, `age_shape_v4_curves.csv`, `age_shape_v4_vsFA.csv`, `hcpaging_fig3.png` |
-| Figure 8 and Table S6, within-person change by age at the first visit | `analysis/within_person_age_v1.py`, then `analysis/within_person_age_v2.py` (drawing code in `analysis/within_person_fig_v1.py`) | `within_person_age_v1_checks.csv`, `within_person_age_v1_shape.csv`, `within_person_age_v2_contrasts.csv`, `within_person_age_v2_shape.csv`, `within_person_fig_v3.png` |
+| Table S6, within-person change by age at the first visit | `analysis/within_person_age_v1.py`, then `analysis/within_person_age_v2.py` | `within_person_age_v1_checks.csv`, `within_person_age_v1_shape.csv`, `within_person_age_v2_contrasts.csv`, `within_person_age_v2_shape.csv` |
+| Figure 8, within-person change | `analysis/within_person_fig_v2.py` (drawing code in `analysis/within_person_fig_v1.py`) | `within_person_fig_v2_paths.csv`, `within_person_fig_v4.png` |
 | Figure 9, aging mechanisms | `figure_scripts/aging_mechanism_sim.py`, then `build_mechanism_figs.py` | `aging_mechanisms.png`, `v2k_aging_sim_*.csv` |
 | Figure S2, crossing count | `figure_scripts/crossing_count_sim.py`, then `build_mechanism_figs.py` | `crossing_count.png`, `v2k_crossing_count_sim.csv` |
 | Rotation sweep (Methods, no figure) | `figure_scripts/rotation_invariance_sim.py` | `v2k_rotation_invariance_sim.csv` |

@@ -6,9 +6,10 @@ legible at that size. We render at exactly that physical size (portrait) with
 large relative fonts so nothing is lost when the journal places it in the TOC.
 
 Content: a compact method strip (SH + needlet decomposition -> rotation-invariant
-entropy/coherence scalars) above the headline result (needlet positional
-coherence gamma vs age in superior corona radiata, adjusted r ~ -0.5, supplementing
-the tensor). Reads the V1 region table HCP/v1_regions_b1500.csv (analysis/v1_analysis.py).
+entropy and kurtosis scalars) above the headline result (needlet kurtosis NK vs age
+in superior corona radiata, adjusted r ~ -0.5, supplementing the tensor). In NK mode
+(PS.MEASURE == "K") the region file holds NK in the gamma_inv column, so the plotting
+code below keeps the old column names. Reads the V1 region table HCP/v1_regions_b1500.csv (analysis/v1_analysis.py).
 Writes graphical_abstract.{png,pdf} to MODELLIGHT_FIGS (default: the sibling
 paper-diffusion-model-light/nmrbiomed_submission/figures).
 """
