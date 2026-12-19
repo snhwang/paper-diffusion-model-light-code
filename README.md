@@ -1,8 +1,8 @@
 # Code for "Needlet Kurtosis"
 
-Computation, figure, and statistics code for *Needlet Kurtosis: A Rotation-Invariant
-Measure of Angular Energy Concentration from the Spherical-Harmonic Coefficients of the
-Diffusion Signal, Tested in White Matter Aging* (Hwang, Maffie, Kanekar).
+Computation, figure, and statistics code for *Needlet Kurtosis and Spherical-Harmonic
+Band Powers: Rotation-Invariant Measures of the Diffusion Signal's Angular Energy, Tested
+in White Matter Aging* (Hwang, Maffie, Kanekar).
 
 The measure is the needlet kurtosis NK. An order-6 spherical harmonic (SH) fit of
 the diffusion signal is split into needlet scales. For scale j, NK_j is the
