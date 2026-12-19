@@ -35,7 +35,7 @@ OUT = DATA / "HCP" / f"bandpower_ge4_b{SHELL}.csv"
 ROIS = {"Genu": [3], "Body": [4], "Splenium": [5], "ACR": [23, 24],
         "SCR": [25, 26], "PCR": [27, 28], "CR_all": [23, 24, 25, 26, 27, 28]}
 TOL, ORDER = 150, 6
-FSLDIR = os.environ.get("FSLDIR_WSL", "/home/snhwang/fsl")
+FSLDIR = os.environ.get("FSLDIR_WSL", "$HOME/fsl")   # expanded by bash -lc in WSL
 SCRATCH = os.environ.get("SCRATCH_DIR") or None
 _LOCK = None
 

@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import rankdata
 
-HCP = Path(os.environ.get("MODELLIGHT_DATA", "C:/Users/Scott/Documents/Work/diffusion")) / "HCP"
+HCP = Path(os.environ.get("MODELLIGHT_DATA", ".")) / "HCP"
 COLS = ["FA", "MD", "R_aniso", "H_SH_bp", "H_aniso_bp", "PR_aniso_bp", "CDCI_bp", "Ege4_frac"]
 
 

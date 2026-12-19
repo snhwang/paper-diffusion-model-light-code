@@ -19,7 +19,7 @@ FM="$FSLDIR/bin/fslmaths"
 TF="$FSLDIR/bin/tbss_fill"
 FSTATS="$FSLDIR/share/fsl/bin/fslstats"
 THR=0.95
-D=/mnt/c/Users/Scott/Documents/Work/diffusion
+D="${DIFFUSION_DIR:-$(cd "$(dirname "$0")/../../../diffusion" && pwd)}"   # the diffusion data folder, a sibling of the code repo
 
 PRIMARY_METRICS=(FA R_aniso H_SH CDCI H_W H_scale gamma_scale1 PR_pos_avg)
 

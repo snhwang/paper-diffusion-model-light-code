@@ -4,7 +4,7 @@
 set -e
 BVAL="${1:?usage: $0 <bval> <dgxhost>}"
 HOST="${2:?usage: $0 <bval> <dgxhost>}"
-L=/mnt/c/Users/Scott/Documents/Work/diffusion
+L="${DIFFUSION_DIR:-$(cd "$(dirname "$0")/../../../diffusion" && pwd)}"   # the diffusion data folder, a sibling of the code repo
 STATS="$L/tbss_age_b${BVAL}_n1379/stats"
 
 echo "[$HOST b=$BVAL] ensure remote dirs"
