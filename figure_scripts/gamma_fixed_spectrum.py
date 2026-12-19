@@ -35,7 +35,9 @@ import paper_setting as PS  # noqa: E402  (Stage C step C4: gamma windows and fi
 FIGDIR = Path(os.environ.get(
     "MODELLIGHT_FIGS",
     REPO.parent / "paper-diffusion-model-light" / "nmrbiomed_submission" / ("figures" if PS.TAG == "v1" else "figures_v2")))
-CSVOUT = REPO / "analysis" / "reference_outputs" / PS.name("gamma_fixed_spectrum.csv")
+CSVOUT = Path(os.environ.get("FIXED_SPECTRUM_CSV",   # a booked run writes under its log and compares this file
+                             REPO / "analysis" / "reference_outputs" / PS.name("gamma_fixed_spectrum.csv")))
+SYNTH_CSV = REPO / "analysis" / "reference_outputs" / PS.name("synthetic_needlet.csv")   # Table 1 values
 N, ORDER, B_VAL = 93, 6, 1500.0
 NCOEF = 28                                     # order 6: 1+5+9+13
 
@@ -94,6 +96,16 @@ def descriptors(c):
     R = float(bp["R_aniso"][0, 0, 0])
     return dict(gamma=PS.to_measure(float(ni["gamma_inv"][0, 0, 0])), R_aniso=R, GFA=np.sqrt(max(R, 0)),   # NK in K mode
                 Ege4_frac=(E[2] + E[3]) / Eaniso, H_SH=float(bp["H_SH_bp"][0, 0, 0]))
+
+
+def synth_range(path=SYNTH_CSV, b=B_VAL):
+    """NK range over the anisotropic synthetic voxels of Table 1 at one b (the isotropic voxel has no NK).
+    2026-12-19, Scott approved comparing the fixed-spectrum range with this range in the figure."""
+    t = pd.read_csv(path)
+    v = t.loc[(t["b"] == b) & t["gamma_inv"].notna(), "gamma_inv"]
+    if len(v) != 7:
+        raise SystemExit(f"STOP: expected 7 anisotropic synthetic voxels at b={b:g}, found {len(v)}")
+    return float(v.min()), float(v.max())
 
 
 def latlon_grid(nth=121, nph=241):
@@ -164,22 +176,32 @@ def main():
     df.to_csv(CSVOUT, index=False)
 
     lo, hi = keep[0], keep[-1]
-    rank = np.linspace(0, 1, len(keep))
-    fig = plt.figure(figsize=(8.8, 4.2))
-    gs = GridSpec(2, 3, width_ratios=[2.5, 0.06, 1.0], height_ratios=[1, 1], wspace=0.28, hspace=0.18)
-    ax = fig.add_subplot(gs[:, 0])
-    if PS.MEASURE == "K":
-        k_mode_panel(ax, rank, gam, base)
-    else:
-        gamma_mode_panel(ax, rank, gam, base)
-
     # 2026-12-05 (Scott: "Can we show this on a sphere?"): the two extreme profiles are drawn on the sphere
     # instead of as latitude-longitude maps. Same profiles, same colour map, each scaled to its own range.
     sy = PS.sym()[1:-1]                                 # \gamma, or \mathrm{NK} in K mode
-    for r, (d, tag, tilt) in enumerate([(hi, f"localized\n${sy}={hi['gamma']:.2f}$", 22.0),
-                                        (lo, f"diffuse\n${sy}={lo['gamma']:.2f}$", 50.0)]):
-        gax = fig.add_subplot(gs[r, 2], projection="3d")
-        sphere_panel(gax, d["c"] @ Bg.T, grid_dirs, gshape, tilt, tag)
+    if PS.MEASURE == "K":
+        # 2026-12-19 (Scott, in Work PM's session: "I agree. remove the bidirectional arrow"). The NK panel sits between
+        # the two spheres, the diffuse profile on the left beside the curve's left end and the localized one on the
+        # right beside its right end. Each sphere takes one row, so it stays square with its title just above it.
+        # Later the same day (Scott: "It looks good. Reducing the white space a little would be nice"): spacer columns
+        # replace the even gaps, so the left gap fits the NK axis labels and the right gap is small, and the
+        # band-power panel is shorter.
+        srange = synth_range()
+        print(f"{G_} range over the 7 anisotropic synthetic voxels: {srange[0]:.3f} .. {srange[1]:.3f}")
+        fig = plt.figure(figsize=(9.2, 3.9))
+        gs = GridSpec(2, 5, width_ratios=[1.0, 0.40, 2.6, 0.08, 1.0], height_ratios=[1.3, 0.75], wspace=0.0, hspace=0.16)
+        ax_nk = fig.add_subplot(gs[0, 2])
+        ax_bp = fig.add_subplot(gs[1, 2], sharex=ax_nk)
+        k_mode_panels(ax_nk, ax_bp, np.arange(1, len(keep) + 1), gam, base, srange)
+        spheres = [(gs[0, 0], lo, "diffuse", 50.0), (gs[0, 4], hi, "localized", 22.0)]
+    else:
+        fig = plt.figure(figsize=(8.8, 4.2))
+        gs = GridSpec(2, 3, width_ratios=[2.5, 0.06, 1.0], height_ratios=[1, 1], wspace=0.28, hspace=0.18)
+        gamma_mode_panel(fig.add_subplot(gs[:, 0]), np.linspace(0, 1, len(keep)), gam, base)
+        spheres = [(gs[0, 2], hi, "localized", 22.0), (gs[1, 2], lo, "diffuse", 50.0)]
+    for spec, d, word, tilt in spheres:
+        gax = fig.add_subplot(spec, projection="3d")
+        sphere_panel(gax, d["c"] @ Bg.T, grid_dirs, gshape, tilt, f"{word}\n${sy}={d['gamma']:.2f}$")
     fig.subplots_adjust(left=0.085, right=0.97, top=0.9, bottom=0.13)
     FIGDIR.mkdir(parents=True, exist_ok=True)
     for ext in ("png", "pdf"):
@@ -207,33 +229,48 @@ def gamma_mode_panel(ax, rank, gam, base):
     ax.legend(frameon=False, fontsize=9, loc="lower right")
 
 
-def k_mode_panel(ax, rank, nk, base):
-    """K mode (needlet kurtosis NK = 1/(1 - gamma), about 1.6 to 3.6 here). The band-power descriptors (0.06 to 0.27)
-    would crowd at the foot of an NK axis, so they keep the left axis and NK gets its own right axis. The descriptor
-    lines sit in the lower third and the NK curve above them, so labels and curve do not meet."""
+def k_mode_panels(ax_nk, ax_bp, rank, nk, base, srange):
+    """K mode (needlet kurtosis NK), two stacked panels. rank is the profile count 1..n, nk sorted ascending.
+    2026-12-19, first change (Scott approved, relayed by Work PM). The twin axis is gone, because the NK curve sat on
+    the band-power axis and read as a band-power descriptor that rises. NK has its own panel above the three flat
+    band-power lines, and the unreferenced "NK spans" label is gone. The gray band is the NK range over the
+    anisotropic synthetic voxels of Table 1.
+    2026-12-19, second change (Scott: "I agree. remove the bidirectional arrow"). A vertical arrow at one x read as
+    one profile carrying the whole range. The arrow and its label are gone. A dot marks each end of the curve with its
+    value, in the rounding of the sphere labels, and the horizontal axis says what is counted."""
+    i_lo, i_hi = int(np.argmin(nk)), int(np.argmax(nk))
+    lo, hi = float(nk[i_lo]), float(nk[i_hi])
+    slo, shi = srange
+    red = "#c0392b"
+    ax_nk.axhspan(slo, shi, color="0.88", lw=0, zorder=0)
+    ax_nk.text(0.98, slo + 0.04, f"7 synthetic voxel types, {PS.sym()} {slo:.2f} to {shi:.2f}",
+               transform=ax_nk.get_yaxis_transform(), fontsize=7.5, color="0.35", ha="right", va="bottom", zorder=1)
+    ax_nk.plot(rank, nk, color=red, lw=2.2, zorder=2)
+    ax_nk.plot([rank[i_lo], rank[i_hi]], [lo, hi], "o", color=red, ms=5.5, zorder=3, clip_on=False)
+    ax_nk.annotate(f"{lo:.2f}", xy=(rank[i_lo], lo), xytext=(6, -4), textcoords="offset points",
+                   ha="left", va="top", fontsize=8.5, color=red)
+    ax_nk.annotate(f"{hi:.2f}", xy=(rank[i_hi], hi), xytext=(-7, 0), textcoords="offset points",
+                   ha="right", va="center", fontsize=8.5, color=red)
+    ax_nk.set_ylim(min(lo, slo) - 0.2, max(hi, shi) + 0.2)
+    ax_nk.set_ylabel(f"needlet kurtosis {PS.sym()}")
+    ax_nk.set_title(f"At one identical power spectrum, only {PS.sym()} moves", fontsize=10.5, loc="left")
+    ax_nk.tick_params(labelbottom=False)
     vals = [(base["R_aniso"], r"$R_{\mathrm{aniso}}$", "#1f5c8b"),
             (base["Ege4_frac"], r"$E_{\ell\geq4}/E_{\mathrm{aniso}}$", "#2f6b3a"),
             (base["H_SH"], r"$H_{\mathrm{SH}}$", "#8a6bbf")]
     for val, lab, col in vals:
-        ax.axhline(val, ls="--", lw=1.3, color=col)
-        ax.text(0.995, val, lab, transform=ax.get_yaxis_transform(), fontsize=8, va="bottom", ha="right", color=col)
-    ax.set_xlim(0, 1); ax.set_ylim(0, max(v for v, _, _ in vals) / 0.35)
-    ax.set_xlabel(f"fixed-spectrum arrangement (sorted by {PS.sym()})")
-    ax.set_ylabel("band-power descriptor value")
-    ax.set_title(f"At one identical power spectrum, only {PS.sym()} moves", fontsize=10.5, loc="left")
-    ax.spines["top"].set_visible(False)
-    a2 = ax.twinx()
-    a2.plot(rank, nk, color="#c0392b", lw=2.2)
-    span = np.ptp(nk)
-    a2.set_ylim(nk.min() - 0.75 * span, nk.max() + 0.08 * span)
-    a2.set_yticks([t for t in a2.get_yticks() if 1.0 <= t <= nk.max() + 0.08 * span])   # NK >= 1: no tick below 1
-    a2.set_ylabel(f"needlet kurtosis {PS.sym()}", color="#c0392b")
-    a2.tick_params(axis="y", colors="#c0392b")
-    a2.spines["top"].set_visible(False); a2.spines["right"].set_color("#c0392b")
-    a2.annotate("", xy=(0.12, nk.min()), xytext=(0.12, nk.max()),
-                arrowprops=dict(arrowstyle="<->", color="#c0392b", lw=1.1))
-    a2.text(0.14, (nk.min() + nk.max()) / 2, f"{PS.sym()} spans\n{span:.2f}", fontsize=8, color="#c0392b",
-            va="center")
+        ax_bp.axhline(val, ls="--", lw=1.3, color=col)
+        ax_bp.annotate(lab, xy=(0.995, val), xycoords=ax_bp.get_yaxis_transform(), xytext=(0, 3),
+                       textcoords="offset points", fontsize=8, va="bottom", ha="right", color=col)
+    # From 0, so the axis has a 0 tick. A 1.5% margin past the last profile keeps the near-vertical end of the curve
+    # from being clipped at the axes edge (Scott on v5: "the thickness of the red plot as it nears 3.59 and becomes
+    # almost vertical is partially covered towards the right").
+    ax_bp.set_xlim(0, rank[-1] * 1.015); ax_bp.set_ylim(0, max(v for v, _, _ in vals) * 1.3)
+    ax_bp.set_xlabel(f"{len(nk):,} signal profiles with identical band powers, sorted by {PS.sym()}")
+    ax_bp.set_ylabel("band-power\ndescriptor value")
+    for a in (ax_nk, ax_bp):
+        for sp in ("top", "right"):
+            a.spines[sp].set_visible(False)
 
 
 if __name__ == "__main__":

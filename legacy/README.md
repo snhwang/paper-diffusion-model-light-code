@@ -36,6 +36,10 @@ square is about 1e-8, and the least-squares solver can silently drop that column
 the cross-validated R^2 increment roughly twofold. `analysis/v1_analysis.py` z-scores every
 predictor. `reference_outputs/incremental_r2_b*.csv` hold the inflated values and must not be cited.
 
+**Basis figure dropped (2026-12-19).** `build_basis_figure.py` drew the former Figure 1, the spherical
+harmonics and needlet kernels as glyphs. Scott dropped it because at order 6 the needlets look much like
+the harmonics and the figure conveyed little.
+
 ## Inventory
 
 | File | Superseded by / reason |
@@ -54,6 +58,7 @@ predictor. `reference_outputs/incremental_r2_b*.csv` hold the inflated values an
 | `analysis/SUPPLEMENT_noninvariant_comparison.md` | non-invariant descriptor forms, no longer in the paper |
 | `figure_scripts/build_hcpaging_figs.py` | mixed-visit cohort figures; replaced by `figure_scripts/build_invariant_figs.py` |
 | `figure_scripts/build_tbss_figures.py`, `build_beyondtensor_tbss.py` | TBSS figures (dropped) |
+| `figure_scripts/build_basis_figure.py` | former Figure 1, spherical harmonics and needlet kernels, dropped from the paper (see above) |
 | `figure_scripts/plot_paper_param_maps.py` | multi-paper parameter maps; the paper's map is `figure_scripts/build_invariant_param_maps.py` |
 | `tbss_pipeline/` | TBSS and randomise pipeline (dropped) |
 | `reference_outputs/` | aggregate outputs of the scripts above |

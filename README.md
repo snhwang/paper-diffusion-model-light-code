@@ -240,7 +240,6 @@ python figure_scripts/crossing_count_sim.py
 python figure_scripts/aging_mechanism_sim.py
 python figure_scripts/rotation_invariance_sim.py
 python figure_scripts/schwab_eigen_fixed_spectrum.py
-python figure_scripts/build_basis_figure.py
 python figure_scripts/build_invariant_figs.py
 python figure_scripts/build_invariant_param_maps.py
 python figure_scripts/build_mechanism_figs.py
@@ -302,7 +301,7 @@ including the chosen B = 2.5. Its check stops unless it has the same 1,370 scans
 
 ### Step 3: The needlet dilation B
 `bsweep_synthetic_v1.py` needs no participant data. It scores each B by the
-reliability of NK on the fixed-spectrum family of Figure 3, with noise at the
+reliability of NK on the fixed-spectrum family of Figure 2, with noise at the
 cohort's b0 SNR. `bsweep_screen_v1.py` breaks the tie among the candidates within
 0.01 of the best by the agreement of the two registrations on the 50 screen scans.
 It reads no age or other outcome. Both write their summaries to
@@ -391,7 +390,7 @@ The earlier scripts `followup_cohort.py`, `longitudinal.py` and
 `longitudinal_checks.py` (October 2026) use the hand-set windows and the earlier
 cohort. They are kept for the record and are not reported in the manuscript.
 
-### Within-person change by age at the first visit (Figure 8, Table S6)
+### Within-person change by age at the first visit (Figure 7, Table S6)
 ```bash
 python analysis/test_within_person_age_v1.py   # made-up-data test
 python analysis/within_person_age_v1.py        # -> within_person_age_v1_{checks,shape,repro}.csv (aggregate)
@@ -402,7 +401,7 @@ WPF2_V1_CURVES=analysis/reference_outputs/within_person_fig_v1_curves.csv \
 python analysis/within_person_fig_v2.py        # -> within_person_fig_v2_{paths,repro}.csv (aggregate)
 python analysis/test_within_person_fig_v3.py   # made-up-data test
 WPF2_V1_CURVES=analysis/reference_outputs/within_person_fig_v1_curves.csv \
-python analysis/within_person_fig_v3.py        # -> within_person_fig_v3_check4.csv (aggregate) and Figure 8
+python analysis/within_person_fig_v3.py        # -> within_person_fig_v3_check4.csv (aggregate) and Figure 7
 ```
 `within_person_age_v1.py` fits the within-person rate as a straight line in age at the
 first visit (model B) and as a restricted cubic spline with four knots (model S), each
@@ -418,7 +417,7 @@ both use. `within_person_age_v2.py` also writes a four-panel figure with the spl
 segment is model B's mean path over 10 years from a first visit at 45, 60 or 75, with
 its pointwise 95% interval. It fits no new model. It first reproduces the region values,
 the stored rates and the curves of job 2252 (`within_person_fig_v1_curves.csv`) and stops
-with exit 3 if they differ. `within_person_fig_v3.py` draws Figure 8 as
+with exit 3 if they differ. `within_person_fig_v3.py` draws Figure 7 as
 `within_person_fig_v5.png`. It runs `within_person_fig_v2.py` with both panels on one
 vertical range and each segment labeled with its first-visit age, after checking that the
 paths and bands equal `within_person_fig_v2_paths.csv`.
@@ -433,19 +432,18 @@ are in `analysis/reference_outputs/` under their `v2k_` names.
 
 | Manuscript item | Script | Output |
 |---|---|---|
-| Figure 1 | `figure_scripts/build_basis_figure.py` | `sh_needlet_basis.png` |
-| Figure 2 | `figure_scripts/synthetic_glyphs.py` | `synthetic_glyphs.png` |
+| Figure 1 | `figure_scripts/synthetic_glyphs.py` | `synthetic_glyphs.png` |
 | Table 1, Figure S1 | `figure_scripts/synthetic_needlet.py` | `synthetic_needlet.png`, `v2k_synthetic_needlet.csv` |
 | Dispersion sweep (text) | `figure_scripts/dispersion_sim.py` | `v2k_dispersion_sim_*.csv` |
-| Figure 3 | `figure_scripts/gamma_fixed_spectrum.py` | `gamma_fixed_spectrum.png`, `v2k_gamma_fixed_spectrum.csv` |
+| Figure 2 | `figure_scripts/gamma_fixed_spectrum.py` (reads `v2k_synthetic_needlet.csv` for the gray band, so run `synthetic_needlet.py` first) | `gamma_fixed_spectrum.png`, `v2k_gamma_fixed_spectrum.csv` |
 | Schwab et al. features at a fixed spectrum (Discussion, Table 4) | `figure_scripts/schwab_eigen_fixed_spectrum.py` | `v2k_schwab_eigen_fixed_spectrum.csv` |
-| Figure 4 | `figure_scripts/build_invariant_param_maps.py` | `param_maps.png` |
+| Figure 3 | `figure_scripts/build_invariant_param_maps.py` | `param_maps.png` |
 | Cohort description, primaries, grid, conditioning, high-b, sex, Tables 2 and 3 | `analysis/v2_cohort.py`, then `analysis/v1_analysis.py` | `v2k_*.csv` |
-| Figures 5 to 7 and S3 | `figure_scripts/build_invariant_figs.py` | `hcpaging_fig1.png` to `hcpaging_fig4.png` |
-| Figure 6 and the shape of the age trend (Methods, Results, Discussion) | `analysis/age_shape_v2.py`, `age_shape_v3.py`, `age_shape_v4.py`, then `figure_scripts/build_invariant_figs.py` | `age_shape_v4_cells.csv`, `age_shape_v4_curves.csv`, `age_shape_v4_vsFA.csv`, `hcpaging_fig3.png` |
+| Figures 4 to 6 and S3 | `figure_scripts/build_invariant_figs.py` | `hcpaging_fig1.png` to `hcpaging_fig4.png` |
+| Figure 5 and the shape of the age trend (Methods, Results, Discussion) | `analysis/age_shape_v2.py`, `age_shape_v3.py`, `age_shape_v4.py`, then `figure_scripts/build_invariant_figs.py` | `age_shape_v4_cells.csv`, `age_shape_v4_curves.csv`, `age_shape_v4_vsFA.csv`, `hcpaging_fig3.png` |
 | Table S6, within-person change by age at the first visit | `analysis/within_person_age_v1.py`, then `analysis/within_person_age_v2.py` | `within_person_age_v1_checks.csv`, `within_person_age_v1_shape.csv`, `within_person_age_v2_contrasts.csv`, `within_person_age_v2_shape.csv` |
-| Figure 8, within-person change | `analysis/within_person_fig_v2.py`, then `analysis/within_person_fig_v3.py` (drawing code in `analysis/within_person_fig_v1.py`) | `within_person_fig_v2_paths.csv`, `within_person_fig_v3_check4.csv`, `within_person_fig_v5.png` |
-| Figure 9, aging mechanisms | `figure_scripts/aging_mechanism_sim.py`, then `build_mechanism_figs.py` | `aging_mechanisms.png`, `v2k_aging_sim_*.csv` |
+| Figure 7, within-person change | `analysis/within_person_fig_v2.py`, then `analysis/within_person_fig_v3.py` (drawing code in `analysis/within_person_fig_v1.py`) | `within_person_fig_v2_paths.csv`, `within_person_fig_v3_check4.csv`, `within_person_fig_v5.png` |
+| Figure 8, aging mechanisms | `figure_scripts/aging_mechanism_sim.py`, then `build_mechanism_figs.py` | `aging_mechanisms.png`, `v2k_aging_sim_*.csv` |
 | Figure S2, crossing count | `figure_scripts/crossing_count_sim.py`, then `build_mechanism_figs.py` | `crossing_count.png`, `v2k_crossing_count_sim.csv` |
 | Rotation sweep (Methods, no figure) | `figure_scripts/rotation_invariance_sim.py` | `v2k_rotation_invariance_sim.csv` |
 | Noise bias | `analysis/noise_injection.py`, then `analysis/noise_injection_summary.py` | `v2k_noise_injection_summary.csv` |
@@ -459,6 +457,8 @@ are in `analysis/reference_outputs/` under their `v2k_` names.
 | Graphical abstract | `figure_scripts/build_graphical_abstract.py` | `graphical_abstract.png` |
 | Typeset tables | `figure_scripts/build_tables.py` | `tables/v2k/*.tex` |
 | Every quoted number | `analysis/reproduce_stats.py` | pass/fail report |
+
+Figure numbers in script docstrings, comments and checker section labels were written before the basis figure was dropped on 2026-12-19 and are not kept in step with the paper. Use the table above for the current numbers.
 
 ## Environment variables
 | Variable | Default | What it points to |
