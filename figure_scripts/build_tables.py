@@ -174,7 +174,7 @@ def table_within(shell):
     return out
 
 
-WA_CHECKS = [("0 model B", "All visits"), ("1 era", "Protocol indicator"), ("2 HCP-A only", "HCP-Aging visits only"),
+WA_CHECKS = [("0 model B", "All visits"), ("1 era", "Study indicator"), ("2 HCP-A only", "HCP-Aging visits only"),
              ("3 site", "Time by site"), ("4 noise", "Noise power"), ("5 scanner unchanged", "Scanner unchanged")]
 
 
@@ -209,7 +209,7 @@ def table_within_age():
     return a, b
 
 
-WD_FITS = [("main", "All visits"), ("1 era", "Protocol indicator"), ("2 HCP-A only", "HCP-Aging visits only"),
+WD_FITS = [("main", "All visits"), ("1 era", "Study indicator"), ("2 HCP-A only", "HCP-Aging visits only"),
            ("3 site", "Time by site"), ("4 noise", "Noise power"), ("5 scanner unchanged", "Scanner unchanged"),
            ("3 knots", "Three knots"), ("5 knots", "Five knots")]
 

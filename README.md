@@ -230,6 +230,7 @@ python analysis/v1_review_checks.py
 python analysis/review_checks_v1.py
 python analysis/check_partial_p_ols.py
 python analysis/by_sensitivity_v1.py
+STUDY_OUT=analysis/reference_outputs python analysis/study_check_v1.py
 python analysis/noise_model_check.py
 python analysis/noise_model_calibration.py
 python analysis/arrangement_null_v2.py analyze
