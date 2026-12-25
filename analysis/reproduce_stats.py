@@ -404,14 +404,20 @@ def main():
         return _first(inc[(inc.shell == shell) & (inc.ROI == roi)])
 
     section("Primary tests, b=1500 (Results, abstract, Figure 5)")
-    for col, roi, r_q, p_q, pb_q in [("R_aniso", "CR_all", "+0.243", "9.8e-20", "3.9e-19"),
-                                     ("H_SH_bp", "CR_all", "+0.178", "3.6e-11", "1.5e-10"),
-                                     ("gamma_inv", "CR_all", "-0.450", "3.9e-69", "1.6e-68"),
-                                     ("gamma_inv", "SCR", "-0.492", "6.2e-84", "2.5e-83")]:
+    for col, roi, r_q, p_q, pb_q, lo_q, hi_q in [
+                                     ("R_aniso", "CR_all", "+0.243", "9.8e-20", "3.9e-19", "0.19", "0.29"),
+                                     ("H_SH_bp", "CR_all", "+0.178", "3.6e-11", "1.5e-10", "0.13", "0.23"),
+                                     ("gamma_inv", "CR_all", "-0.450", "3.9e-69", "1.6e-68", "-0.49", "-0.41"),
+                                     ("gamma_inv", "SCR", "-0.492", "6.2e-84", "2.5e-83", "-0.53", "-0.45")]:
         x = G(1500, roi, col)
         num(f"{col} {roi} r", x.r, r_q, 3, sign=True)
         pval(f"{col} {roi} p", x.p, p_q)
         pval(f"{col} {roi} Bonferroni p", min(1.0, 4 * x.p), pb_q)
+        # 95% interval by Fisher's z, with the 6 covariate columns of the partial correlation (sex, site 3, motion,
+        # outlier fraction). Quoted in the Results since the primary-test figure left the paper (2026-12-25).
+        z, se = np.arctanh(x.r), 1.96 / np.sqrt(x.n - 3 - 6)
+        num(f"{col} {roi} 95% low", np.tanh(z - se), lo_q)
+        num(f"{col} {roi} 95% high", np.tanh(z + se), hi_q)
     num("abstract R_aniso CR_all", G(1500, "CR_all", "R_aniso").r, "+0.24", sign=True)
     num("abstract H_SH CR_all", G(1500, "CR_all", "H_SH_bp").r, "+0.18", sign=True)
     num("abstract gamma CR_all", G(1500, "CR_all", "gamma_inv").r, "-0.45")
